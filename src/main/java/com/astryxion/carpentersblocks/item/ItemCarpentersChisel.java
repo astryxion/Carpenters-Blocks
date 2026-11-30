@@ -44,4 +44,3 @@ public class ItemCarpentersChisel extends ItemCarpenters implements ICarpentersC
       return true;
    }
 }
-

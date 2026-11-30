@@ -134,11 +134,11 @@ public class CompoundShapeRenderer {
       return stateSprite(Blocks.IRON_BLOCK.defaultBlockState());
    }
 
-   private static final Block[] WOOL_BY_META = new Block[]{Blocks.WHITE_WOOL, Blocks.ORANGE_WOOL, Blocks.MAGENTA_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.PINK_WOOL, Blocks.GRAY_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.CYAN_WOOL, Blocks.PURPLE_WOOL, Blocks.BLUE_WOOL, Blocks.BROWN_WOOL, Blocks.GREEN_WOOL, Blocks.RED_WOOL, Blocks.BLACK_WOOL};
+   private static final net.minecraft.world.item.DyeColor[] WOOL_COLORS = new net.minecraft.world.item.DyeColor[]{net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.item.DyeColor.ORANGE, net.minecraft.world.item.DyeColor.MAGENTA, net.minecraft.world.item.DyeColor.LIGHT_BLUE, net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.LIME, net.minecraft.world.item.DyeColor.PINK, net.minecraft.world.item.DyeColor.GRAY, net.minecraft.world.item.DyeColor.LIGHT_GRAY, net.minecraft.world.item.DyeColor.CYAN, net.minecraft.world.item.DyeColor.PURPLE, net.minecraft.world.item.DyeColor.BLUE, net.minecraft.world.item.DyeColor.BROWN, net.minecraft.world.item.DyeColor.GREEN, net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.BLACK};
 
    private static TextureAtlasSprite woolSprite(int meta) {
-      int idx = meta < 0 || meta >= WOOL_BY_META.length ? 0 : meta;
-      return stateSprite(WOOL_BY_META[idx].defaultBlockState());
+      int idx = meta < 0 || meta >= WOOL_COLORS.length ? 0 : meta;
+      return stateSprite(Blocks.WOOL.pick(WOOL_COLORS[idx]).defaultBlockState());
    }
 
    private static TextureAtlasSprite orFallback(TextureAtlasSprite sprite, TextureAtlasSprite fallback) {
@@ -346,7 +346,7 @@ public class CompoundShapeRenderer {
          if (te != null && te.hasAttribute(TEBase.ATTR_COVER[6])) {
             ItemStack cover = te.getAttribute(TEBase.ATTR_COVER[6]);
             Block coverBlock = BlockProperties.toBlock(cover);
-            if ((coverBlock == Blocks.GLASS || coverBlock == Blocks.WHITE_STAINED_GLASS) && IconRegistry.icon_flower_pot_glass != null) {
+            if ((coverBlock == Blocks.GLASS || coverBlock == Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.WHITE)) && IconRegistry.icon_flower_pot_glass != null) {
                potIcon = IconRegistry.icon_flower_pot_glass;
             }
          } else if (IconRegistry.icon_uncovered_solid != null) {
@@ -1914,4 +1914,3 @@ public class CompoundShapeRenderer {
       popColor(old);
    }
 }
-

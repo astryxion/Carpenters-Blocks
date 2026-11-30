@@ -74,10 +74,10 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
       this.preInit();
       com.astryxion.carpentersblocks.util.handler.EventHandler.register();
       com.astryxion.carpentersblocks.util.registry.RecipeRegistry.register();
-      logger.info("[Carpenter's block (Port)] Ð˜Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
+      logger.info("[Carpenter's block (Port)] Инициализация...");
       if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT) {
          proxy.init();
-         logger.info("[Carpenter's block (Port)] ÐŸÐ¾ÑÑ‚-Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
+         logger.info("[Carpenter's block (Port)] Пост-инициализация...");
          proxy.postInit();
       }
    }
@@ -89,7 +89,7 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
       com.astryxion.carpentersblocks.util.registry.IconRegistry.register();
       com.astryxion.carpentersblocks.util.registry.ModelRegistry.register();
       proxy.init();
-      logger.info("[Carpenter's block (Port)] ÐŸÐ¾ÑÑ‚-Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
+      logger.info("[Carpenter's block (Port)] Пост-инициализация...");
       proxy.postInit();
    }
 
@@ -187,7 +187,7 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
    }
 
    public void preInit() {
-      logger.info("[Carpenter's block (Port)] Pre-Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
+      logger.info("[Carpenter's block (Port)] Pre-инициализация...");
 
       try {
          InputStream is = CarpentersBlocks.class.getResourceAsStream("/assets/carpentersblocks/lang/en_us.lang");
@@ -209,11 +209,10 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
    private void registerEntities() {
       Identifier tileId = Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_tile");
       ENTITY_TILE = Registry.register(BuiltInRegistries.ENTITY_TYPE, tileId, EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, tileId)));
-      logger.info("[Carpenter's block (Port)] Ð¡ÑƒÑ‰Ð½Ð¾ÑÑ‚Ð¸ ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹.");
+      logger.info("[Carpenter's block (Port)] Сущности успешно зарегистрированы.");
    }
 
    private void registerTileEntities() {
-      logger.info("[Carpenter's block (Port)] BlockEntity ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹.");
+      logger.info("[Carpenter's block (Port)] BlockEntity успешно зарегистрированы.");
    }
 }
-

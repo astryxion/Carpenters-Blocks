@@ -75,4 +75,3 @@ public class Attribute {
       return new Attribute(stack);
    }
 }
-

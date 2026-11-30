@@ -208,4 +208,3 @@ public class BlockCarpentersPressurePlate extends BlockCoverable {
 
    }
 }
-

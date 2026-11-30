@@ -38,4 +38,3 @@ public class ChatHandler {
       return itemStack != null && !itemStack.isEmpty() ? itemStack.getHoverName().getString() : "";
    }
 }
-

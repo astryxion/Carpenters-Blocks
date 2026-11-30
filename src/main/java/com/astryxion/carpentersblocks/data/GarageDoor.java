@@ -187,4 +187,3 @@ public class GarageDoor extends AbstractMultiBlock implements ISided {
       }
    }
 }
-

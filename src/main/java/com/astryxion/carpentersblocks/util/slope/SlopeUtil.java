@@ -339,4 +339,3 @@ public class SlopeUtil {
       return null;
    }
 }
-

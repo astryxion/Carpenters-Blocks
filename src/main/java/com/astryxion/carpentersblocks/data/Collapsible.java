@@ -117,4 +117,3 @@ public class Collapsible implements ISided {
       return this.getDirection(TE) == Direction.UP;
    }
 }
-

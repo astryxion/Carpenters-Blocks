@@ -119,7 +119,6 @@ public class ItemRegistry {
          itemCarpentersBed = registerItem(ItemCarpentersBed::new, "itemCarpentersBed");
       }
 
-      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Ð—Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¾ Ð¿Ñ€ÐµÐ´Ð¼ÐµÑ‚Ð¾Ð²: " + ITEMS.size());
+      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Зарегистрировано предметов: " + ITEMS.size());
    }
 }
-

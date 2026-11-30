@@ -79,4 +79,3 @@ public class ItemCarpentersBed extends ItemCarpenters {
       }
    }
 }
-

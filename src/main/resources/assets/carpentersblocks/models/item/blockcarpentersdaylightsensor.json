@@ -53,4 +53,3 @@
     { "from": [1, 9, 1], "to": [15, 10, 15], "faces": { "down": {"texture": "#glass"}, "up": {"texture": "#glass"}, "north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "east": {"texture": "#glass"} } }
   ]
 }
-

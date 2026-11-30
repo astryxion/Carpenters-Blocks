@@ -85,4 +85,3 @@ public class Torch implements ISided {
       UNLIT;
    }
 }
-

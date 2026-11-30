@@ -10,4 +10,3 @@ public class WedgeSide implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
-

@@ -89,4 +89,3 @@ public class Hinge {
       TE.setData(temp);
    }
 }
-

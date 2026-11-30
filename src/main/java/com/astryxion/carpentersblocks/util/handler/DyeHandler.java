@@ -171,4 +171,3 @@ public class DyeHandler {
       dyeMap.put("dyeWhite", DYE_COLORS[15]);
    }
 }
-

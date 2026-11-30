@@ -27,7 +27,6 @@ import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.GrassColor;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
 
@@ -545,9 +544,9 @@ public class SlopeRenderHelper {
          samplePos = pos;
       }
 
-      int combined = net.minecraft.client.renderer.LevelRenderer.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, samplePos);
+      int combined = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, samplePos);
       if (combined == 0) {
-         combined = net.minecraft.client.renderer.LevelRenderer.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos);
+         combined = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos);
       }
       if (combined == 0 && packedLightFallback != 0) {
          combined = packedLightFallback;
@@ -591,7 +590,7 @@ public class SlopeRenderHelper {
       sample(center[0], center[1], center[2]);
       int lightC = sampledLight;
       if (sampledOccluder || lightC == 0) {
-         lightC = net.minecraft.client.renderer.LevelRenderer.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos.offset(cell[0], cell[1], cell[2]));
+         lightC = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos.offset(cell[0], cell[1], cell[2]));
       }
 
       sample(cell[0] + dirN[0], cell[1] + dirN[1], cell[2] + dirN[2]);
@@ -639,9 +638,9 @@ public class SlopeRenderHelper {
 
       sampledAO = ao;
       sampledOccluder = ao < 1.0F;
-      sampledLight = LevelRenderer.getLightCoords((BlockAndLightGetter)world, aoSamplePos);
+      sampledLight = net.minecraft.util.LightCoordsUtil.getLightCoords((BlockAndLightGetter)world, aoSamplePos);
       if (sampledLight == 0) {
-         sampledLight = LevelRenderer.getLightCoords((BlockAndLightGetter)world, pos);
+         sampledLight = net.minecraft.util.LightCoordsUtil.getLightCoords((BlockAndLightGetter)world, pos);
       }
       if (sampledLight == 0 && packedLightFallback != 0) {
          sampledLight = packedLightFallback;
@@ -917,4 +916,3 @@ public class SlopeRenderHelper {
       renderBox(icon);
    }
 }
-

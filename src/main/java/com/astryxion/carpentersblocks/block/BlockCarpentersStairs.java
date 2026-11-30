@@ -269,4 +269,3 @@ public class BlockCarpentersStairs extends BlockCoverable {
       return side == 6 || FeatureRegistry.enableSideCovers;
    }
 }
-

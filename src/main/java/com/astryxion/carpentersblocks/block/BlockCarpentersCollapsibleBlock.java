@@ -331,4 +331,3 @@ public class BlockCarpentersCollapsibleBlock extends BlockCoverable {
       return super.clip(blockState, worldIn, pos, start, end);
    }
 }
-

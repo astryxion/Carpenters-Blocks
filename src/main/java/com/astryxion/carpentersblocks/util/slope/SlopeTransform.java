@@ -405,4 +405,3 @@ public class SlopeTransform {
       return transformPrism(world, slopeID, new BlockPos(x, y, z));
    }
 }
-

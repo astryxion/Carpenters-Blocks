@@ -425,4 +425,3 @@ public class EntityCarpentersTile extends EntityBase {
       bounds = new double[][]{{(double)0.0F, (double)0.9375F, (double)0.0F, (double)1.0F, (double)1.0F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.0F, (double)1.0F, (double)0.0625F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.9375F, (double)1.0F, (double)1.0F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.0F, (double)1.0F, (double)1.0F, (double)0.0625F}, {(double)0.9375F, (double)0.0F, (double)0.0F, (double)1.0F, (double)1.0F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.0F, (double)0.0625F, (double)1.0F, (double)1.0F}};
    }
 }
-

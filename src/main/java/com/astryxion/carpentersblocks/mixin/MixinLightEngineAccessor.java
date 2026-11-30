@@ -10,4 +10,3 @@ public interface MixinLightEngineAccessor {
    @Accessor("chunkSource")
    LightChunkGetter carpentersblocks$getChunkSource();
 }
-

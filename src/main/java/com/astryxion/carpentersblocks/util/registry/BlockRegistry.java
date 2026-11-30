@@ -263,7 +263,6 @@ public class BlockRegistry {
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersTorch, 5, 20);
       }
 
-      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Ð—Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¾ Ð±Ð»Ð¾ÐºÐ¾Ð²: " + BLOCKS.size());
+      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Зарегистрировано блоков: " + BLOCKS.size());
    }
 }
-

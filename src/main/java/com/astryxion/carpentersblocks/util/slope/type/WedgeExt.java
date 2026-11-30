@@ -15,4 +15,3 @@ public class WedgeExt implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
-

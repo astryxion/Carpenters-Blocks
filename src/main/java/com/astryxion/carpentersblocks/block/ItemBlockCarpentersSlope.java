@@ -44,4 +44,3 @@ public class ItemBlockCarpentersSlope extends ItemBlockCarpenters {
       return fallback != null ? net.minecraft.network.chat.Component.literal(fallback) : net.minecraft.network.chat.Component.translatable(key);
    }
 }
-

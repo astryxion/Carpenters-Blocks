@@ -236,4 +236,3 @@ public class HelperOrthoWedge extends SlopeRenderHelper {
 
    }
 }
-

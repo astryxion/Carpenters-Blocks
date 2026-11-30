@@ -167,4 +167,3 @@ public class HelperPrism extends SlopeRenderHelper {
       HelperOblWedge.renderSlopeXPos(11, icon);
    }
 }
-

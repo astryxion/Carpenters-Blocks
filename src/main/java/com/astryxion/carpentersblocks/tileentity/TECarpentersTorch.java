@@ -41,4 +41,3 @@ public class TECarpentersTorch extends TEBase {
       return Math.max(value, super.getDynamicLightValue());
    }
 }
-

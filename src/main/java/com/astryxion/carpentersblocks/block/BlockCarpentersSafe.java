@@ -130,4 +130,3 @@ public class BlockCarpentersSafe extends BlockCoverable {
 
    }
 }
-

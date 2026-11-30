@@ -314,4 +314,3 @@ public class BlockHinged extends BlockCoverable {
       super.neighborChanged(state, world, pos, block, fromPos);
    }
 }
-

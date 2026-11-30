@@ -12,7 +12,7 @@ public class ShadersHandler {
    public static void init() {
       try {
          Class.forName("net.optifine.shaders.Shaders");
-         CarpentersBlocks.logger.info("[Carpenter's block (Port)] Shaders Ð¸Ð½Ñ‚ÐµÐ³Ñ€Ð°Ñ†Ð¸Ñ Ð¾Ð±Ð½Ð°Ñ€ÑƒÐ¶ÐµÐ½Ð°.");
+         CarpentersBlocks.logger.info("[Carpenter's block (Port)] Shaders интеграция обнаружена.");
          enableShadersModCoreIntegration = true;
       } catch (Throwable var1) {
          enableShadersModCoreIntegration = false;
@@ -23,4 +23,3 @@ public class ShadersHandler {
    public static void update() {
    }
 }
-

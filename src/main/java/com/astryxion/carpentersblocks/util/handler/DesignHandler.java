@@ -59,7 +59,7 @@ public class DesignHandler {
             }
          }
 
-         CarpentersBlocks.logger.info("[Carpenter's block (Port)] ÐÐ°Ð¹Ð´ÐµÐ½Ð¾ Ð´Ð¸Ð·Ð°Ð¹Ð½Ð¾Ð²: Bed(" + listBed.size() + "), Chisel(" + listChisel.size() + "), FlowerPot(" + listFlowerPot.size() + "), Tile(" + listTile.size() + ")");
+         CarpentersBlocks.logger.info("[Carpenter's block (Port)] Найдено дизайнов: Bed(" + listBed.size() + "), Chisel(" + listChisel.size() + "), FlowerPot(" + listFlowerPot.size() + "), Tile(" + listTile.size() + ")");
       }
    }
 
@@ -129,4 +129,3 @@ public class DesignHandler {
       listTile.addAll(Arrays.asList("stock_chain", "stock_chainlink", "stock_dandelion", "stock_decorative", "stock_decorative2", "stock_diagonal_striped", "stock_dots", "stock_grid", "stock_leaves", "stock_offset_squares", "stock_quilt", "stock_shifted", "stock_striped"));
    }
 }
-

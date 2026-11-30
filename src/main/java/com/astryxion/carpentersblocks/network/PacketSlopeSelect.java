@@ -77,4 +77,3 @@ public class PacketSlopeSelect implements CustomPacketPayload {
       }
    }
 }
-

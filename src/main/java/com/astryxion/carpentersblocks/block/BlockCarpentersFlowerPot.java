@@ -76,7 +76,7 @@ public class BlockCarpentersFlowerPot extends BlockCoverable {
    protected boolean postOnBlockActivated(TEBase te, Player player, InteractionHand hand, Direction facing, float hitX, float hitY, float hitZ) {
       ItemStack held = player.getItemInHand(hand);
       if (!held.isEmpty()) {
-         if (held.getItem() == Items.WHITE_DYE && held.getDamageValue() == 15) {
+         if (held.getItem() == Items.DYE.pick(net.minecraft.world.item.DyeColor.WHITE) && held.getDamageValue() == 15) {
             if (!te.hasAttribute((byte)24)) {
                te.addAttribute((byte)24, held);
                if (!player.getAbilities().instabuild) {
@@ -117,4 +117,3 @@ public class BlockCarpentersFlowerPot extends BlockCoverable {
       return false;
    }
 }
-

@@ -441,4 +441,3 @@ public class SlopeModelRenderer extends SlopeRenderHelper {
 
    }
 }
-

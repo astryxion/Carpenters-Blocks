@@ -9,9 +9,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.platform.DestFactor;
-import com.mojang.blaze3d.platform.SourceFactor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -121,24 +118,27 @@ public class SlopeItemStackRenderer implements SpecialModelRenderer<ItemStack> {
          int skyLight = combinedLight >> 16 & '\uffff';
 
          try {
-            boolean externalBuffer = SlopeRenderHelper.buffer != null;
-            com.mojang.blaze3d.vertex.VertexConsumer consumer;
-            if (externalBuffer) {
-               consumer = SlopeRenderHelper.buffer;
+            if (SlopeRenderHelper.buffer != null) {
+               SlopeModelRenderer.renderSlopeDirect(slope, SlopeRenderHelper.buffer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
             } else {
-               Tesselator tessellator = Tesselator.getInstance();
-               consumer = tessellator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-               SlopeRenderHelper.buffer = consumer;
+            BufferBuilder buffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), com.mojang.blaze3d.PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
+            SlopeModelRenderer.renderSlopeDirect(slope, buffer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
+            com.mojang.blaze3d.vertex.MeshData mesh;
+      try {
+         mesh = buffer.buildOrThrow();
+      } catch (IllegalStateException empty) {
+         return;
+      }
+      try (mesh) {
+               net.minecraft.client.renderer.rendertype.RenderType type = RenderTypes.cutoutMovingBlock();
+               net.minecraft.client.renderer.rendertype.PreparedRenderType prepared = type.prepare();
+               var device = RenderSystem.getDevice();
+               com.mojang.blaze3d.buffers.GpuBuffer vertex = device.createBuffer(() -> "carpentersblocks-slope-item", com.mojang.blaze3d.buffers.GpuBuffer.USAGE_VERTEX | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST, mesh.vertexBuffer());
+               com.mojang.blaze3d.buffers.GpuBuffer index = RenderSystem.getSequentialBuffer(type.primitiveTopology()).getBuffer(mesh.drawState().indexCount());
+               prepared.drawFromBuffer(vertex, index, mesh.drawState().indexType(), 0, 0, mesh.drawState().indexCount());
+               vertex.close();
             }
-            SlopeModelRenderer.renderSlopeDirect(slope, consumer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
-            if (!externalBuffer) {
-               try {
-                  net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock().draw(((BufferBuilder)consumer).buildOrThrow());
-               } catch (IllegalStateException empty) {
-               }
-               SlopeRenderHelper.buffer = null;
             }
-
          } finally {
          }
 
@@ -146,4 +146,3 @@ public class SlopeItemStackRenderer implements SpecialModelRenderer<ItemStack> {
       }
    }
 }
-

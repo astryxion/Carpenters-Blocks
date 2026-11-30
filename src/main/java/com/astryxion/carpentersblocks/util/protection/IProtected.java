@@ -5,4 +5,3 @@ public interface IProtected {
 
    void setOwner(ProtectedObject var1);
 }
-

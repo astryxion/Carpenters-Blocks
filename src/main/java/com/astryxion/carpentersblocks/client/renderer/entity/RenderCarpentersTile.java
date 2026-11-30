@@ -114,4 +114,3 @@ public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile, R
       buffer.addVertex(pose.pose(), (float)x, (float)y, (float)z).setColor(cr, cg, cb, 1.0F).setUv((float)u, (float)v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
    }
 }
-

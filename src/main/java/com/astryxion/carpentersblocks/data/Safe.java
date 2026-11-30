@@ -84,4 +84,3 @@ public class Safe {
       return autoPerm == 1 || autoPerm == 3;
    }
 }
-

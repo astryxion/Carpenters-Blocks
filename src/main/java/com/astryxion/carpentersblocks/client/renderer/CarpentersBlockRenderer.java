@@ -94,4 +94,3 @@ public class CarpentersBlockRenderer {
       SlopeRenderHelper.renderBox(minX, minY, minZ, maxX, maxY, maxZ, sprite);
    }
 }
-

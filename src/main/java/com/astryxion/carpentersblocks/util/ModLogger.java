@@ -35,4 +35,3 @@ public class ModLogger {
       return logger;
    }
 }
-

@@ -20,7 +20,6 @@ public class ModelRegistry {
             }
          }
       });
-      CarpentersBlocks.logger.info("[Carpenter's block (Port)] ÐœÐ¾Ð´ÐµÐ»Ð¸ Ð¿Ñ€ÐµÐ´Ð¼ÐµÑ‚Ð¾Ð² (" + ItemRegistry.ITEMS.size() + ") ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹ Ð² ModelLoader.");
+      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Модели предметов (" + ItemRegistry.ITEMS.size() + ") успешно зарегистрированы в ModelLoader.");
    }
 }
-

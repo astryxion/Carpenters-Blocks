@@ -20,7 +20,7 @@ public class PacketHandler {
       ServerPlayNetworking.registerGlobalReceiver(PacketEnrichPlant.TYPE, (payload, context) -> {
          context.server().execute(() -> PacketEnrichPlant.Handler.handle(payload, context.player()));
       });
-      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Ð¡ÐµÑ‚ÐµÐ²Ñ‹Ðµ Ð¿Ð°ÐºÐµÑ‚Ñ‹ ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹ (Ð²ÑÐµÐ³Ð¾: 3).");
+      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Сетевые пакеты успешно зарегистрированы (всего: 3).");
    }
 
    public static void sendToServer(Object message) {
@@ -34,4 +34,3 @@ public class PacketHandler {
    public static void sendTo(Object message, ServerPlayer player) {
    }
 }
-

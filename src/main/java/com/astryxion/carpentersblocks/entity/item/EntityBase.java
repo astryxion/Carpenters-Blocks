@@ -58,4 +58,3 @@ public abstract class EntityBase extends Entity implements IProtected {
       OWNER = SynchedEntityData.defineId(EntityBase.class, EntityDataSerializers.STRING);
    }
 }
-

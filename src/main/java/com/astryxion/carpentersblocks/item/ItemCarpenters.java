@@ -48,4 +48,3 @@ public class ItemCarpenters extends Item {
       return superName;
    }
 }
-

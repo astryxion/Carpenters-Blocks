@@ -8,4 +8,3 @@ public interface ICarpentersChisel {
 
    boolean canUseChisel(Level var1, Player var2);
 }
-

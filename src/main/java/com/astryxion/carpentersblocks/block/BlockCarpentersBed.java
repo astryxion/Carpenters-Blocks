@@ -238,4 +238,3 @@ public class BlockCarpentersBed extends BlockCoverable {
       return result;
    }
 }
-

@@ -26,4 +26,3 @@ public interface IWrappableBlock {
 
    boolean canEntityDestroy(BlockGetter var1, BlockPos var2, Entity var3);
 }
-

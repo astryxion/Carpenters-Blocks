@@ -44,7 +44,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Camera;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.BlockHitResult;
@@ -219,14 +219,14 @@ public class EventHandler {
    public static class HighlightCtx {
       private final BlockHitResult target;
       private final PoseStack poseStack;
-      private final MultiBufferSource buffers;
+      private final SubmitNodeCollector collector;
       private final Camera camera;
       private boolean canceled;
 
-      public HighlightCtx(BlockHitResult target, PoseStack poseStack, MultiBufferSource buffers, Camera camera) {
+      public HighlightCtx(BlockHitResult target, PoseStack poseStack, SubmitNodeCollector collector, Camera camera) {
          this.target = target;
          this.poseStack = poseStack;
-         this.buffers = buffers;
+         this.collector = collector;
          this.camera = camera;
       }
 
@@ -238,8 +238,8 @@ public class EventHandler {
          return this.poseStack;
       }
 
-      public MultiBufferSource getMultiBufferSource() {
-         return this.buffers;
+      public SubmitNodeCollector getSubmitNodeCollector() {
+         return this.collector;
       }
 
       public Camera getCamera() {
@@ -290,7 +290,7 @@ public class EventHandler {
    @Environment(EnvType.CLIENT)
    private static void registerClient(EventHandler handler) {
       ClientTickEvents.END_CLIENT_TICK.register((client) -> {
-         handler.onGuiOpenEvent(new ScreenOpenCtx(client.screen));
+         handler.onGuiOpenEvent(new ScreenOpenCtx(client.gui.screen()));
          if (client.level != null) {
             for(net.minecraft.world.entity.Entity entity : client.level.entitiesForRendering()) {
                if (entity instanceof LivingEntity) {
@@ -315,14 +315,14 @@ public class EventHandler {
          }
       });
       LevelRenderEvents.AFTER_SOLID_FEATURES.register((context) -> {
-         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_CUTOUT_BLOCKS, Minecraft.getInstance().gameRenderer.getMainCamera(), context.poseStack(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), (Frustum)null));
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_CUTOUT_BLOCKS, Minecraft.getInstance().gameRenderer.mainCamera(), context.poseStack(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), (Frustum)null));
       });
       LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register((context) -> {
-         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_PARTICLES, Minecraft.getInstance().gameRenderer.getMainCamera(), context.poseStack(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), (Frustum)null));
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_PARTICLES, Minecraft.getInstance().gameRenderer.mainCamera(), context.poseStack(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), (Frustum)null));
       });
       LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
          if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit) {
-            HighlightCtx ctx = new HighlightCtx(hit, context.poseStack(), context.bufferSource(), Minecraft.getInstance().gameRenderer.getMainCamera());
+            HighlightCtx ctx = new HighlightCtx(hit, context.poseStack(), context.submitNodeCollector(), Minecraft.getInstance().gameRenderer.mainCamera());
             handler.onRenderBlockHighlight(ctx);
             return !ctx.canceled;
          }
@@ -623,8 +623,8 @@ public class EventHandler {
 
       Slope slope = Slope.getSlope(te);
       PoseStack pose = event.getPoseStack();
-      VertexConsumer builder = event.getMultiBufferSource().getBuffer(RenderTypes.lines());
       net.minecraft.world.phys.Vec3 cam = event.getCamera().position();
+      event.getSubmitNodeCollector().submitCustomGeometry(pose, RenderTypes.lines(), (entry, builder) -> {
       pose.pushPose();
       pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
       pose.translate(0.5D, 0.5D, 0.5D);
@@ -653,6 +653,7 @@ public class EventHandler {
       }
 
       pose.popPose();
+      });
       event.setCanceled(true);
    }
 
@@ -762,4 +763,3 @@ public class EventHandler {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.5D, 0.5D, 0.5D);
    }
 }
-

@@ -286,4 +286,3 @@ public class BlockCarpentersTorch extends BlockCoverable {
       super.animateTick(stateIn, worldIn, pos, rand);
    }
 }
-

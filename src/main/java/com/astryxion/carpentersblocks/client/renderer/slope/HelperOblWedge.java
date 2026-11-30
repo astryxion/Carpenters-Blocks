@@ -119,4 +119,3 @@ public class HelperOblWedge extends SlopeRenderHelper {
 
    }
 }
-

@@ -63,4 +63,3 @@ public class HelperTriangle extends SlopeRenderHelper {
       setupVertex(xMax, yMin, zMin, uBR, floatingIcon ? vTR : vBR, 2);
    }
 }
-

@@ -15,4 +15,3 @@ public class Prism implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
-

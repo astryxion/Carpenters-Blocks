@@ -137,4 +137,3 @@ public class Stairs {
       NORMAL_EXT;
    }
 }
-

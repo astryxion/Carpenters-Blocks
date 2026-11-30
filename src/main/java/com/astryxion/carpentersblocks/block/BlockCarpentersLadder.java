@@ -211,4 +211,3 @@ public class BlockCarpentersLadder extends BlockCoverable {
       return true;
    }
 }
-

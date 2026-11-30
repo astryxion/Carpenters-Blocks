@@ -142,4 +142,3 @@ public class BlockCarpentersBarrier extends BlockCoverable {
       return face == Direction.UP;
    }
 }
-

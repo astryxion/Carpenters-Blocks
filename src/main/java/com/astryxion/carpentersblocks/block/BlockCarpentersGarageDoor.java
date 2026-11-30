@@ -353,4 +353,3 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
       data = GarageDoor.INSTANCE;
    }
 }
-

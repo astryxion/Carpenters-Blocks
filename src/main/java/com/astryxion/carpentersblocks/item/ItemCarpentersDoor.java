@@ -129,4 +129,3 @@ public class ItemCarpentersDoor extends ItemCarpenters {
       return 0;
    }
 }
-
