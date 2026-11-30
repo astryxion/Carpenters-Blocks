@@ -26,12 +26,13 @@ import com.astryxion.carpentersblocks.data.Slope;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -39,7 +40,7 @@ import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -60,7 +61,7 @@ public class EventHandler {
    }
 
    @SubscribeEvent
-   public void onBlockBreakEvent(BlockEvent.BreakEvent event) {
+   public void onBlockBreakEvent(net.neoforged.neoforge.event.level.block.BreakBlockEvent event) {
       Player entityPlayer = event.getPlayer();
       if (entityPlayer != null) {
          ItemStack itemStack = entityPlayer.getMainHandItem();
@@ -97,7 +98,7 @@ public class EventHandler {
                ItemStack itemStack = entityPlayer.getMainHandItem();
                boolean toolEquipped = !itemStack.isEmpty() && (itemStack.getItem() instanceof ICarpentersHammer || itemStack.getItem() instanceof ICarpentersChisel);
                if (toolEquipped) {
-                  if (!world.isClientSide) {
+                  if (!world.isClientSide()) {
                      event.setCanceled(true);
                      event.setUseBlock(TriState.FALSE);
                      event.setUseItem(TriState.FALSE);
@@ -147,7 +148,7 @@ public class EventHandler {
          event.setCanceled(true);
          event.setUseBlock(TriState.FALSE);
          event.setUseItem(TriState.FALSE);
-         if (!world.isClientSide) {
+         if (!world.isClientSide()) {
             hitTile.hurt(entityPlayer.damageSources().playerAttack(entityPlayer), 1.0F);
          }
 
@@ -163,7 +164,7 @@ public class EventHandler {
          event.setCanceled(true);
          event.setUseBlock(TriState.FALSE);
          event.setUseItem(TriState.FALSE);
-         if (!world.isClientSide) {
+         if (!world.isClientSide()) {
             hitTile.interact(entityPlayer, InteractionHand.MAIN_HAND);
          }
 
@@ -237,7 +238,7 @@ public class EventHandler {
          if (entityPlayer != null && entityPlayer.isShiftKeyDown()) {
             ItemStack itemStack = entityPlayer.getMainHandItem();
             if (!itemStack.isEmpty() && itemStack.getItem() instanceof BlockItem && ((BlockItem)itemStack.getItem()).getBlock() == BlockRegistry.blockCarpentersSlope) {
-               PacketHandler.sendToServer(new PacketSlopeSelect(entityPlayer.getInventory().selected, event.getScrollDeltaY() > 0));
+               PacketHandler.sendToServer(new PacketSlopeSelect(entityPlayer.getInventory().getSelectedSlot(), event.getScrollDeltaY() > 0));
                event.setCanceled(true);
             }
          }
@@ -261,7 +262,7 @@ public class EventHandler {
          }
       }
 
-      if (entity != null && entity.level().isClientSide && entity.isSprinting() && !entity.isInWater() && entity.onGround()) {
+      if (entity != null && entity.level().isClientSide() && entity.isSprinting() && !entity.isInWater() && entity.onGround()) {
          BlockPos pos = net.minecraft.core.BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ());
          BlockEntity te = entity.level().getBlockEntity(pos);
          if (te instanceof TEBase) {
@@ -277,19 +278,25 @@ public class EventHandler {
 
    @OnlyIn(Dist.CLIENT)
    @SubscribeEvent
-   public void onRenderLevelStage(RenderLevelStageEvent event) {
-      RenderLevelStageEvent.Stage stage = event.getStage();
-      if (stage != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS && stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
-         return;
-      }
+   public void onRenderLevelAfterOpaqueBlocks(RenderLevelStageEvent.AfterOpaqueBlocks event) {
+      this.renderCarpenterTesrs(event, false);
+   }
 
+   @OnlyIn(Dist.CLIENT)
+   @SubscribeEvent
+   public void onRenderLevelAfterTranslucentParticles(RenderLevelStageEvent.AfterTranslucentParticles event) {
+      this.renderCarpenterTesrs(event, true);
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private void renderCarpenterTesrs(RenderLevelStageEvent event, boolean translucentPass) {
       Minecraft mc = Minecraft.getInstance();
       Level world = mc.level;
       if (world == null || mc.gameRenderer == null) {
          return;
       }
 
-      net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
+      net.minecraft.world.phys.Vec3 cam = event.getLevelRenderState().cameraRenderState.pos;
       int range = mc.options.getEffectiveRenderDistance();
       BlockPos camBlock = BlockPos.containing(cam);
       int minCx = (camBlock.getX() >> 4) - range;
@@ -297,7 +304,8 @@ public class EventHandler {
       int minCz = (camBlock.getZ() >> 4) - range;
       int maxCz = (camBlock.getZ() >> 4) + range;
       PoseStack pose = event.getPoseStack();
-      float partialTicks = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+      float partialTicks = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+      net.minecraft.client.renderer.culling.Frustum frustum = event.getLevelRenderState().cameraRenderState.cullFrustum;
 
       for(int cx = minCx; cx <= maxCx; ++cx) {
          for(int cz = minCz; cz <= maxCz; ++cz) {
@@ -308,12 +316,12 @@ public class EventHandler {
                      if (be instanceof TEBase) {
                         TEBase te = (TEBase)be;
                         BlockPos pos = te.getBlockPos();
-                        if (event.getFrustum() == null || event.getFrustum().isVisible(new AABB(pos))) {
+                        if (frustum == null || frustum.isVisible(new AABB(pos))) {
                            boolean translucent = TESRBase.isTranslucentCover(te);
-                           if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS && translucent) {
+                           if (!translucentPass && translucent) {
                               continue;
                            }
-                           if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !translucent) {
+                           if (translucentPass && !translucent) {
                               continue;
                            }
 
@@ -329,14 +337,14 @@ public class EventHandler {
 
    @OnlyIn(Dist.CLIENT)
    @SubscribeEvent
-   public void onRenderBlockHighlight(RenderHighlightEvent.Block event) {
-      Level world = Minecraft.getInstance().level;
+   public void onRenderBlockHighlight(ExtractBlockOutlineRenderStateEvent event) {
+      Level world = event.getLevel();
       if (world == null) {
          return;
       }
 
-      BlockPos pos = event.getTarget().getBlockPos();
-      BlockState state = world.getBlockState(pos);
+      BlockPos pos = event.getBlockPos();
+      BlockState state = event.getBlockState();
       if (!(state.getBlock() instanceof BlockCarpentersSlope)) {
          return;
       }
@@ -347,38 +355,39 @@ public class EventHandler {
       }
 
       Slope slope = Slope.getSlope(te);
-      PoseStack pose = event.getPoseStack();
-      VertexConsumer builder = event.getMultiBufferSource().getBuffer(RenderType.lines());
-      net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
-      pose.pushPose();
-      pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
-      pose.translate(0.5D, 0.5D, 0.5D);
-      if (slope.getPrimaryType() != Slope.Type.PRISM) {
-         pose.mulPose(Axis.YN.rotationDegrees(outlineYaw(slope).toYRot()));
-      }
-
-      if (!slope.isPositive && slope.type != Slope.Type.WEDGE_SIDE) {
-         pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
-         if (slope.type == Slope.Type.WEDGE_INT || slope.type == Slope.Type.WEDGE_EXT || slope.type == Slope.Type.OBLIQUE_INT || slope.type == Slope.Type.OBLIQUE_EXT) {
-            pose.mulPose(Axis.YN.rotationDegrees(90.0F));
+      net.minecraft.world.phys.Vec3 cam = event.getCamera().position();
+      event.addCustomRenderer((renderState, buffer, pose, translucentPass, levelRenderState) -> {
+         VertexConsumer builder = buffer.getBuffer(RenderTypes.lines());
+         pose.pushPose();
+         pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
+         pose.translate(0.5D, 0.5D, 0.5D);
+         if (slope.getPrimaryType() != Slope.Type.PRISM) {
+            pose.mulPose(Axis.YN.rotationDegrees(outlineYaw(slope).toYRot()));
          }
-      }
 
-      pose.translate(-0.5D, -0.5D, -0.5D);
-      if (slope.type == Slope.Type.WEDGE_SIDE) {
-         drawHorizontalSlopeOutline(builder, pose);
-      } else if (slope.type == Slope.Type.WEDGE_INT || slope.type == Slope.Type.OBLIQUE_INT) {
-         drawInnerSlopeOutline(builder, pose);
-      } else if (slope.type == Slope.Type.WEDGE_EXT || slope.type == Slope.Type.OBLIQUE_EXT) {
-         drawOuterSlopeOutline(builder, pose);
-      } else if (slope.getPrimaryType() == Slope.Type.PRISM) {
-         drawPrismOutline(builder, pose);
-      } else {
-         drawWedgeOutline(builder, pose);
-      }
+         if (!slope.isPositive && slope.type != Slope.Type.WEDGE_SIDE) {
+            pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            if (slope.type == Slope.Type.WEDGE_INT || slope.type == Slope.Type.WEDGE_EXT || slope.type == Slope.Type.OBLIQUE_INT || slope.type == Slope.Type.OBLIQUE_EXT) {
+               pose.mulPose(Axis.YN.rotationDegrees(90.0F));
+            }
+         }
 
-      pose.popPose();
-      event.setCanceled(true);
+         pose.translate(-0.5D, -0.5D, -0.5D);
+         if (slope.type == Slope.Type.WEDGE_SIDE) {
+            drawHorizontalSlopeOutline(builder, pose);
+         } else if (slope.type == Slope.Type.WEDGE_INT || slope.type == Slope.Type.OBLIQUE_INT) {
+            drawInnerSlopeOutline(builder, pose);
+         } else if (slope.type == Slope.Type.WEDGE_EXT || slope.type == Slope.Type.OBLIQUE_EXT) {
+            drawOuterSlopeOutline(builder, pose);
+         } else if (slope.getPrimaryType() == Slope.Type.PRISM) {
+            drawPrismOutline(builder, pose);
+         } else {
+            drawWedgeOutline(builder, pose);
+         }
+
+         pose.popPose();
+         return true;
+      });
    }
 
    @OnlyIn(Dist.CLIENT)
@@ -417,8 +426,8 @@ public class EventHandler {
          nz /= len;
       }
 
-      builder.addVertex(last.pose(), (float)x1, (float)y1, (float)z1).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz);
-      builder.addVertex(last.pose(), (float)x2, (float)y2, (float)z2).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz);
+      builder.addVertex(last.pose(), (float)x1, (float)y1, (float)z1).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz).setLineWidth(2.0F);
+      builder.addVertex(last.pose(), (float)x2, (float)y2, (float)z2).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz).setLineWidth(2.0F);
    }
 
    @OnlyIn(Dist.CLIENT)

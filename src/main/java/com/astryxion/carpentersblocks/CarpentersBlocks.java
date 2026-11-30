@@ -15,7 +15,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
@@ -53,8 +53,10 @@ public class CarpentersBlocks {
    public CarpentersBlocks(IEventBus modBus, ModContainer modContainer) {
       INSTANCE = this;
       logger = LogManager.getLogger();
-      if (FMLEnvironment.dist == Dist.CLIENT) {
+      if (FMLEnvironment.getDist() == Dist.CLIENT) {
          proxy = new ClientProxy();
+         modBus.addListener(ClientProxy::registerRenderers);
+         modBus.addListener(ClientProxy::registerSpecialModels);
       } else {
          proxy = new CommonProxy();
       }
@@ -96,7 +98,7 @@ public class CarpentersBlocks {
             }
 
          }).build();
-         helper.register(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
+         helper.register(Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
       });
    }
 
@@ -159,7 +161,6 @@ public class CarpentersBlocks {
             stack.setDamageValue(i);
             final int slopeMeta = i;
             CustomData.update(DataComponents.CUSTOM_DATA, stack, (tag) -> tag.putInt("cbSlope", slopeMeta));
-            stack.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(slopeMeta));
             list.add(stack);
          }
       }
@@ -223,8 +224,8 @@ public class CarpentersBlocks {
    }
 
    private void registerEntities(RegisterEvent.RegisterHelper<EntityType<?>> helper) {
-      ENTITY_TILE = EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build("carpenters_tile");
-      helper.register(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_tile"), ENTITY_TILE);
+      ENTITY_TILE = EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build(net.minecraft.resources.ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_tile")));
+      helper.register(Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_tile"), ENTITY_TILE);
       logger.info("[Carpenter's block (Port)] Сущности успешно зарегистрированы.");
    }
 

@@ -32,7 +32,7 @@ public class BlockCarpentersBlock extends BlockCoverable {
             Block b = BlockProperties.toBlock(cover);
             if (b != Blocks.AIR && !(b instanceof BlockCoverable)) {
                BlockState coverState = b.defaultBlockState();
-               return coverState.getLightBlock(world, pos);
+               return coverState.getLightDampening();
             }
          }
 

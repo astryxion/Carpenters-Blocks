@@ -8,12 +8,15 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
+import com.mojang.blaze3d.platform.DestFactor;
+import com.mojang.blaze3d.platform.SourceFactor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import org.joml.Vector3f;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
@@ -21,26 +24,48 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
-public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
+public class SlopeItemStackRenderer implements SpecialModelRenderer<ItemStack> {
    public static final SlopeItemStackRenderer INSTANCE = new SlopeItemStackRenderer();
 
-   public SlopeItemStackRenderer() {
-      super(Minecraft.getInstance().getBlockEntityRenderDispatcher(), Minecraft.getInstance().getEntityModels());
+   public static final class Unbaked implements SpecialModelRenderer.Unbaked<ItemStack> {
+      public static final Unbaked INSTANCE = new Unbaked();
+      public static final com.mojang.serialization.MapCodec<Unbaked> MAP_CODEC = com.mojang.serialization.MapCodec.unit(INSTANCE);
+
+      public com.mojang.serialization.MapCodec<? extends SpecialModelRenderer.Unbaked<ItemStack>> type() {
+         return MAP_CODEC;
+      }
+
+      public SpecialModelRenderer<ItemStack> bake(SpecialModelRenderer.BakingContext context) {
+         return SlopeItemStackRenderer.INSTANCE;
+      }
    }
 
-   public void renderByItem(ItemStack itemStack, net.minecraft.world.item.ItemDisplayContext transform, com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
-      SlopeRenderHelper.pose = poseStack.last();
-      SlopeRenderHelper.entityFormat = true;
-      SlopeRenderHelper.overlay = combinedOverlay;
-      SlopeRenderHelper.buffer = buffer.getBuffer(net.minecraft.client.renderer.RenderType.cutout());
-      try {
-         this.renderByItem(itemStack, 0.0F, combinedLight, transform);
-      } finally {
+   public SlopeItemStackRenderer() {
+   }
+
+   public ItemStack extractArgument(ItemStack itemStack) {
+      return itemStack;
+   }
+
+   public void getExtents(java.util.function.Consumer<org.joml.Vector3fc> output) {
+      output.accept(new Vector3f(0.0F, 0.0F, 0.0F));
+      output.accept(new Vector3f(1.0F, 1.0F, 1.0F));
+   }
+
+   public void submit(ItemStack itemStack, com.mojang.blaze3d.vertex.PoseStack poseStack, SubmitNodeCollector collector, int combinedLight, int combinedOverlay, boolean hasFoil, int outlineColor) {
+      collector.submitCustomGeometry(poseStack, RenderTypes.cutoutMovingBlock(), (pose, consumer) -> {
+         SlopeRenderHelper.pose = pose;
+         SlopeRenderHelper.entityFormat = true;
+         SlopeRenderHelper.buffer = consumer;
+         this.renderByItem(itemStack, 0.0F, combinedLight, net.minecraft.world.item.ItemDisplayContext.NONE);
          SlopeRenderHelper.buffer = null;
          SlopeRenderHelper.pose = null;
          SlopeRenderHelper.entityFormat = false;
-         SlopeRenderHelper.overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
-      }
+      });
+   }
+
+   public void renderByItem(ItemStack itemStack, net.minecraft.world.item.ItemDisplayContext transform, com.mojang.blaze3d.vertex.PoseStack poseStack, SubmitNodeCollector collector, int combinedLight, int combinedOverlay) {
+      this.submit(itemStack, poseStack, collector, combinedLight, combinedOverlay, false, 0);
    }
 
    public void renderByItem(ItemStack itemStack, float partialTicks) {
@@ -51,7 +76,7 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
       int meta = itemStack.getDamageValue();
       CustomData customData = itemStack.get(DataComponents.CUSTOM_DATA);
       if (customData != null && customData.copyTag().contains("cbSlope")) {
-         meta = customData.copyTag().getInt("cbSlope");
+         meta = customData.copyTag().getIntOr("cbSlope", 0);
       }
       Slope slope;
       switch (meta) {
@@ -74,12 +99,9 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
 
       if (slope != null) {
          Minecraft mc = Minecraft.getInstance();
-         RenderSystem.setShader(GameRenderer::getRendertypeCutoutShader);
-         RenderSystem.setShaderTexture(0, TextureAtlas.LOCATION_BLOCKS);
-         Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
          TextureAtlasSprite frameSprite = IconRegistry.icon_uncovered_quartered;
          if (frameSprite == null) {
-            frameSprite = mc.getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+            frameSprite = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
          }
 
          TextureAtlasSprite oblPos = IconRegistry.icon_uncovered_oblique_pos;
@@ -92,14 +114,7 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
             oblNeg = frameSprite;
          }
 
-         RenderSystem.getModelViewStack().pushMatrix(); RenderSystem.applyModelViewMatrix();
-         if (transform == net.minecraft.world.item.ItemDisplayContext.GUI) {
-            Lighting.setupForFlatItems();
-         }
-
-         RenderSystem.enableBlend();
-         RenderSystem.blendFuncSeparate(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ZERO);
-         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+         RenderSystem.getModelViewStack().pushMatrix();
          SlopeRenderHelper.world = null;
          SlopeRenderHelper.pos = null;
          int blockLight = combinedLight & '\uffff';
@@ -118,19 +133,16 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
             SlopeModelRenderer.renderSlopeDirect(slope, consumer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
             if (!externalBuffer) {
                try {
-                  com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(((BufferBuilder)consumer).buildOrThrow());
+                  net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock().draw(((BufferBuilder)consumer).buildOrThrow());
                } catch (IllegalStateException empty) {
                }
                SlopeRenderHelper.buffer = null;
             }
 
          } finally {
-            if (transform == net.minecraft.world.item.ItemDisplayContext.GUI) {
-               Lighting.setupFor3DItems();
-            }
          }
 
-         RenderSystem.getModelViewStack().popMatrix(); RenderSystem.applyModelViewMatrix();
+         RenderSystem.getModelViewStack().popMatrix();
       }
    }
 }

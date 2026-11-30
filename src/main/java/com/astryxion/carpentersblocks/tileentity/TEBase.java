@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class TEBase extends BlockEntity implements IProtected {
    public static final String TAG_ATTR = "cbAttribute";
@@ -73,9 +75,9 @@ public class TEBase extends BlockEntity implements IProtected {
       return this.getBlockPos().getZ();
    }
 
-   protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-      super.loadAdditional(nbt, registries);
-      this.readFromNBT(nbt, registries);
+   protected void loadAdditional(ValueInput input) {
+      super.loadAdditional(input);
+      this.readFromNBT(TileEntityHelper.asCompound(input), input.lookup());
    }
 
    public void readFromNBT(CompoundTag nbt, HolderLookup.Provider registries) {
@@ -83,34 +85,37 @@ public class TEBase extends BlockEntity implements IProtected {
       if (nbt.contains("owner")) {
          TileEntityHelper.updateMappingsOnRead(this, nbt, registries);
       } else {
-         ListTag nbttaglist = nbt.getList("cbAttrList", 10);
+         ListTag nbttaglist = nbt.getListOrEmpty("cbAttrList");
 
          for(int idx = 0; idx < nbttaglist.size(); ++idx) {
-            CompoundTag nbt1 = nbttaglist.getCompound(idx);
+            CompoundTag nbt1 = nbttaglist.getCompoundOrEmpty(idx);
             Attribute attribute = Attribute.loadAttributeFromNBT(nbt1, registries);
             if (attribute.hasItem()) {
                attribute.getItemStack().setCount(1);
-               byte attrId = (byte)(nbt1.getByte("cbAttribute") & 255);
+               byte attrId = (byte)(nbt1.getByteOr("cbAttribute", (byte)0) & 255);
                this.cbAttrMap.put(attrId, attribute);
             }
          }
 
          for(int idx = 0; idx < 7; ++idx) {
-            this.cbChiselDesign[idx] = nbt.getString("cbChiselDesign_" + idx);
+            this.cbChiselDesign[idx] = nbt.getStringOr("cbChiselDesign_" + idx, "");
          }
 
          this.convertDataToInt(nbt);
-         this.cbDesign = nbt.getString("cbDesign");
-         this.cbOwner = nbt.getString("cbOwner");
+         this.cbDesign = nbt.getStringOr("cbDesign", "");
+         this.cbOwner = nbt.getStringOr("cbOwner", "");
       }
 
       this.lightValue = -1;
       this.updateWorldAndLighting();
    }
 
-   protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
-      super.saveAdditional(nbt, registries);
+   protected void saveAdditional(ValueOutput output) {
+      super.saveAdditional(output);
+      HolderLookup.Provider registries = this.level != null ? this.level.registryAccess() : net.minecraft.core.RegistryAccess.EMPTY;
+      CompoundTag nbt = new CompoundTag();
       this.writeToNBT(nbt, registries);
+      TileEntityHelper.mergeInto(output, nbt);
    }
 
    public CompoundTag writeToNBT(CompoundTag nbt, HolderLookup.Provider registries) {
@@ -137,10 +142,10 @@ public class TEBase extends BlockEntity implements IProtected {
 
    private boolean convertDataToInt(CompoundTag nbt) {
       if (nbt.get("cbMetadata") instanceof ShortTag) {
-         this.cbMetadata = nbt.getShort("cbMetadata");
+         this.cbMetadata = nbt.getShortOr("cbMetadata", (short)0);
          return true;
       } else {
-         this.cbMetadata = nbt.getInt("cbMetadata");
+         this.cbMetadata = nbt.getIntOr("cbMetadata", 0);
          return false;
       }
    }
@@ -206,7 +211,7 @@ public class TEBase extends BlockEntity implements IProtected {
       Block block = BlockProperties.toBlock(itemStack);
       if (BlockProperties.blockRotates(itemStack) || block instanceof DirectionalBlock) {
          BlockState state = block.defaultBlockState();
-         ItemStack drop = block.getCloneItemStack(this.getLevel(), this.getBlockPos(), state);
+         ItemStack drop = new ItemStack(block);
          int dmgDrop = drop.getDamageValue();
          Item itemDrop = drop.getItem();
          if (itemDrop != null && itemDrop.equals(itemStack.getItem()) && dmgDrop != itemStack.getDamageValue()) {
@@ -336,7 +341,7 @@ public class TEBase extends BlockEntity implements IProtected {
          if (name.startsWith(prefix)) {
             return name.substring(prefix.length()).toLowerCase();
          } else {
-            net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this.getBlockState().getBlock());
+            net.minecraft.resources.Identifier key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this.getBlockState().getBlock());
             String path = key != null ? key.getPath() : name;
             String lower = path.toLowerCase();
             String token = "blockcarpenters";

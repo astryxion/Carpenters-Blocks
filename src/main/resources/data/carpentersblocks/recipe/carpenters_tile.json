@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "X": {
-      "item": "minecraft:terracotta"
-    },
-    "Y": {
-      "item": "carpentersblocks:blockcarpentersblock"
-    }
+    "X": "minecraft:terracotta",
+    "Y": "carpentersblocks:blockcarpentersblock"
   },
   "pattern": [
     "XXX",

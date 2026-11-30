@@ -326,9 +326,9 @@ public class BlockCarpentersSlope extends BlockCoverable {
          int metadata = stack.getDamageValue();
          CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
          if (customData != null && customData.copyTag().contains("cbSlope")) {
-            metadata = customData.copyTag().getInt("cbSlope");
+            metadata = customData.copyTag().getIntOr("cbSlope", 0);
          } else if (customData != null && customData.copyTag().contains("Damage")) {
-            metadata = customData.copyTag().getInt("Damage");
+            metadata = customData.copyTag().getIntOr("Damage", 0);
          }
          boolean isPositive = EventHandler.eventFace > 1 && EventHandler.hitY < 0.5F || EventHandler.eventFace == 1;
          int corner = this.getCorner(placer.getYRot());

@@ -15,9 +15,9 @@ public class ProtectedObject {
       if (this.entityPlayer == null) {
          return "";
       } else {
-         if (!this.entityPlayer.level().isClientSide && this.entityPlayer instanceof ServerPlayer) {
+         if (!this.entityPlayer.level().isClientSide() && this.entityPlayer instanceof ServerPlayer) {
             ServerPlayer playerMP = (ServerPlayer)this.entityPlayer;
-            if (playerMP.server != null && playerMP.server.usesAuthentication()) {
+            if (playerMP.level().getServer() != null && playerMP.level().getServer().usesAuthentication()) {
                return this.entityPlayer.getUUID().toString();
             }
          }

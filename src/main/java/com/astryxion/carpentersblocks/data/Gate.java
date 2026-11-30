@@ -44,7 +44,7 @@ public class Gate {
    public static void setState(TEBase TE, int state, boolean playSound) {
       int temp = TE.getData() & -65 | state << 6;
       Level world = TE.getLevel();
-      if (world != null && !world.isClientSide && playSound) {
+      if (world != null && !world.isClientSide() && playSound) {
          world.levelEvent((Player)null, 1008, TE.getBlockPos(), 0);
       }
 

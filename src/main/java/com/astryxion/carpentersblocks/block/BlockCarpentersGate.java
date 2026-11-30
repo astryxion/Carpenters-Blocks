@@ -149,7 +149,7 @@ public class BlockCarpentersGate extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!world.isClientSide) {
+      if (!world.isClientSide()) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null) {
             boolean hasPower = world.hasNeighborSignal(pos);

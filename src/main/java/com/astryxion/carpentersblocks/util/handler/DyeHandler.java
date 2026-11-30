@@ -27,7 +27,13 @@ public class DyeHandler {
    public static String getOreDictName(ItemStack itemStack) {
       if (itemStack != null && !itemStack.isEmpty()) {
          if (itemStack.getItem() instanceof DyeItem) {
-            return dyeName(((DyeItem)itemStack.getItem()).getDyeColor());
+            DyeColor dyeColor = itemStack.get(net.minecraft.core.component.DataComponents.DYE);
+            if (dyeColor == null) {
+               dyeColor = itemStack.get(net.minecraft.core.component.DataComponents.BASE_COLOR);
+            }
+            if (dyeColor != null) {
+               return dyeName(dyeColor);
+            }
          }
 
          if (itemStack.is(Tags.Items.DYES_BLACK)) {

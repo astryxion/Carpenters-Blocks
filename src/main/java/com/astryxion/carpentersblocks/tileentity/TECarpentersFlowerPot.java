@@ -11,7 +11,7 @@ public class TECarpentersFlowerPot extends TEBase {
    }
    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, net.minecraft.core.HolderLookup.Provider registries) {
       Level world = this.getWorldObj();
-      if (world != null && world.isClientSide) {
+      if (world != null && world.isClientSide()) {
          boolean wasEnriched = this.hasAttribute((byte)24);
          super.onDataPacket(net, pkt, registries);
          if (!wasEnriched && this.hasAttribute((byte)24)) {

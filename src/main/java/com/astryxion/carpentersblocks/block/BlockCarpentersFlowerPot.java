@@ -3,7 +3,7 @@ package com.astryxion.carpentersblocks.block;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.tileentity.TECarpentersFlowerPot;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
@@ -101,7 +101,7 @@ public class BlockCarpentersFlowerPot extends BlockCoverable {
                return true;
             }
 
-            if (b instanceof BushBlock && !te.hasAttribute((byte)22)) {
+            if (b instanceof VegetationBlock && !te.hasAttribute((byte)22)) {
                ItemStack plant = held.copy();
                plant.setCount(1);
                te.addAttribute((byte)22, plant);

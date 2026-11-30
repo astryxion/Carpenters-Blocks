@@ -145,7 +145,7 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
    }
 
    private void destroyInDirection(Level world, BlockPos pos, boolean doDrop, Direction dir) {
-      if (pos.getY() >= 0 && pos.getY() < world.getMaxBuildHeight()) {
+      if (pos.getY() >= 0 && pos.getY() < world.getMaxY()) {
          BlockState state = world.getBlockState(pos);
          if (state.getBlock() == this) {
             boolean dropBlock = false;
@@ -166,19 +166,19 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
    }
 
    private void destroy(Level world, BlockPos pos, boolean doDrop) {
-      if (!world.isClientSide) {
+      if (!world.isClientSide()) {
          this.destroyInDirection(world, pos, doDrop, Direction.UP);
          this.destroyInDirection(world, pos.below(), false, Direction.DOWN);
       }
 
    }
 
-   public boolean removedByPlayer(BlockState state, Level world, BlockPos pos, Player player, boolean willHarvest) {
+   public boolean onDestroyedByPlayer(BlockState state, Level world, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, net.minecraft.world.level.material.FluidState fluid) {
       if (!this.suppressDestroyBlock(player)) {
          this.destroy(world, pos, !player.getAbilities().instabuild);
          return false;
       } else {
-         return this.onDestroyedByPlayer(state, world, pos, player, willHarvest, world.getFluidState(pos));
+         return super.onDestroyedByPlayer(state, world, pos, player, toolStack, willHarvest, fluid);
       }
    }
 
@@ -229,7 +229,7 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
             data.replicate(ref, te);
          }
 
-         if (!worldIn.isClientSide) {
+         if (!worldIn.isClientSide()) {
             this.create(te, worldIn, pos.below());
          }
 
@@ -239,7 +239,7 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!worldIn.isClientSide) {
+      if (!worldIn.isClientSide()) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null) {
             if (data.isHost(te) && !this.canSurvive(worldIn, pos, Direction.DOWN) && worldIn.getBlockState(pos.above()).getBlock() != this) {

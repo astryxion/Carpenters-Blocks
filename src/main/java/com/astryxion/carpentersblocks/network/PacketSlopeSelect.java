@@ -9,14 +9,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class PacketSlopeSelect implements CustomPacketPayload {
-   public static final Type<PacketSlopeSelect> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "slope_select"));
+   public static final Type<PacketSlopeSelect> TYPE = new Type<>(Identifier.fromNamespaceAndPath("carpentersblocks", "slope_select"));
    public static final StreamCodec<FriendlyByteBuf, PacketSlopeSelect> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketSlopeSelect::decode);
    private int slot;
    private boolean incDamage;
@@ -67,7 +67,7 @@ public class PacketSlopeSelect implements CustomPacketPayload {
                if (customData != null) {
                   CompoundTag tag = customData.copyTag();
                   if (tag.contains("cbSlope")) {
-                     itemDmg = tag.getInt("cbSlope");
+                     itemDmg = tag.getIntOr("cbSlope", 0);
                   }
                }
                itemDmg += message.incDamage ? 1 : -1;

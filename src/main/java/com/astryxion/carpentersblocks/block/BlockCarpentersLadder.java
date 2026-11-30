@@ -129,7 +129,7 @@ public class BlockCarpentersLadder extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!worldIn.isClientSide) {
+      if (!worldIn.isClientSide()) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null && !data.isFreestanding(te) && !this.canFloat()) {
             Direction facing = data.getDirection(te);

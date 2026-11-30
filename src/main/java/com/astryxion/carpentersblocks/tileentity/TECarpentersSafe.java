@@ -27,7 +27,7 @@ public class TECarpentersSafe extends TEBase implements WorldlyContainer, net.mi
    }
 
    public void update() {
-      if (this.getLevel() != null && !this.getLevel().isClientSide) {
+      if (this.getLevel() != null && !this.getLevel().isClientSide()) {
          ++this.tickCount;
          if (this.contentsChanged && this.tickCount % 20 == 0) {
             this.markBlockForUpdate();
@@ -93,12 +93,14 @@ public class TECarpentersSafe extends TEBase implements WorldlyContainer, net.mi
    public void readFromNBT(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
       super.readFromNBT(nbt, registries);
       this.inventoryContents = NonNullList.withSize(54, ItemStack.EMPTY);
-      ContainerHelper.loadAllItems(nbt, this.inventoryContents, registries);
+      ContainerHelper.loadAllItems(TileEntityHelper.asInput(nbt, registries), this.inventoryContents);
    }
 
    public CompoundTag writeToNBT(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
       super.writeToNBT(nbt, registries);
-      ContainerHelper.saveAllItems(nbt, this.inventoryContents, registries);
+      net.minecraft.world.level.storage.TagValueOutput output = TileEntityHelper.asOutput(registries);
+      ContainerHelper.saveAllItems(output, this.inventoryContents);
+      nbt.merge(output.buildResult());
       return nbt;
    }
 

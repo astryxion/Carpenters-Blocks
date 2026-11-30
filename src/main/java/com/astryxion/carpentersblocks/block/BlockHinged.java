@@ -277,7 +277,7 @@ public class BlockHinged extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos) {
-      if (!world.isClientSide) {
+      if (!world.isClientSide()) {
          TEBase TE = this.getBlockEntity(world, pos);
          if (TE != null) {
             boolean isOpen = Hinge.getState(TE) == 1;

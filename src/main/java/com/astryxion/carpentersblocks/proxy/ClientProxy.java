@@ -8,8 +8,10 @@ import com.astryxion.carpentersblocks.util.registry.BlockRegistry;
 import java.lang.reflect.Field;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import com.astryxion.carpentersblocks.client.renderer.slope.SlopeItemStackRenderer;
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.locale.Language;
@@ -24,34 +26,40 @@ public class ClientProxy extends CommonProxy {
    public void init() {
       super.init();
       this.injectClientLocale();
+   }
+
+   public static void registerSpecialModels(RegisterSpecialModelRendererEvent event) {
+      event.register(Identifier.fromNamespaceAndPath("carpentersblocks", "slope"), SlopeItemStackRenderer.Unbaked.MAP_CODEC);
+   }
+
+   public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
       if (CarpentersBlocks.ENTITY_TILE != null) {
-         EntityRenderers.register(CarpentersBlocks.ENTITY_TILE, RenderCarpentersTile::new);
+         event.registerEntityRenderer(CarpentersBlocks.ENTITY_TILE, RenderCarpentersTile::new);
       }
 
       if (BlockRegistry.TE_BASE != null) {
-         BlockEntityRenderers.register(BlockRegistry.TE_BASE, TESRBase::new);
+         event.registerBlockEntityRenderer(BlockRegistry.TE_BASE, TESRBase::new);
       }
 
       if (BlockRegistry.TE_DAYLIGHT != null) {
-         BlockEntityRenderers.register(BlockRegistry.TE_DAYLIGHT, TESRBase::new);
+         event.registerBlockEntityRenderer(BlockRegistry.TE_DAYLIGHT, TESRBase::new);
       }
 
       if (BlockRegistry.TE_FLOWERPOT != null) {
-         BlockEntityRenderers.register(BlockRegistry.TE_FLOWERPOT, TESRBase::new);
+         event.registerBlockEntityRenderer(BlockRegistry.TE_FLOWERPOT, TESRBase::new);
       }
 
       if (BlockRegistry.TE_GARAGE != null) {
-         BlockEntityRenderers.register(BlockRegistry.TE_GARAGE, TESRBase::new);
+         event.registerBlockEntityRenderer(BlockRegistry.TE_GARAGE, TESRBase::new);
       }
 
       if (BlockRegistry.TE_SAFE != null) {
-         BlockEntityRenderers.register(BlockRegistry.TE_SAFE, TESRBase::new);
+         event.registerBlockEntityRenderer(BlockRegistry.TE_SAFE, TESRBase::new);
       }
 
       if (BlockRegistry.TE_TORCH != null) {
-         BlockEntityRenderers.register(BlockRegistry.TE_TORCH, TESRBase::new);
+         event.registerBlockEntityRenderer(BlockRegistry.TE_TORCH, TESRBase::new);
       }
-
    }
 
    public void postInit() {

@@ -5,12 +5,19 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -28,7 +35,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 )
 public class RecipeRegistry {
    private static void addRecipe(List<RecipeHolder<?>> recipes, String name, ItemStack result, Object... params) {
-      ResourceLocation regName = ResourceLocation.fromNamespaceAndPath("carpentersblocks", name);
+      Identifier regName = Identifier.fromNamespaceAndPath("carpentersblocks", name);
       List<String> pattern = new ArrayList();
       Map<Character, Ingredient> keys = new HashMap();
       int i = 0;
@@ -45,20 +52,15 @@ public class RecipeRegistry {
          i += 2;
       }
 
-      int width = ((String)pattern.get(0)).length();
-      int height = pattern.size();
-      NonNullList<Ingredient> ingredients = NonNullList.withSize(width * height, Ingredient.EMPTY);
+      recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, regName), new ShapedRecipe(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), ShapedRecipePattern.of(keys, pattern), ItemStackTemplate.fromNonEmptyStack(result))));
+   }
 
-      for(int y = 0; y < height; ++y) {
-         String row = (String)pattern.get(y);
+   private static Ingredient emptyIngredient() {
+      return Ingredient.of(Items.STICK);
+   }
 
-         for(int x = 0; x < width; ++x) {
-            char c = row.charAt(x);
-            ingredients.set(x + y * width, c == ' ' ? Ingredient.EMPTY : (Ingredient)keys.getOrDefault(c, Ingredient.EMPTY));
-         }
-      }
-
-      recipes.add(new RecipeHolder<>(regName, new ShapedRecipe("", CraftingBookCategory.MISC, ShapedRecipePattern.of(keys, pattern), result)));
+   private static Ingredient ofTag(TagKey<Item> tag) {
+      return BuiltInRegistries.ITEM.get(tag).map((holders) -> Ingredient.of((HolderSet<Item>)holders)).orElseGet(() -> Ingredient.of(Items.STICK));
    }
 
    private static Ingredient toIngredient(Object value) {
@@ -67,33 +69,33 @@ public class RecipeRegistry {
          if (stack.getItem() == Items.COAL) {
             return Ingredient.of(Items.COAL, Items.CHARCOAL);
          } else if (stack.getItem() == Blocks.WHITE_WOOL.asItem()) {
-            return Ingredient.of(ItemTags.WOOL);
+            return ofTag(ItemTags.WOOL);
          } else {
-            return Ingredient.of(stack);
+            return Ingredient.of(stack.getItem());
          }
       } else if (value instanceof String) {
          String ore = (String)value;
          if ("stickWood".equals(ore)) {
-            return Ingredient.of(Tags.Items.RODS_WOODEN);
+            return ofTag(Tags.Items.RODS_WOODEN);
          } else if ("plankWood".equals(ore)) {
-            return Ingredient.of(ItemTags.PLANKS);
+            return ofTag(ItemTags.PLANKS);
          } else if ("blockGlass".equals(ore)) {
-            return Ingredient.of(Tags.Items.GLASS_BLOCKS);
+            return ofTag(Tags.Items.GLASS_BLOCKS);
          } else if ("dustRedstone".equals(ore)) {
-            return Ingredient.of(Tags.Items.DUSTS_REDSTONE);
+            return ofTag(Tags.Items.DUSTS_REDSTONE);
          } else if ("gemLapis".equals(ore)) {
-            return Ingredient.of(Tags.Items.GEMS_LAPIS);
+            return ofTag(Tags.Items.GEMS_LAPIS);
          } else if ("blockIron".equals(ore)) {
-            return Ingredient.of(Tags.Items.STORAGE_BLOCKS_IRON);
+            return ofTag(Tags.Items.STORAGE_BLOCKS_IRON);
          } else if ("ingotIron".equals(ore)) {
-            return Ingredient.of(Tags.Items.INGOTS_IRON);
+            return ofTag(Tags.Items.INGOTS_IRON);
          } else {
-            return Ingredient.EMPTY;
+            return emptyIngredient();
          }
       } else if (value instanceof net.minecraft.world.level.block.Block) {
          return Ingredient.of((net.minecraft.world.level.block.Block)value);
       } else {
-         return Ingredient.EMPTY;
+         return emptyIngredient();
       }
    }
 

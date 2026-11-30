@@ -120,7 +120,7 @@ public class BlockProperties {
          }
 
          String hoverName = itemStack.getHoverName().getString();
-         String descName = itemStack.getItem().getDescription().getString();
+         String descName = itemStack.getItem().getName(itemStack).getString();
          if (FeatureRegistry.coverExceptions.contains(hoverName) || FeatureRegistry.coverExceptions.contains(descName)) {
             return true;
          }
