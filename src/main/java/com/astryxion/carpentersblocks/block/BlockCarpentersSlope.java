@@ -12,7 +12,9 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.NonNullList;
@@ -78,7 +80,7 @@ public class BlockCarpentersSlope extends BlockCoverable {
    private ItemStack slopeItem(int count, int meta) {
       ItemStack stack = new ItemStack(this, count);
       stack.setDamageValue(meta);
-      stack.getOrCreateTag().putInt("cbSlope", meta);
+      CustomData.update(DataComponents.CUSTOM_DATA, stack, (tag) -> tag.putInt("cbSlope", meta));
       return stack;
    }
 
@@ -322,10 +324,11 @@ public class BlockCarpentersSlope extends BlockCoverable {
          int slopeID;
          slopeID = 0;
          int metadata = stack.getDamageValue();
-         if (stack.hasTag() && stack.getTag().contains("cbSlope")) {
-            metadata = stack.getTag().getInt("cbSlope");
-         } else if (stack.hasTag() && stack.getTag().contains("Damage")) {
-            metadata = stack.getTag().getInt("Damage");
+         CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+         if (customData != null && customData.copyTag().contains("cbSlope")) {
+            metadata = customData.copyTag().getInt("cbSlope");
+         } else if (customData != null && customData.copyTag().contains("Damage")) {
+            metadata = customData.copyTag().getInt("Damage");
          }
          boolean isPositive = EventHandler.eventFace > 1 && EventHandler.hitY < 0.5F || EventHandler.eventFace == 1;
          int corner = this.getCorner(placer.getYRot());

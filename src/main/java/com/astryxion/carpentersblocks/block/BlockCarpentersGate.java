@@ -151,7 +151,7 @@ public class BlockCarpentersGate extends BlockCoverable {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null) {
             boolean hasPower = world.hasNeighborSignal(pos);
-            if (hasPower || blockIn != null && blockIn.isSignalSource(blockIn.defaultBlockState())) {
+            if (hasPower || blockIn != null && blockIn.defaultBlockState().isSignalSource()) {
                boolean isOpen = Gate.getState(te) == 1;
                if (hasPower && !isOpen) {
                   Gate.setState(te, 1, true);

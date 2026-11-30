@@ -11,18 +11,18 @@ public class TECarpentersTorch extends TEBase {
    public TECarpentersTorch(net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
       super(com.astryxion.carpentersblocks.util.registry.BlockRegistry.TE_TORCH, pos, state);
    }
-   public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
+   public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, net.minecraft.core.HolderLookup.Provider registries) {
       Level world = this.getWorldObj();
       if (world != null && world.isClientSide) {
          Torch data = new Torch();
          Torch.State existing_state = data.getState(this);
-         super.onDataPacket(net, pkt);
+         super.onDataPacket(net, pkt, registries);
          if (data.getState(this).ordinal() > existing_state.ordinal()) {
             double[] headCoords = data.getHeadCoordinates(this);
             world.addParticle(ParticleTypes.LARGE_SMOKE, headCoords[0], headCoords[1], headCoords[2], (double)0.0F, (double)0.0F, (double)0.0F);
          }
       } else {
-         super.onDataPacket(net, pkt);
+         super.onDataPacket(net, pkt, registries);
       }
 
    }

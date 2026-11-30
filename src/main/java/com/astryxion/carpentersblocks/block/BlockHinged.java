@@ -305,7 +305,7 @@ public class BlockHinged extends BlockCoverable {
                }
             }
 
-            if (block != null && block.isSignalSource(state) && isPowered != isOpen) {
+            if (block != null && block.defaultBlockState().isSignalSource() && isPowered != isOpen) {
                this.setHingeState(TE, isOpen ? 0 : 1);
             }
          }

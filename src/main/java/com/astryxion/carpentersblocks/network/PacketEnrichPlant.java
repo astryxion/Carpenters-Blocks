@@ -5,13 +5,18 @@ import com.astryxion.carpentersblocks.util.EntityLivingUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-public class PacketEnrichPlant {
+public class PacketEnrichPlant implements CustomPacketPayload {
+   public static final Type<PacketEnrichPlant> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "enrich_plant"));
+   public static final StreamCodec<FriendlyByteBuf, PacketEnrichPlant> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketEnrichPlant::decode);
    private BlockPos pos;
    private int hexColor;
 
@@ -49,9 +54,12 @@ public class PacketEnrichPlant {
       return packet;
    }
 
+   public Type<PacketEnrichPlant> type() {
+      return TYPE;
+   }
+
    public static class Handler {
       public static void handle(PacketEnrichPlant message, ServerPlayer player) {
-         {
             ServerLevel world = (ServerLevel)player.level();
             BlockEntity te = world.getBlockEntity(message.pos);
             if (te instanceof TEBase) {
@@ -61,8 +69,6 @@ public class PacketEnrichPlant {
                   EntityLivingUtil.decrementCurrentSlot(player);
                }
             }
-
-         }
       }
    }
 }

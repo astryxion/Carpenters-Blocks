@@ -29,7 +29,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.fabricmc.api.EnvType;
@@ -314,10 +314,10 @@ public class EventHandler {
          }
       });
       WorldRenderEvents.AFTER_ENTITIES.register((context) -> {
-         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_CUTOUT_BLOCKS, context.camera(), context.matrixStack(), context.tickDelta(), context.frustum()));
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_CUTOUT_BLOCKS, context.camera(), context.matrixStack(), context.tickCounter().getGameTimeDeltaPartialTick(false), context.frustum()));
       });
       WorldRenderEvents.AFTER_TRANSLUCENT.register((context) -> {
-         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_PARTICLES, context.camera(), context.matrixStack(), context.tickDelta(), context.frustum()));
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_PARTICLES, context.camera(), context.matrixStack(), context.tickCounter().getGameTimeDeltaPartialTick(false), context.frustum()));
       });
       WorldRenderEvents.BLOCK_OUTLINE.register((context, outlineContext) -> {
          if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit) {
@@ -485,8 +485,13 @@ public class EventHandler {
                      event.setUseBlock(Result.DENY);
                      event.setUseItem(Result.ALLOW);
                   } else if (carpenterItem) {
-                     event.setUseBlock(Result.DENY);
-                     event.setUseItem(Result.ALLOW);
+                     if (state.getBlock() instanceof BlockCoverable && ((BlockCoverable)state.getBlock()).allowsActivationWhileHoldingCarpenterItem()) {
+                        event.setUseBlock(Result.ALLOW);
+                        event.setUseItem(Result.DENY);
+                     } else {
+                        event.setUseBlock(Result.DENY);
+                        event.setUseItem(Result.ALLOW);
+                     }
                   } else if (BlockProperties.isCover(held)) {
                      event.setUseBlock(Result.ALLOW);
                      event.setUseItem(Result.DENY);
@@ -564,6 +569,9 @@ public class EventHandler {
       int minCz = (camBlock.getZ() >> 4) - range;
       int maxCz = (camBlock.getZ() >> 4) + range;
       PoseStack pose = event.getPoseStack();
+      if (pose == null) {
+         return;
+      }
       float partialTicks = event.getPartialTick();
 
       for(int cx = minCx; cx <= maxCx; ++cx) {
@@ -584,10 +592,7 @@ public class EventHandler {
                               continue;
                            }
 
-                           pose.pushPose();
-                           pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
-                           TESRBase.STAGE.renderFromWorld(te, pose, partialTicks);
-                           pose.popPose();
+
                         }
                      }
                   }
@@ -686,8 +691,8 @@ public class EventHandler {
          nz /= len;
       }
 
-      builder.vertex(last.pose(), (float)x1, (float)y1, (float)z1).color(0.0F, 0.0F, 0.0F, 0.4F).normal(last.normal(), nx, ny, nz).endVertex();
-      builder.vertex(last.pose(), (float)x2, (float)y2, (float)z2).color(0.0F, 0.0F, 0.0F, 0.4F).normal(last.normal(), nx, ny, nz).endVertex();
+      builder.addVertex(last.pose(), (float)x1, (float)y1, (float)z1).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz);
+      builder.addVertex(last.pose(), (float)x2, (float)y2, (float)z2).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz);
    }
 
    @Environment(EnvType.CLIENT)

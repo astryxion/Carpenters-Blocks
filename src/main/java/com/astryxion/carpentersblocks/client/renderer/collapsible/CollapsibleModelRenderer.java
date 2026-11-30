@@ -67,12 +67,12 @@ public class CollapsibleModelRenderer {
                }
 
                if (icon != null) {
-                  double uMid = (double)icon.getU((double)8.0F);
-                  double vMid = (double)icon.getV((double)8.0F);
-                  double u0 = (double)icon.getU((double)0.0F);
-                  double u16 = (double)icon.getU((double)16.0F);
-                  double v0 = (double)icon.getV((double)0.0F);
-                  double v16 = (double)icon.getV((double)16.0F);
+                  double uMid = (double)icon.getU((float)((8.0F)/16.0F));
+                  double vMid = (double)icon.getV((float)((8.0F)/16.0F));
+                  double u0 = (double)icon.getU((float)((0.0F)/16.0F));
+                  double u16 = (double)icon.getU((float)((16.0F)/16.0F));
+                  double v0 = (double)icon.getV((float)((0.0F)/16.0F));
+                  double v16 = (double)icon.getV((float)((16.0F)/16.0F));
                   shadeTriangle((double)0.5F, midY, (double)0.5F, (double)1.0F, offPN, (double)0.0F, (double)0.0F, offNN, (double)0.0F);
                   SlopeRenderHelper.setupVertex((double)0.5F, midY, (double)0.5F, uMid, vMid, 4);
                   SlopeRenderHelper.setupVertex((double)1.0F, offPN, (double)0.0F, u16, v0, 1);
@@ -100,12 +100,12 @@ public class CollapsibleModelRenderer {
                }
 
                if (icon != null) {
-                  double uMid = (double)icon.getU((double)8.0F);
-                  double vMid = (double)icon.getV((double)8.0F);
-                  double u0 = (double)icon.getU((double)0.0F);
-                  double u16 = (double)icon.getU((double)16.0F);
-                  double v0 = (double)icon.getV((double)0.0F);
-                  double v16 = (double)icon.getV((double)16.0F);
+                  double uMid = (double)icon.getU((float)((8.0F)/16.0F));
+                  double vMid = (double)icon.getV((float)((8.0F)/16.0F));
+                  double u0 = (double)icon.getU((float)((0.0F)/16.0F));
+                  double u16 = (double)icon.getU((float)((16.0F)/16.0F));
+                  double v0 = (double)icon.getV((float)((0.0F)/16.0F));
+                  double v16 = (double)icon.getV((float)((16.0F)/16.0F));
                   shadeTriangle((double)0.0F, (double)1.0F - offNN, (double)0.0F, (double)1.0F, (double)1.0F - offPN, (double)0.0F, (double)0.5F, (double)1.0F - midY, (double)0.5F);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F - offNN, (double)0.0F, u0, v0, 2);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F - offPN, (double)0.0F, u16, v0, 1);
@@ -151,10 +151,10 @@ public class CollapsibleModelRenderer {
                }
 
                if (icon != null) {
-                  SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)1.0F, (double)icon.getU((double)0.0F), (double)icon.getV((double)16.0F), 3);
-                  SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)0.0F, (double)icon.getU((double)0.0F), (double)icon.getV((double)0.0F), 2);
-                  SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)0.0F, (double)icon.getU((double)16.0F), (double)icon.getV((double)0.0F), 1);
-                  SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)1.0F, (double)icon.getU((double)16.0F), (double)icon.getV((double)16.0F), 0);
+                  SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)1.0F, (double)icon.getU((float)((0.0F)/16.0F)), (double)icon.getV((float)((16.0F)/16.0F)), 3);
+                  SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)0.0F, (double)icon.getU((float)((0.0F)/16.0F)), (double)icon.getV((float)((0.0F)/16.0F)), 2);
+                  SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)0.0F, (double)icon.getU((float)((16.0F)/16.0F)), (double)icon.getV((float)((0.0F)/16.0F)), 1);
+                  SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)1.0F, (double)icon.getU((float)((16.0F)/16.0F)), (double)icon.getV((float)((16.0F)/16.0F)), 0);
                }
             }
          } else {
@@ -166,10 +166,10 @@ public class CollapsibleModelRenderer {
                }
 
                if (icon != null) {
-                  SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F, (double)1.0F, (double)icon.getU((double)16.0F), (double)icon.getV((double)16.0F), 0);
-                  SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F, (double)0.0F, (double)icon.getU((double)16.0F), (double)icon.getV((double)0.0F), 1);
-                  SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F, (double)0.0F, (double)icon.getU((double)0.0F), (double)icon.getV((double)0.0F), 2);
-                  SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F, (double)1.0F, (double)icon.getU((double)0.0F), (double)icon.getV((double)16.0F), 3);
+                  SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F, (double)1.0F, (double)icon.getU((float)((16.0F)/16.0F)), (double)icon.getV((float)((16.0F)/16.0F)), 0);
+                  SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F, (double)0.0F, (double)icon.getU((float)((16.0F)/16.0F)), (double)icon.getV((float)((0.0F)/16.0F)), 1);
+                  SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F, (double)0.0F, (double)icon.getU((float)((0.0F)/16.0F)), (double)icon.getV((float)((0.0F)/16.0F)), 2);
+                  SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F, (double)1.0F, (double)icon.getU((float)((0.0F)/16.0F)), (double)icon.getV((float)((16.0F)/16.0F)), 3);
                }
             }
          }
@@ -227,23 +227,23 @@ public class CollapsibleModelRenderer {
 
             if (icon != null) {
                if (isPositive) {
-                  double vTL = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offPN * (double)16.0F);
-                  double vTR = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offNN * (double)16.0F);
-                  double vBL = floating ? (double)icon.getV(offPN * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double vBR = floating ? (double)icon.getV(offNN * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offPN * (double)16.0F))/16.0F));
+                  double vTR = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offNN * (double)16.0F))/16.0F));
+                  double vBL = floating ? (double)icon.getV((float)(((offPN * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double vBR = floating ? (double)icon.getV((float)(((offNN * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)1.0F, offPN, (double)0.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)0.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)0.0F, uR, vBR, 2);
                   SlopeRenderHelper.setupVertex((double)0.0F, offNN, (double)0.0F, uR, vTR, 3);
                } else {
-                  double vTL = (double)icon.getV((double)0.0F);
-                  double vBL = (double)icon.getV(offPN * (double)16.0F);
-                  double vBR = (double)icon.getV(offNN * (double)16.0F);
-                  double vTR = (double)icon.getV((double)0.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = (double)icon.getV((float)((0.0F)/16.0F));
+                  double vBL = (double)icon.getV((float)(((offPN * (double)16.0F))/16.0F));
+                  double vBR = (double)icon.getV((float)(((offNN * (double)16.0F))/16.0F));
+                  double vTR = (double)icon.getV((float)((0.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F, (double)0.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F - offPN, (double)0.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F - offNN, (double)0.0F, uR, vBR, 2);
@@ -263,23 +263,23 @@ public class CollapsibleModelRenderer {
 
             if (icon != null) {
                if (isPositive) {
-                  double vTL = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offNP * (double)16.0F);
-                  double vTR = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offPP * (double)16.0F);
-                  double vBL = floating ? (double)icon.getV(offNP * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double vBR = floating ? (double)icon.getV(offPP * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offNP * (double)16.0F))/16.0F));
+                  double vTR = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offPP * (double)16.0F))/16.0F));
+                  double vBL = floating ? (double)icon.getV((float)(((offNP * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double vBR = floating ? (double)icon.getV((float)(((offPP * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)0.0F, offNP, (double)1.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)1.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)1.0F, uR, vBR, 2);
                   SlopeRenderHelper.setupVertex((double)1.0F, offPP, (double)1.0F, uR, vTR, 3);
                } else {
-                  double vTL = (double)icon.getV((double)0.0F);
-                  double vBL = (double)icon.getV(offNP * (double)16.0F);
-                  double vBR = (double)icon.getV(offPP * (double)16.0F);
-                  double vTR = (double)icon.getV((double)0.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = (double)icon.getV((float)((0.0F)/16.0F));
+                  double vBL = (double)icon.getV((float)(((offNP * (double)16.0F))/16.0F));
+                  double vBR = (double)icon.getV((float)(((offPP * (double)16.0F))/16.0F));
+                  double vTR = (double)icon.getV((float)((0.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F, (double)1.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F - offNP, (double)1.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F - offPP, (double)1.0F, uR, vBR, 2);
@@ -299,23 +299,23 @@ public class CollapsibleModelRenderer {
 
             if (icon != null) {
                if (isPositive) {
-                  double vTL = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offNN * (double)16.0F);
-                  double vTR = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offNP * (double)16.0F);
-                  double vBL = floating ? (double)icon.getV(offNN * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double vBR = floating ? (double)icon.getV(offNP * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offNN * (double)16.0F))/16.0F));
+                  double vTR = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offNP * (double)16.0F))/16.0F));
+                  double vBL = floating ? (double)icon.getV((float)(((offNN * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double vBR = floating ? (double)icon.getV((float)(((offNP * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)0.0F, offNN, (double)0.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)0.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)0.0F, (double)1.0F, uR, vBR, 2);
                   SlopeRenderHelper.setupVertex((double)0.0F, offNP, (double)1.0F, uR, vTR, 3);
                } else {
-                  double vTL = (double)icon.getV((double)0.0F);
-                  double vBL = (double)icon.getV(offNN * (double)16.0F);
-                  double vBR = (double)icon.getV(offNP * (double)16.0F);
-                  double vTR = (double)icon.getV((double)0.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = (double)icon.getV((float)((0.0F)/16.0F));
+                  double vBL = (double)icon.getV((float)(((offNN * (double)16.0F))/16.0F));
+                  double vBR = (double)icon.getV((float)(((offNP * (double)16.0F))/16.0F));
+                  double vTR = (double)icon.getV((float)((0.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F, (double)0.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F - offNN, (double)0.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)0.0F, (double)1.0F - offNP, (double)1.0F, uR, vBR, 2);
@@ -335,23 +335,23 @@ public class CollapsibleModelRenderer {
 
             if (icon != null) {
                if (isPositive) {
-                  double vTL = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offPP * (double)16.0F);
-                  double vTR = floating ? (double)icon.getV((double)0.0F) : (double)icon.getV((double)16.0F - offPN * (double)16.0F);
-                  double vBL = floating ? (double)icon.getV(offPP * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double vBR = floating ? (double)icon.getV(offPN * (double)16.0F) : (double)icon.getV((double)16.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offPP * (double)16.0F))/16.0F));
+                  double vTR = floating ? (double)icon.getV((float)((0.0F)/16.0F)) : (double)icon.getV((float)((((float)16.0F - offPN * (double)16.0F))/16.0F));
+                  double vBL = floating ? (double)icon.getV((float)(((offPP * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double vBR = floating ? (double)icon.getV((float)(((offPN * (double)16.0F))/16.0F)) : (double)icon.getV((float)((16.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)1.0F, offPP, (double)1.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)1.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)0.0F, (double)0.0F, uR, vBR, 2);
                   SlopeRenderHelper.setupVertex((double)1.0F, offPN, (double)0.0F, uR, vTR, 3);
                } else {
-                  double vTL = (double)icon.getV((double)0.0F);
-                  double vBL = (double)icon.getV(offPP * (double)16.0F);
-                  double vBR = (double)icon.getV(offPN * (double)16.0F);
-                  double vTR = (double)icon.getV((double)0.0F);
-                  double uL = (double)icon.getU((double)0.0F);
-                  double uR = (double)icon.getU((double)16.0F);
+                  double vTL = (double)icon.getV((float)((0.0F)/16.0F));
+                  double vBL = (double)icon.getV((float)(((offPP * (double)16.0F))/16.0F));
+                  double vBR = (double)icon.getV((float)(((offPN * (double)16.0F))/16.0F));
+                  double vTR = (double)icon.getV((float)((0.0F)/16.0F));
+                  double uL = (double)icon.getU((float)((0.0F)/16.0F));
+                  double uR = (double)icon.getU((float)((16.0F)/16.0F));
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F, (double)1.0F, uL, vTL, 0);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F - offPP, (double)1.0F, uL, vBL, 1);
                   SlopeRenderHelper.setupVertex((double)1.0F, (double)1.0F - offPN, (double)0.0F, uR, vBR, 2);

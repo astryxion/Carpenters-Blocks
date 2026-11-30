@@ -14,7 +14,9 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -27,13 +29,18 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
    }
 
    public void renderByItem(ItemStack itemStack, net.minecraft.world.item.ItemDisplayContext transform, com.mojang.blaze3d.vertex.PoseStack poseStack, net.minecraft.client.renderer.MultiBufferSource buffer, int combinedLight, int combinedOverlay) {
-      RenderSystem.setShader(GameRenderer::getRendertypeCutoutShader);
-      RenderSystem.getModelViewStack().pushPose();
-      RenderSystem.getModelViewStack().mulPoseMatrix(poseStack.last().pose());
-      RenderSystem.applyModelViewMatrix();
-      this.renderByItem(itemStack, 0.0F, combinedLight, transform);
-      RenderSystem.getModelViewStack().popPose();
-      RenderSystem.applyModelViewMatrix();
+      SlopeRenderHelper.pose = poseStack.last();
+      SlopeRenderHelper.entityFormat = true;
+      SlopeRenderHelper.overlay = combinedOverlay;
+      SlopeRenderHelper.buffer = buffer.getBuffer(net.minecraft.client.renderer.RenderType.cutout());
+      try {
+         this.renderByItem(itemStack, 0.0F, combinedLight, transform);
+      } finally {
+         SlopeRenderHelper.buffer = null;
+         SlopeRenderHelper.pose = null;
+         SlopeRenderHelper.entityFormat = false;
+         SlopeRenderHelper.overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+      }
    }
 
    public void renderByItem(ItemStack itemStack, float partialTicks) {
@@ -42,8 +49,9 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
 
    public void renderByItem(ItemStack itemStack, float partialTicks, int combinedLight, net.minecraft.world.item.ItemDisplayContext transform) {
       int meta = itemStack.getDamageValue();
-      if (itemStack.hasTag() && itemStack.getTag().contains("cbSlope")) {
-         meta = itemStack.getTag().getInt("cbSlope");
+      CustomData customData = itemStack.get(DataComponents.CUSTOM_DATA);
+      if (customData != null && customData.copyTag().contains("cbSlope")) {
+         meta = customData.copyTag().getInt("cbSlope");
       }
       Slope slope;
       switch (meta) {
@@ -84,7 +92,7 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
             oblNeg = frameSprite;
          }
 
-         RenderSystem.getModelViewStack().pushPose(); RenderSystem.applyModelViewMatrix();
+         RenderSystem.getModelViewStack().pushMatrix(); RenderSystem.applyModelViewMatrix();
          if (transform == net.minecraft.world.item.ItemDisplayContext.GUI) {
             Lighting.setupForFlatItems();
          }
@@ -98,18 +106,31 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
          int skyLight = combinedLight >> 16 & '\uffff';
 
          try {
-            Tesselator tessellator = Tesselator.getInstance();
-            BufferBuilder buffer = tessellator.getBuilder();
-            buffer.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-            SlopeModelRenderer.renderSlopeDirect(slope, buffer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
-            tessellator.end();
+            boolean externalBuffer = SlopeRenderHelper.buffer != null;
+            com.mojang.blaze3d.vertex.VertexConsumer consumer;
+            if (externalBuffer) {
+               consumer = SlopeRenderHelper.buffer;
+            } else {
+               Tesselator tessellator = Tesselator.getInstance();
+               consumer = tessellator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+               SlopeRenderHelper.buffer = consumer;
+            }
+            SlopeModelRenderer.renderSlopeDirect(slope, consumer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
+            if (!externalBuffer) {
+               try {
+                  com.mojang.blaze3d.vertex.BufferUploader.drawWithShader(((BufferBuilder)consumer).buildOrThrow());
+               } catch (IllegalStateException empty) {
+               }
+               SlopeRenderHelper.buffer = null;
+            }
+
          } finally {
             if (transform == net.minecraft.world.item.ItemDisplayContext.GUI) {
                Lighting.setupFor3DItems();
             }
          }
 
-         RenderSystem.getModelViewStack().popPose(); RenderSystem.applyModelViewMatrix();
+         RenderSystem.getModelViewStack().popMatrix(); RenderSystem.applyModelViewMatrix();
       }
    }
 }

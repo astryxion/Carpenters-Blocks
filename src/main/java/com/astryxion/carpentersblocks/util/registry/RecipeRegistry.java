@@ -13,17 +13,24 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.block.Blocks;
 public class RecipeRegistry {
    public static void register() {
       net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register((server) -> {
          registerRecipes(server.getRecipeManager());
       });
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {
+         if (success) {
+            registerRecipes(server.getRecipeManager());
+         }
+      });
    }
-   private static void addRecipe(List<Recipe<?>> recipes, String name, ItemStack result, Object... params) {
-      ResourceLocation regName = new ResourceLocation("carpentersblocks", name);
+   private static void addRecipe(List<RecipeHolder<?>> recipes, String name, ItemStack result, Object... params) {
+      ResourceLocation regName = ResourceLocation.fromNamespaceAndPath("carpentersblocks", name);
       List<String> pattern = new ArrayList();
       Map<Character, Ingredient> keys = new HashMap();
       int i = 0;
@@ -53,7 +60,7 @@ public class RecipeRegistry {
          }
       }
 
-      recipes.add(new ShapedRecipe(regName, "", CraftingBookCategory.MISC, width, height, ingredients, result));
+      recipes.add(new RecipeHolder<>(regName, new ShapedRecipe("", CraftingBookCategory.MISC, ShapedRecipePattern.of(keys, pattern), result)));
    }
 
    private static Ingredient toIngredient(Object value) {
@@ -73,15 +80,15 @@ public class RecipeRegistry {
          } else if ("plankWood".equals(ore)) {
             return Ingredient.of(ItemTags.PLANKS);
          } else if ("blockGlass".equals(ore)) {
-            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GLASS_BLOCKS);
+            return Ingredient.of(Blocks.GLASS);
          } else if ("dustRedstone".equals(ore)) {
-            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.REDSTONE_DUSTS);
+            return Ingredient.of(Items.REDSTONE);
          } else if ("gemLapis".equals(ore)) {
-            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.LAPIS);
+            return Ingredient.of(Items.LAPIS_LAZULI);
          } else if ("blockIron".equals(ore)) {
             return Ingredient.of(Blocks.IRON_BLOCK);
          } else if ("ingotIron".equals(ore)) {
-            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.IRON_INGOTS);
+            return Ingredient.of(Items.IRON_INGOT);
          } else {
             return Ingredient.EMPTY;
          }
@@ -93,7 +100,7 @@ public class RecipeRegistry {
    }
 
    public static void registerRecipes(net.minecraft.world.item.crafting.RecipeManager unused) {
-      List<Recipe<?>> added = new ArrayList();
+      List<RecipeHolder<?>> added = new ArrayList();
       addRecipe(added, "carpenters_block", new ItemStack(BlockRegistry.blockCarpentersBlock, 5), "XXX", "XYX", "XXX", 'X', "stickWood", 'Y', "plankWood");
       if (BlockRegistry.enableBarrier) {
          addRecipe(added, "carpenters_barrier", new ItemStack(BlockRegistry.blockCarpentersBarrier, 2), " Y ", "XYX", 'X', "stickWood", 'Y', BlockRegistry.blockCarpentersBlock);
@@ -175,12 +182,71 @@ public class RecipeRegistry {
          addRecipe(added, "carpenters_bed", new ItemStack(ItemRegistry.itemCarpentersBed, 1), "XXX", "YYY", 'X', new ItemStack(Blocks.WHITE_WOOL, 1), 'Y', BlockRegistry.blockCarpentersBlock);
       }
 
-      net.minecraft.world.item.crafting.RecipeManager manager = unused;
+      injectIntoRecipeManager(unused, added);
+   }
 
+   private static void injectIntoRecipeManager(net.minecraft.world.item.crafting.RecipeManager manager, List<RecipeHolder<?>> added) {
       try {
-         Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> recipes = null;
-         Map<ResourceLocation, Recipe<?>> byName = null;
+         List<RecipeHolder<?>> all = new ArrayList();
+         try {
+            for(Object o : manager.getRecipes()) {
+               if (o instanceof RecipeHolder) {
+                  all.add((RecipeHolder<?>)o);
+               }
+            }
+         } catch (Throwable t) {
+            try {
+               Object recipeMap = manager.getClass().getMethod("recipeMap").invoke(manager);
+               for(Object o : (java.util.Collection)recipeMap.getClass().getMethod("values").invoke(recipeMap)) {
+                  if (o instanceof RecipeHolder) {
+                     all.add((RecipeHolder<?>)o);
+                  }
+               }
+            } catch (Throwable t2) {
+            }
+         }
 
+         boolean hadExisting = !all.isEmpty();
+         java.util.Set<Object> existingIds = new java.util.HashSet();
+         for(RecipeHolder<?> holder : all) {
+            existingIds.add(holder.id());
+         }
+         List<RecipeHolder<?>> toAdd = new ArrayList();
+         for(RecipeHolder<?> holder : added) {
+            if (!existingIds.contains(holder.id())) {
+               toAdd.add(holder);
+            }
+         }
+         if (toAdd.isEmpty()) {
+            return;
+         }
+         added = toAdd;
+         if (hadExisting) {
+            all.addAll(toAdd);
+            try {
+               manager.getClass().getMethod("replaceRecipes", Iterable.class).invoke(manager, all);
+               return;
+            } catch (NoSuchMethodException ignored) {
+            }
+         }
+
+         try {
+            Class<?> recipeMapClass = Class.forName("net.minecraft.world.item.crafting.RecipeMap");
+            java.lang.reflect.Method create = recipeMapClass.getMethod("create", Iterable.class);
+            Object created = create.invoke((Object)null, all);
+            java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.privateLookupIn(net.minecraft.world.item.crafting.RecipeManager.class, java.lang.invoke.MethodHandles.lookup());
+            for(Field field : net.minecraft.world.item.crafting.RecipeManager.class.getDeclaredFields()) {
+               if (recipeMapClass.isAssignableFrom(field.getType())) {
+                  java.lang.invoke.VarHandle handle = lookup.findVarHandle(net.minecraft.world.item.crafting.RecipeManager.class, field.getName(), field.getType());
+                  handle.set(manager, created);
+                  return;
+               }
+            }
+         } catch (Throwable t) {
+         }
+
+         Map<Object, Object> byName = null;
+         Map<Object, Map<Object, Object>> recipesByType = null;
          for(Field field : net.minecraft.world.item.crafting.RecipeManager.class.getDeclaredFields()) {
             field.setAccessible(true);
             Object value = field.get(manager);
@@ -188,45 +254,47 @@ public class RecipeRegistry {
                Map<?, ?> map = (Map<?, ?>)value;
                if (!map.isEmpty()) {
                   Object firstKey = map.keySet().iterator().next();
-                  if (firstKey instanceof RecipeType) {
-                     recipes = (Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>>)value;
-                  } else if (firstKey instanceof ResourceLocation) {
-                     byName = (Map<ResourceLocation, Recipe<?>>)value;
+                  Object firstVal = map.values().iterator().next();
+                  if (firstKey instanceof RecipeType && firstVal instanceof Map) {
+                     recipesByType = (Map<Object, Map<Object, Object>>)value;
+                  } else if (firstVal instanceof RecipeHolder) {
+                     byName = (Map<Object, Object>)value;
                   }
-               } else if (recipes == null) {
-                  recipes = (Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>>)value;
-               } else if (byName == null) {
-                  byName = (Map<ResourceLocation, Recipe<?>>)value;
                }
             }
          }
 
-         if (recipes != null) {
-            recipes = new HashMap(recipes);
-            if (byName != null) {
-               byName = new HashMap(byName);
+         if (byName != null) {
+            byName = new HashMap(byName);
+            for(RecipeHolder<?> holder : added) {
+               byName.put(holder.id(), holder);
             }
-
-            Map<ResourceLocation, Recipe<?>> crafting = new HashMap((Map)recipes.getOrDefault(RecipeType.CRAFTING, new HashMap()));
-
-            for(Recipe<?> recipe : added) {
-               crafting.put(recipe.getId(), recipe);
-               if (byName != null) {
-                  byName.put(recipe.getId(), recipe);
+            for(Field field : net.minecraft.world.item.crafting.RecipeManager.class.getDeclaredFields()) {
+               field.setAccessible(true);
+               Object value = field.get(manager);
+               if (value instanceof Map) {
+                  Map<?, ?> map = (Map<?, ?>)value;
+                  if (!map.isEmpty() && map.values().iterator().next() instanceof RecipeHolder && !(map.keySet().iterator().next() instanceof RecipeType)) {
+                     field.set(manager, byName);
+                  }
                }
             }
+         }
 
-            recipes.put(RecipeType.CRAFTING, crafting);
-
+         if (recipesByType != null) {
+            recipesByType = new HashMap(recipesByType);
+            Map<Object, Object> crafting = new HashMap((Map)recipesByType.getOrDefault(RecipeType.CRAFTING, new HashMap()));
+            for(RecipeHolder<?> holder : added) {
+               crafting.put(holder.id(), holder);
+            }
+            recipesByType.put(RecipeType.CRAFTING, crafting);
             for(Field field : net.minecraft.world.item.crafting.RecipeManager.class.getDeclaredFields()) {
                field.setAccessible(true);
                Object value = field.get(manager);
                if (value instanceof Map) {
                   Map<?, ?> map = (Map<?, ?>)value;
                   if (!map.isEmpty() && map.keySet().iterator().next() instanceof RecipeType) {
-                     field.set(manager, recipes);
-                  } else if (byName != null && (map.isEmpty() || map.keySet().iterator().next() instanceof ResourceLocation)) {
-                     field.set(manager, byName);
+                     field.set(manager, recipesByType);
                   }
                }
             }
@@ -234,7 +302,6 @@ public class RecipeRegistry {
       } catch (Exception e) {
          e.printStackTrace();
       }
-
    }
 }
 

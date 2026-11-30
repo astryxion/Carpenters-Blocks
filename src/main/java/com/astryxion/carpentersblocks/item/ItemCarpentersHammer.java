@@ -19,7 +19,7 @@ public class ItemCarpentersHammer extends ItemCarpenters implements ICarpentersH
 
    public void onHammerUse(Level world, Player entityPlayer) {
       if (!entityPlayer.getMainHandItem().isEmpty()) {
-         entityPlayer.getMainHandItem().hurtAndBreak(1, entityPlayer, (p) -> p.broadcastBreakEvent(net.minecraft.world.InteractionHand.MAIN_HAND));
+         entityPlayer.getMainHandItem().hurtAndBreak(1, entityPlayer, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
       }
 
    }

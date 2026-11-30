@@ -182,12 +182,13 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
       }
    }
 
-   public void playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
+   public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
       if (!this.suppressDestroyBlock(player)) {
          this.destroy(world, pos, !player.getAbilities().instabuild);
       } else {
          super.playerWillDestroy(world, pos, state, player);
       }
+      return state;
    }
 
    public void wasExploded(Level worldIn, BlockPos pos, Explosion explosionIn) {
@@ -256,7 +257,7 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
             }
 
             int powerState = worldIn.hasNeighborSignal(pos) ? 1 : 0;
-            if (blockIn != null && blockIn.isSignalSource(state) && powerState != data.getState(te)) {
+            if (blockIn != null && blockIn.defaultBlockState().isSignalSource() && powerState != data.getState(te)) {
                int oldState = data.getState(te);
                int newState = oldState;
                if (data.isOpen(te)) {

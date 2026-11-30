@@ -27,6 +27,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+
 public class EntityCarpentersTile extends EntityBase {
    private int ticks;
    private boolean boundsSet = false;
@@ -220,12 +222,12 @@ public class EntityCarpentersTile extends EntityBase {
       return "";
    }
 
-   protected void defineSynchedData() {
-      super.defineSynchedData();
-      this.entityData.define(DESIGN, "");
-      this.entityData.define(DYE, "dyeWhite");
-      this.entityData.define(DIRECTION, 0);
-      this.entityData.define(ROTATION, 0);
+   protected void defineSynchedData(SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      builder.define(DESIGN, "");
+      builder.define(DYE, "dyeWhite");
+      builder.define(DIRECTION, 0);
+      builder.define(ROTATION, 0);
    }
 
    public void readAdditionalSaveData(CompoundTag compound) {
@@ -246,11 +248,11 @@ public class EntityCarpentersTile extends EntityBase {
       compound.putInt("rot", this.getRotation());
    }
 
-   public void writeSpawnData(FriendlyByteBuf buffer) {
+   public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
       this.writeSpawnData((ByteBuf)buffer);
    }
 
-   public void readSpawnData(FriendlyByteBuf buffer) {
+   public void readSpawnData(RegistryFriendlyByteBuf buffer) {
       this.readSpawnData((ByteBuf)buffer);
    }
 

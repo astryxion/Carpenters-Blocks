@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": {
+      "item": "minecraft:terracotta"
+    },
+    "Y": {
+      "item": "carpentersblocks:blockcarpentersblock"
+    }
+  },
+  "pattern": [
+    "XXX",
+    "YYY"
+  ],
+  "result": {
+    "id": "carpentersblocks:itemcarpenterstile",
+    "count": 12
+  }
+}
+

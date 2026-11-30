@@ -141,28 +141,28 @@ public class BlockRegistry {
    }
 
    private static Block registerBlock(Block block, String name) {
-      Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), block);
+      Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), block);
       BLOCKS.add(block);
       return block;
    }
 
    public static void register() {
       registerBlocksInternal();
-      TE_BASE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_base"), BlockEntityType.Builder.of(TEBase::new, BLOCKS.toArray(new Block[0])).build(null));
+      TE_BASE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_base"), BlockEntityType.Builder.of(TEBase::new, BLOCKS.toArray(new Block[0])).build(null));
       if (blockCarpentersDaylightSensor != null) {
-         TE_DAYLIGHT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_daylight_sensor"), BlockEntityType.Builder.of(TECarpentersDaylightSensor::new, blockCarpentersDaylightSensor).build(null));
+         TE_DAYLIGHT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_daylight_sensor"), BlockEntityType.Builder.of(TECarpentersDaylightSensor::new, blockCarpentersDaylightSensor).build(null));
       }
       if (blockCarpentersFlowerPot != null) {
-         TE_FLOWERPOT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_flower_pot"), BlockEntityType.Builder.of(TECarpentersFlowerPot::new, blockCarpentersFlowerPot).build(null));
+         TE_FLOWERPOT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_flower_pot"), BlockEntityType.Builder.of(TECarpentersFlowerPot::new, blockCarpentersFlowerPot).build(null));
       }
       if (blockCarpentersGarageDoor != null) {
-         TE_GARAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_garage_door"), BlockEntityType.Builder.of(TECarpentersGarageDoor::new, blockCarpentersGarageDoor).build(null));
+         TE_GARAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_garage_door"), BlockEntityType.Builder.of(TECarpentersGarageDoor::new, blockCarpentersGarageDoor).build(null));
       }
       if (blockCarpentersSafe != null) {
-         TE_SAFE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_safe"), BlockEntityType.Builder.of(TECarpentersSafe::new, blockCarpentersSafe).build(null));
+         TE_SAFE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_safe"), BlockEntityType.Builder.of(TECarpentersSafe::new, blockCarpentersSafe).build(null));
       }
       if (blockCarpentersTorch != null) {
-         TE_TORCH = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_torch"), BlockEntityType.Builder.of(TECarpentersTorch::new, blockCarpentersTorch).build(null));
+         TE_TORCH = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_torch"), BlockEntityType.Builder.of(TECarpentersTorch::new, blockCarpentersTorch).build(null));
       }
    }
 

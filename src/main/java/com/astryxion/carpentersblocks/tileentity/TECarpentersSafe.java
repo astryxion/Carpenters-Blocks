@@ -90,15 +90,15 @@ public class TECarpentersSafe extends TEBase implements WorldlyContainer, net.mi
       super.setChanged();
    }
 
-   public void readFromNBT(CompoundTag nbt) {
-      super.readFromNBT(nbt);
+   public void readFromNBT(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
+      super.readFromNBT(nbt, registries);
       this.inventoryContents = NonNullList.withSize(54, ItemStack.EMPTY);
-      ContainerHelper.loadAllItems(nbt, this.inventoryContents);
+      ContainerHelper.loadAllItems(nbt, this.inventoryContents, registries);
    }
 
-   public CompoundTag writeToNBT(CompoundTag nbt) {
-      super.writeToNBT(nbt);
-      ContainerHelper.saveAllItems(nbt, this.inventoryContents);
+   public CompoundTag writeToNBT(CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
+      super.writeToNBT(nbt, registries);
+      ContainerHelper.saveAllItems(nbt, this.inventoryContents, registries);
       return nbt;
    }
 

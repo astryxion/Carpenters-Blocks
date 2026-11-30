@@ -19,7 +19,7 @@ public class ItemCarpentersChisel extends ItemCarpenters implements ICarpentersC
 
    public void onChiselUse(Level world, Player entityPlayer) {
       if (!entityPlayer.getMainHandItem().isEmpty()) {
-         entityPlayer.getMainHandItem().hurtAndBreak(1, entityPlayer, (p) -> p.broadcastBreakEvent(net.minecraft.world.InteractionHand.MAIN_HAND));
+         entityPlayer.getMainHandItem().hurtAndBreak(1, entityPlayer, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
       }
 
    }
@@ -33,7 +33,7 @@ public class ItemCarpentersChisel extends ItemCarpenters implements ICarpentersC
    }
 
    public boolean canAttackBlock(BlockState state, Level world, BlockPos pos, Player player) {
-      return true;
+      return !(state.getBlock() instanceof BlockCoverable);
    }
 
    public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {

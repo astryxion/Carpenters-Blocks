@@ -70,7 +70,7 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
          }
 
       }).build();
-      Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, new ResourceLocation("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
+      Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
       this.preInit();
       com.astryxion.carpentersblocks.util.handler.EventHandler.register();
       com.astryxion.carpentersblocks.util.registry.RecipeRegistry.register();
@@ -150,7 +150,9 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
          for(int i = 0; i < BlockCarpentersSlope.slopeType.length; ++i) {
             ItemStack stack = new ItemStack(BlockRegistry.blockCarpentersSlope, 1);
             stack.setDamageValue(i);
-            stack.getOrCreateTag().putInt("cbSlope", i);
+            final int slopeMeta = i;
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack, (tag) -> tag.putInt("cbSlope", slopeMeta));
+            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(slopeMeta));
             list.add(stack);
          }
       }
@@ -206,7 +208,7 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
    }
 
    private void registerEntities() {
-      ENTITY_TILE = Registry.register(BuiltInRegistries.ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_tile"), EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build("carpenters_tile"));
+      ENTITY_TILE = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_tile"), EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build());
       logger.info("[Carpenter's block (Port)] Ð¡ÑƒÑ‰Ð½Ð¾ÑÑ‚Ð¸ ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹.");
    }
 

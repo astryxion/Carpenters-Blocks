@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.ShortTag;
@@ -72,21 +73,21 @@ public class TEBase extends BlockEntity implements IProtected {
       return this.getBlockPos().getZ();
    }
 
-   public void load(CompoundTag nbt) {
-      super.load(nbt);
-      this.readFromNBT(nbt);
+   protected void loadAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+      super.loadAdditional(nbt, registries);
+      this.readFromNBT(nbt, registries);
    }
 
-   public void readFromNBT(CompoundTag nbt) {
+   public void readFromNBT(CompoundTag nbt, HolderLookup.Provider registries) {
       this.cbAttrMap.clear();
       if (nbt.contains("owner")) {
-         TileEntityHelper.updateMappingsOnRead(this, nbt);
+         TileEntityHelper.updateMappingsOnRead(this, nbt, registries);
       } else {
          ListTag nbttaglist = nbt.getList("cbAttrList", 10);
 
          for(int idx = 0; idx < nbttaglist.size(); ++idx) {
             CompoundTag nbt1 = nbttaglist.getCompound(idx);
-            Attribute attribute = Attribute.loadAttributeFromNBT(nbt1);
+            Attribute attribute = Attribute.loadAttributeFromNBT(nbt1, registries);
             if (attribute.hasItem()) {
                attribute.getItemStack().setCount(1);
                byte attrId = (byte)(nbt1.getByte("cbAttribute") & 255);
@@ -107,18 +108,18 @@ public class TEBase extends BlockEntity implements IProtected {
       this.updateWorldAndLighting();
    }
 
-   protected void saveAdditional(CompoundTag nbt) {
-      super.saveAdditional(nbt);
-      this.writeToNBT(nbt);
+   protected void saveAdditional(CompoundTag nbt, HolderLookup.Provider registries) {
+      super.saveAdditional(nbt, registries);
+      this.writeToNBT(nbt, registries);
    }
 
-   public CompoundTag writeToNBT(CompoundTag nbt) {
+   public CompoundTag writeToNBT(CompoundTag nbt, HolderLookup.Provider registries) {
       ListTag tagList = new ListTag();
 
       for(Map.Entry<Byte, Attribute> entry : this.cbAttrMap.entrySet()) {
          CompoundTag nbt1 = new CompoundTag();
          nbt1.putByte("cbAttribute", (Byte)entry.getKey());
-         ((Attribute)entry.getValue()).writeToNBT(nbt1);
+         ((Attribute)entry.getValue()).writeToNBT(nbt1, registries);
          tagList.add(nbt1);
       }
 
@@ -148,16 +149,16 @@ public class TEBase extends BlockEntity implements IProtected {
       return ClientboundBlockEntityDataPacket.create(this);
    }
 
-   public CompoundTag getUpdateTag() {
-      return this.writeToNBT(new CompoundTag());
+   public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+      return this.writeToNBT(new CompoundTag(), registries);
    }
 
-   public void handleUpdateTag(CompoundTag tag) {
-      this.readFromNBT(tag);
+   public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+      this.readFromNBT(tag, registries);
    }
 
-   public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-      this.readFromNBT(pkt.getTag());
+   public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider registries) {
+      this.readFromNBT(pkt.getTag(), registries);
    }
 
    public boolean shouldRefresh(Level world, BlockPos pos, BlockState oldState, BlockState newState) {

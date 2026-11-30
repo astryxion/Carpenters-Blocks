@@ -1,5 +1,7 @@
 package com.astryxion.carpentersblocks.block;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +21,9 @@ public class ItemBlockCarpentersSlope extends ItemBlockCarpenters {
          for(int i = 0; i < BlockCarpentersSlope.slopeType.length; ++i) {
             ItemStack typed = new ItemStack(this, 1);
             typed.setDamageValue(i);
-            typed.getOrCreateTag().putInt("cbSlope", i);
+            final int slopeMeta = i;
+            CustomData.update(DataComponents.CUSTOM_DATA, typed, (tag) -> tag.putInt("cbSlope", slopeMeta));
+            typed.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(slopeMeta));
             items.add(typed);
          }
       }
@@ -28,8 +32,9 @@ public class ItemBlockCarpentersSlope extends ItemBlockCarpenters {
 
    public String getDescriptionId(ItemStack itemStack) {
       int damage = itemStack.getDamageValue();
-      if (itemStack.hasTag() && itemStack.getTag().contains("cbSlope")) {
-         damage = itemStack.getTag().getInt("cbSlope");
+      CustomData customData = itemStack.get(DataComponents.CUSTOM_DATA);
+      if (customData != null && customData.copyTag().contains("cbSlope")) {
+         damage = customData.copyTag().getInt("cbSlope");
       }
       return damage >= 0 && damage < BlockCarpentersSlope.slopeType.length ? super.getDescriptionId(itemStack) + "." + BlockCarpentersSlope.slopeType[damage] : super.getDescriptionId(itemStack);
    }

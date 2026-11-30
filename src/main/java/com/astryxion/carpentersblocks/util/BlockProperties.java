@@ -18,6 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -141,7 +142,7 @@ public class BlockProperties {
 
    public static boolean isIlluminator(ItemStack itemStack) {
       if (itemStack != null && !itemStack.isEmpty()) {
-         if (itemStack.is(net.minecraft.world.item.Items.GLOWSTONE_DUST)) {
+         if (itemStack.is(Items.GLOWSTONE_DUST)) {
             return true;
          }
       }
@@ -160,7 +161,7 @@ public class BlockProperties {
    public static String getOreDictMatch(ItemStack itemStack, String... names) {
       if (itemStack != null && !itemStack.isEmpty()) {
          for(String oreName : names) {
-            if ("dustGlowstone".equals(oreName) && itemStack.is(net.minecraft.world.item.Items.GLOWSTONE_DUST)) {
+            if ("dustGlowstone".equals(oreName) && itemStack.is(Items.GLOWSTONE_DUST)) {
                return oreName;
             }
             if ("ingotGold".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GOLD_INGOTS)) {
@@ -178,7 +179,7 @@ public class BlockProperties {
             if ("plankWood".equals(oreName) && itemStack.is(net.minecraft.tags.ItemTags.PLANKS)) {
                return oreName;
             }
-            if ("stickWood".equals(oreName) && itemStack.is(net.minecraft.world.item.Items.STICK)) {
+            if ("stickWood".equals(oreName) && itemStack.is(Items.STICK)) {
                return oreName;
             }
          }

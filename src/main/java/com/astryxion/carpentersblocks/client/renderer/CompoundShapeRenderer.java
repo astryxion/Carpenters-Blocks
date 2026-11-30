@@ -534,10 +534,10 @@ public class CompoundShapeRenderer {
          SlopeRenderHelper.setRenderBounds((double)0.25F, (double)0.25F, (double)0.25F, (double)0.75F, (double)0.75F, (double)0.75F);
          TextureAtlasSprite icon = SlopeRenderHelper.beginCustomFace(shade[idx], iconBase);
          if (icon != null) {
-            double uMin = (double)icon.getU((double)7.0F);
-            double uMax = (double)icon.getU((double)9.0F);
-            double vMin = (double)icon.getV((double)6.0F);
-            double vMax = idx < 2 ? (double)icon.getV((double)8.0F) : (double)icon.getV1();
+            double uMin = (double)icon.getU((float)((7.0F)/16.0F));
+            double uMax = (double)icon.getU((float)((9.0F)/16.0F));
+            double vMin = (double)icon.getV((float)((6.0F)/16.0F));
+            double vMax = idx < 2 ? (double)icon.getV((float)((8.0F)/16.0F)) : (double)icon.getV1();
             double[] a = v[faces[idx][0]];
             double[] b = v[faces[idx][1]];
             double[] c = v[faces[idx][2]];
@@ -1617,7 +1617,7 @@ public class CompoundShapeRenderer {
       if (!isOverlayPass()) {
          TextureAtlasSprite glassSprite = IconRegistry.icon_daylight_sensor_glass_top;
          if (glassSprite == null) {
-            glassSprite = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(new net.minecraft.resources.ResourceLocation("carpentersblocks:blocks/daylightsensor/daylight_sensor_glass_top"));
+            glassSprite = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.ResourceLocation.parse("carpentersblocks:blocks/daylightsensor/daylight_sensor_glass_top"));
          }
 
          if (glassSprite != null) {
@@ -1720,7 +1720,7 @@ public class CompoundShapeRenderer {
          box(panelSprite, isOpen ? (double)0.4375F : (double)0.8125F, (double)0.375F, (double)0.9375F, isOpen ? (double)0.5F : (double)0.875F, (double)0.625F, (double)1.0F, dir);
          TextureAtlasSprite lightIcon = IconRegistry.icon_safe_light;
          if (lightIcon == null) {
-            lightIcon = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(new net.minecraft.resources.ResourceLocation("carpentersblocks:blocks/safe/safe_light"));
+            lightIcon = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.ResourceLocation.parse("carpentersblocks:blocks/safe/safe_light"));
          }
 
          if (lightIcon == null) {
@@ -1860,19 +1860,19 @@ public class CompoundShapeRenderer {
             SlopeRenderHelper.setRenderBounds(0.2, 0.2, 0.2, 0.8, 0.8, 0.8);
             TextureAtlasSprite faceSprite = SlopeRenderHelper.beginCustomFace(shade[side], icon);
             if (faceSprite != null) {
-               double uMin = (double)faceSprite.getU((double)7.0F);
-               double uMax = (double)faceSprite.getU((double)9.0F);
+               double uMin = (double)faceSprite.getU((float)((7.0F)/16.0F));
+               double uMax = (double)faceSprite.getU((float)((9.0F)/16.0F));
                double vMin;
                double vMax;
                if (isHead) {
                   vMin = (double)faceSprite.getV0();
-                  vMax = (double)faceSprite.getV((double)2.0F);
+                  vMax = (double)faceSprite.getV((float)((2.0F)/16.0F));
                } else if (side != 0 && side != 1) {
                   vMin = (double)faceSprite.getV0();
-                  vMax = (double)faceSprite.getV((double)8.0F);
+                  vMax = (double)faceSprite.getV((float)((8.0F)/16.0F));
                } else {
-                  vMin = (double)faceSprite.getV((double)7.0F);
-                  vMax = (double)faceSprite.getV((double)9.0F);
+                  vMin = (double)faceSprite.getV((float)((7.0F)/16.0F));
+                  vMax = (double)faceSprite.getV((float)((9.0F)/16.0F));
                }
 
                double[] a = v[faces[side][0]];

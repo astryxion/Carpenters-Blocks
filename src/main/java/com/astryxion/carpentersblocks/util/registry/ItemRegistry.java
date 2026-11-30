@@ -67,7 +67,7 @@ public class ItemRegistry {
    }
 
    private static Item registerItem(Item item, String name) {
-      Registry.register(BuiltInRegistries.ITEM, new ResourceLocation("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), item);
+      Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), item);
       ITEMS.add(item);
       return item;
    }

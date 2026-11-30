@@ -5,9 +5,7 @@
   "name": "Carpenter's Blocks",
   "description": "A modern version of Carpenter's Blocks, bringing customizable building blocks and shapes to Minecraft.",
   "authors": [
-    {
-      "name": "Astryxion"
-    }
+    "Astryxion"
   ],
   "license": "LGPL-2.1",
   "environment": "*",
@@ -20,12 +18,15 @@
     ],
     "client": [
       "com.astryxion.carpentersblocks.CarpentersBlocks"
+    ],
+    "jei_mod_plugin": [
+      "com.astryxion.carpentersblocks.compat.CarpentersJeiPlugin"
     ]
   },
   "depends": {
-    "fabricloader": ">=0.15.0",
-    "minecraft": "~1.20.1",
-    "java": ">=17",
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
     "fabric-api": "*"
   },
   "contributors": [

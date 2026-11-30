@@ -9,6 +9,9 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -20,7 +23,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class PacketActivateBlock {
+public class PacketActivateBlock implements CustomPacketPayload {
+   public static final Type<PacketActivateBlock> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "activate_block"));
+   public static final StreamCodec<FriendlyByteBuf, PacketActivateBlock> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketActivateBlock::decode);
    private BlockPos pos;
    private int side;
 
@@ -58,9 +63,12 @@ public class PacketActivateBlock {
       return packet;
    }
 
+   public Type<PacketActivateBlock> type() {
+      return TYPE;
+   }
+
    public static class Handler {
       public static void handle(PacketActivateBlock message, ServerPlayer player) {
-         {
             ServerLevel world = (ServerLevel)player.level();
             BlockPos pos = message.pos;
             Direction facing = Direction.from3DDataValue(message.side);
@@ -72,15 +80,13 @@ public class PacketActivateBlock {
                return;
             }
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), facing, pos, false);
-            InteractionResult result = state.use(world, player, InteractionHand.MAIN_HAND, hit);
+            InteractionResult result = state.useWithoutItem(world, player, hit);
             if (result != InteractionResult.SUCCESS && !held.isEmpty() && held.getItem() instanceof BlockItem) {
                InteractionResult actionResult = held.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
                if (actionResult == InteractionResult.SUCCESS) {
                   EntityLivingUtil.decrementCurrentSlot(player);
                }
             }
-
-         }
       }
    }
 }

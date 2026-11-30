@@ -269,7 +269,10 @@ public class BlockCarpentersCollapsibleBlock extends BlockCoverable {
       if (!state.blocksMotion()) {
          return 0;
       } else {
-         net.minecraft.world.phys.shapes.VoxelShape shape = state.getShape(world, pos);
+         net.minecraft.world.phys.shapes.VoxelShape shape = state.getCollisionShape(world, pos);
+         if (shape.isEmpty()) {
+            shape = state.getShape(world, pos);
+         }
          AABB bb = shape.isEmpty() ? null : shape.bounds();
          return bb == null ? 0 : (int)(bb.maxY * (double)16.0F);
       }

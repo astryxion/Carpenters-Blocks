@@ -4,11 +4,19 @@ import com.astryxion.carpentersblocks.block.BlockCarpentersSlope;
 import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.registry.BlockRegistry;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
-public class PacketSlopeSelect {
+public class PacketSlopeSelect implements CustomPacketPayload {
+   public static final Type<PacketSlopeSelect> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "slope_select"));
+   public static final StreamCodec<FriendlyByteBuf, PacketSlopeSelect> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketSlopeSelect::decode);
    private int slot;
    private boolean incDamage;
 
@@ -36,15 +44,22 @@ public class PacketSlopeSelect {
       return packet;
    }
 
+   public Type<PacketSlopeSelect> type() {
+      return TYPE;
+   }
+
    public static class Handler {
       public static void handle(PacketSlopeSelect message, ServerPlayer player) {
-         {
             ItemStack itemStack = player.getInventory().getItem(message.slot);
             if (!itemStack.isEmpty() && BlockProperties.toBlock(itemStack).equals(BlockRegistry.blockCarpentersSlope)) {
                int maxDmg = BlockCarpentersSlope.slopeType.length - 1;
                int itemDmg = itemStack.getDamageValue();
-               if (itemStack.hasTag() && itemStack.getTag().contains("cbSlope")) {
-                  itemDmg = itemStack.getTag().getInt("cbSlope");
+               CustomData customData = itemStack.get(DataComponents.CUSTOM_DATA);
+               if (customData != null) {
+                  CompoundTag tag = customData.copyTag();
+                  if (tag.contains("cbSlope")) {
+                     itemDmg = tag.getInt("cbSlope");
+                  }
                }
                itemDmg += message.incDamage ? 1 : -1;
                if (itemDmg > maxDmg) {
@@ -54,10 +69,11 @@ public class PacketSlopeSelect {
                }
 
                itemStack.setDamageValue(itemDmg);
-               itemStack.getOrCreateTag().putInt("cbSlope", itemDmg);
+               final int slopeMeta = itemDmg;
+               CustomData.update(DataComponents.CUSTOM_DATA, itemStack, (tag) -> {
+                  tag.putInt("cbSlope", slopeMeta);
+               });
             }
-
-         }
       }
    }
 }

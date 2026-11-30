@@ -5,7 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 
 public class TileEntityHelper {
-   public static void updateMappingsOnRead(TEBase te, CompoundTag nbt) {
+   public static void updateMappingsOnRead(TEBase te, CompoundTag nbt, net.minecraft.core.HolderLookup.Provider registries) {
       String TAG_METADATA = "metadata";
       String TAG_OWNER = "owner";
       String TAG_CHISEL_DESIGN = "chiselDesign";
@@ -27,7 +27,7 @@ public class TileEntityHelper {
 
       for(int idx = 0; idx < nbttaglist.size(); ++idx) {
          CompoundTag nbt1 = nbttaglist.getCompound(idx);
-         ItemStack tempStack = ItemStack.of(nbt1);
+         ItemStack tempStack = ItemStack.parseOptional(registries, nbt1);
          if (!tempStack.isEmpty()) {
             tempStack.setCount(1);
             if (nbt1.contains(TAG_COVER)) {
@@ -49,7 +49,7 @@ public class TileEntityHelper {
 
       for(int idx = 0; idx < flowerPotList.size(); ++idx) {
          CompoundTag nbt1 = flowerPotList.getCompound(idx);
-         ItemStack tempStack = ItemStack.of(nbt1);
+         ItemStack tempStack = ItemStack.parseOptional(registries, nbt1);
          if (!tempStack.isEmpty()) {
             tempStack.setCount(1);
             if (nbt1.contains(TAG_SOIL)) {

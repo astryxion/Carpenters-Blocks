@@ -47,7 +47,7 @@ public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile> {
       int rot = entity.getRotation() & 3;
       VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
       PoseStack.Pose pose = poseStack.last();
-      this.renderBox(consumer, pose.pose(), pose.normal(), bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5], sprite, r, g, b, light, rot);
+      this.renderBox(consumer, pose, bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5], sprite, r, g, b, light, rot);
       super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
    }
 
@@ -55,16 +55,16 @@ public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile> {
       return TextureAtlas.LOCATION_BLOCKS;
    }
 
-   private void renderBox(VertexConsumer buffer, Matrix4f pose, Matrix3f normal, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, TextureAtlasSprite icon, float r, float g, float b, int light, int rot) {
-      this.renderFace(buffer, pose, normal, minX, minY, maxZ, minX, minY, minZ, maxX, minY, minZ, maxX, minY, maxZ, icon, r * 0.5F, g * 0.5F, b * 0.5F, light, rot);
-      this.renderFace(buffer, pose, normal, maxX, maxY, maxZ, maxX, maxY, minZ, minX, maxY, minZ, minX, maxY, maxZ, icon, r, g, b, light, rot);
-      this.renderFace(buffer, pose, normal, maxX, maxY, minZ, maxX, minY, minZ, minX, minY, minZ, minX, maxY, minZ, icon, r * 0.8F, g * 0.8F, b * 0.8F, light, rot);
-      this.renderFace(buffer, pose, normal, minX, maxY, maxZ, minX, minY, maxZ, maxX, minY, maxZ, maxX, maxY, maxZ, icon, r * 0.8F, g * 0.8F, b * 0.8F, light, rot);
-      this.renderFace(buffer, pose, normal, minX, maxY, minZ, minX, minY, minZ, minX, minY, maxZ, minX, maxY, maxZ, icon, r * 0.6F, g * 0.6F, b * 0.6F, light, rot);
-      this.renderFace(buffer, pose, normal, maxX, maxY, maxZ, maxX, minY, maxZ, maxX, minY, minZ, maxX, maxY, minZ, icon, r * 0.6F, g * 0.6F, b * 0.6F, light, rot);
+   private void renderBox(VertexConsumer buffer, PoseStack.Pose pose, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, TextureAtlasSprite icon, float r, float g, float b, int light, int rot) {
+      this.renderFace(buffer, pose, minX, minY, maxZ, minX, minY, minZ, maxX, minY, minZ, maxX, minY, maxZ, icon, r * 0.5F, g * 0.5F, b * 0.5F, light, rot);
+      this.renderFace(buffer, pose, maxX, maxY, maxZ, maxX, maxY, minZ, minX, maxY, minZ, minX, maxY, maxZ, icon, r, g, b, light, rot);
+      this.renderFace(buffer, pose, maxX, maxY, minZ, maxX, minY, minZ, minX, minY, minZ, minX, maxY, minZ, icon, r * 0.8F, g * 0.8F, b * 0.8F, light, rot);
+      this.renderFace(buffer, pose, minX, maxY, maxZ, minX, minY, maxZ, maxX, minY, maxZ, maxX, maxY, maxZ, icon, r * 0.8F, g * 0.8F, b * 0.8F, light, rot);
+      this.renderFace(buffer, pose, minX, maxY, minZ, minX, minY, minZ, minX, minY, maxZ, minX, maxY, maxZ, icon, r * 0.6F, g * 0.6F, b * 0.6F, light, rot);
+      this.renderFace(buffer, pose, maxX, maxY, maxZ, maxX, minY, maxZ, maxX, minY, minZ, maxX, maxY, minZ, icon, r * 0.6F, g * 0.6F, b * 0.6F, light, rot);
    }
 
-   private void renderFace(VertexConsumer buffer, Matrix4f pose, Matrix3f normal, double x0, double y0, double z0, double x1, double y1, double z1, double x2, double y2, double z2, double x3, double y3, double z3, TextureAtlasSprite icon, float cr, float cg, float cb, int light, int rot) {
+   private void renderFace(VertexConsumer buffer, PoseStack.Pose pose, double x0, double y0, double z0, double x1, double y1, double z1, double x2, double y2, double z2, double x3, double y3, double z3, TextureAtlasSprite icon, float cr, float cg, float cb, int light, int rot) {
       double u0 = (double)icon.getU0();
       double v0 = (double)icon.getV1();
       double u1 = (double)icon.getU0();
@@ -88,14 +88,14 @@ public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile> {
          nz /= nlen;
       }
 
-      this.vert(buffer, pose, normal, x0, y0, z0, cr, cg, cb, uvs[i0][0], uvs[i0][1], light, nx, ny, nz);
-      this.vert(buffer, pose, normal, x1, y1, z1, cr, cg, cb, uvs[i1][0], uvs[i1][1], light, nx, ny, nz);
-      this.vert(buffer, pose, normal, x2, y2, z2, cr, cg, cb, uvs[i2][0], uvs[i2][1], light, nx, ny, nz);
-      this.vert(buffer, pose, normal, x3, y3, z3, cr, cg, cb, uvs[i3][0], uvs[i3][1], light, nx, ny, nz);
+      this.vert(buffer, pose, x0, y0, z0, cr, cg, cb, uvs[i0][0], uvs[i0][1], light, nx, ny, nz);
+      this.vert(buffer, pose, x1, y1, z1, cr, cg, cb, uvs[i1][0], uvs[i1][1], light, nx, ny, nz);
+      this.vert(buffer, pose, x2, y2, z2, cr, cg, cb, uvs[i2][0], uvs[i2][1], light, nx, ny, nz);
+      this.vert(buffer, pose, x3, y3, z3, cr, cg, cb, uvs[i3][0], uvs[i3][1], light, nx, ny, nz);
    }
 
-   private void vert(VertexConsumer buffer, Matrix4f pose, Matrix3f normal, double x, double y, double z, float cr, float cg, float cb, double u, double v, int light, float nx, float ny, float nz) {
-      buffer.vertex(pose, (float)x, (float)y, (float)z).color(cr, cg, cb, 1.0F).uv((float)u, (float)v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(normal, nx, ny, nz).endVertex();
+   private void vert(VertexConsumer buffer, PoseStack.Pose pose, double x, double y, double z, float cr, float cg, float cb, double u, double v, int light, float nx, float ny, float nz) {
+      buffer.addVertex(pose.pose(), (float)x, (float)y, (float)z).setColor(cr, cg, cb, 1.0F).setUv((float)u, (float)v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
    }
 }
 

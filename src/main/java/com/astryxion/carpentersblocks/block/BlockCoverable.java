@@ -118,6 +118,8 @@ public class BlockCoverable extends Block implements EntityBlock {
             ((TECarpentersSafe)be).update();
          } else if (be instanceof TECarpentersDaylightSensor) {
             ((TECarpentersDaylightSensor)be).update();
+         } else if (st.getBlock() instanceof BlockCarpentersPressurePlate) {
+            ((BlockCarpentersPressurePlate)st.getBlock()).checkPressed(lvl, pos, st);
          }
       };
    }
@@ -135,6 +137,14 @@ public class BlockCoverable extends Block implements EntityBlock {
 
    public void entityInside(Level world, BlockPos pos, BlockState state, Entity entity) {
    }
+   public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity) {
+      this.entityInside(world, pos, state, entity);
+   }
+
+   public void stepOn(BlockState state, Level world, BlockPos pos, Entity entity) {
+      this.entityInside(world, pos, state, entity);
+   }
+
 
    public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
       return world instanceof Level ? this.canSurvive((Level)world, pos) : super.canSurvive(state, world, pos);
@@ -160,6 +170,15 @@ public class BlockCoverable extends Block implements EntityBlock {
       return new TEBase(pos, state);
    }
 
+   public net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+      InteractionResult result = this.use(state, world, pos, player, hand, hit);
+      return result == InteractionResult.SUCCESS ? net.minecraft.world.ItemInteractionResult.SUCCESS : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+   }
+
+   public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
+      return this.use(state, world, pos, player, InteractionHand.MAIN_HAND, hit);
+   }
+
    public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
       net.minecraft.world.phys.Vec3 loc = hit.getLocation();
       boolean result = this.use(world, pos, state, player, hand, hit.getDirection(), (float)(loc.x - (double)pos.getX()), (float)(loc.y - (double)pos.getY()), (float)(loc.z - (double)pos.getZ()));
@@ -183,14 +202,16 @@ public class BlockCoverable extends Block implements EntityBlock {
 
             if (!clientHeld.isEmpty()) {
                Item clientItem = clientHeld.getItem();
+               boolean carpenterPlaceItem = false;
                if (clientItem instanceof net.minecraft.world.item.BlockItem) {
                   Block heldBlock = ((net.minecraft.world.item.BlockItem)clientItem).getBlock();
-                  if (heldBlock instanceof BlockCoverable && !(heldBlock instanceof BlockCarpentersTorch) && !(heldBlock instanceof BlockCarpentersLadder)) {
+                  carpenterPlaceItem = heldBlock instanceof BlockCoverable && !(heldBlock instanceof BlockCarpentersTorch) && !(heldBlock instanceof BlockCarpentersLadder);
+                  if (carpenterPlaceItem && !this.allowsActivationWhileHoldingCarpenterItem()) {
                      return false;
                   }
                }
 
-               if (!carpenterTool && !BlockProperties.isCover(clientHeld) && !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld)) {
+               if (!carpenterPlaceItem && !carpenterTool && !BlockProperties.isCover(clientHeld) && !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld)) {
                   return false;
                }
             }
@@ -540,6 +561,10 @@ public class BlockCoverable extends Block implements EntityBlock {
 
    protected boolean postOnBlockActivated(TEBase te, Player player, InteractionHand hand, Direction facing, float hitX, float hitY, float hitZ) {
       return false;
+   }
+
+   public boolean allowsActivationWhileHoldingCarpenterItem() {
+      return this instanceof BlockCarpentersLever || this instanceof BlockCarpentersButton || this instanceof BlockCarpentersGate || this instanceof BlockCarpentersHatch || this instanceof BlockHinged || this instanceof BlockCarpentersGarageDoor || this instanceof BlockCarpentersSafe || this instanceof BlockCarpentersBed || this instanceof BlockCarpentersFlowerPot;
    }
 
    protected TEBase getTileEntityForBlockActivation(TEBase te) {

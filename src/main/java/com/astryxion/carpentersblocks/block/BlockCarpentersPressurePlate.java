@@ -20,13 +20,37 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class BlockCarpentersPressurePlate extends BlockCoverable {
    private static final PressurePlate data = new PressurePlate();
    protected static final AABB PRESSURE_PLATE_AABB = new AABB((double)0.0625F, (double)0.0F, (double)0.0625F, (double)0.9375F, (double)0.0625F, (double)0.9375F);
+   protected static final AABB TOUCH_AABB = new AABB(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
 
    public BlockCarpentersPressurePlate(MapColor material) {
       super(material);
+   }
+
+   public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+      return (lvl, pos, st, be) -> {
+         this.checkPressed(lvl, pos, st);
+      };
+   }
+
+   public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
+      this.checkPressed(world, pos, state);
+   }
+
+   public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+      this.checkPressed(world, pos, state);
+   }
+
+   public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity) {
+      this.checkPressed(world, pos, state);
    }
 
    public float getShadeBrightness(BlockState state) {
@@ -82,32 +106,25 @@ public class BlockCarpentersPressurePlate extends BlockCoverable {
       return true;
    }
 
-   public void entityInside(Level worldIn, BlockPos pos, BlockState state, Entity entityIn) {
+   public void checkPressed(Level worldIn, BlockPos pos, BlockState state) {
       if (!worldIn.isClientSide) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null) {
-            int trigger = data.getTriggerEntity(te);
-            boolean matches = false;
-            switch (trigger) {
-               case 0:
-                  matches = entityIn instanceof Player;
-                  break;
-               case 1:
-                  matches = entityIn instanceof Enemy;
-                  break;
-               case 2:
-                  matches = entityIn instanceof Animal && !(entityIn instanceof Enemy);
-                  break;
-               case 3:
-               default:
-                  matches = entityIn instanceof LivingEntity;
-            }
-
-            if (matches && !this.isPressed(te)) {
+            boolean shouldBeOn = this.hasTriggerInBounds(te);
+            boolean isOn = this.isPressed(te);
+            if (shouldBeOn && !isOn) {
                data.setState(te, 1, true);
                worldIn.updateNeighborsAt(pos, this);
                worldIn.updateNeighborsAt(pos.below(), this);
                worldIn.playSound((Player)null, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON, SoundSource.BLOCKS, 0.3F, 0.8F);
+            } else if (!shouldBeOn && isOn) {
+               data.setState(te, 0, true);
+               worldIn.updateNeighborsAt(pos, this);
+               worldIn.updateNeighborsAt(pos.below(), this);
+               worldIn.playSound((Player)null, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundSource.BLOCKS, 0.3F, 0.7F);
+            }
+
+            if (shouldBeOn) {
                worldIn.scheduleTick(pos, this, this.tickRate(worldIn));
             }
          }
@@ -115,23 +132,49 @@ public class BlockCarpentersPressurePlate extends BlockCoverable {
 
    }
 
+   public void entityInside(Level worldIn, BlockPos pos, BlockState state, Entity entityIn) {
+      this.checkPressed(worldIn, pos, state);
+   }
+
    public void tick(Level worldIn, BlockPos pos, BlockState state, Random rand) {
-      if (!worldIn.isClientSide) {
-         TEBase te = this.getBlockEntity(worldIn, pos);
-         if (te != null && this.isPressed(te)) {
-            AABB aabb = PRESSURE_PLATE_AABB.move(pos);
-            List<Entity> list = worldIn.getEntitiesOfClass(Entity.class, aabb);
-            if (list.isEmpty()) {
-               data.setState(te, 0, true);
-               worldIn.updateNeighborsAt(pos, this);
-               worldIn.updateNeighborsAt(pos.below(), this);
-               worldIn.playSound((Player)null, pos, SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_OFF, SoundSource.BLOCKS, 0.3F, 0.7F);
-            } else {
-               worldIn.scheduleTick(pos, this, this.tickRate(worldIn));
+      this.checkPressed(worldIn, pos, state);
+   }
+
+   private boolean hasTriggerInBounds(TEBase te) {
+      Level world = te.getLevel();
+      if (world == null) {
+         return false;
+      } else {
+         AABB aabb = TOUCH_AABB.move(te.getBlockPos());
+         List<Entity> entityList = world.getEntities((Entity)null, aabb);
+
+         for(int idx = 0; idx < entityList.size(); ++idx) {
+            if (this.canEntityTrigger(te, (Entity)entityList.get(idx))) {
+               return true;
             }
          }
-      }
 
+         return false;
+      }
+   }
+
+   private boolean canEntityTrigger(TEBase te, Entity entity) {
+      if (entity == null) {
+         return false;
+      } else {
+         int trigger = data.getTriggerEntity(te);
+         switch (trigger) {
+            case 0:
+               return entity instanceof Player;
+            case 1:
+               return entity instanceof Enemy;
+            case 2:
+               return entity instanceof Animal && !(entity instanceof Enemy);
+            case 3:
+            default:
+               return true;
+         }
+      }
    }
 
    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -153,7 +196,7 @@ public class BlockCarpentersPressurePlate extends BlockCoverable {
    }
 
    public AABB getCollisionShape(BlockState blockState, BlockGetter worldIn, BlockPos pos) {
-      return null;
+      return PRESSURE_PLATE_AABB;
    }
 
    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {

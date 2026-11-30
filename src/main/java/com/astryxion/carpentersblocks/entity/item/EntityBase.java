@@ -40,8 +40,8 @@ public abstract class EntityBase extends Entity implements IProtected {
       return (String)this.entityData.get(OWNER);
    }
 
-   protected void defineSynchedData() {
-      this.entityData.define(OWNER, "");
+   protected void defineSynchedData(SynchedEntityData.Builder builder) {
+      builder.define(OWNER, "");
    }
 
    protected void readAdditionalSaveData(CompoundTag nbtTagCompound) {
