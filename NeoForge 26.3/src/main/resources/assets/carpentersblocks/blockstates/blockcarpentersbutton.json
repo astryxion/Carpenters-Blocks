@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "face=floor,facing=east": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=floor,facing=west": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=floor,facing=south": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=floor,facing=north": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=wall,facing=east": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=wall,facing=west": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=wall,facing=south": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=wall,facing=north": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=ceiling,facing=east": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=ceiling,facing=west": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=ceiling,facing=south": { "model": "carpentersblocks:block/blockcarpentersbutton" },
+    "face=ceiling,facing=north": { "model": "carpentersblocks:block/blockcarpentersbutton" }
+  }
+}

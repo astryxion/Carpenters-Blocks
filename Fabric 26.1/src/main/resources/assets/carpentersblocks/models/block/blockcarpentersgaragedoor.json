@@ -1,0 +1,23 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "frame": "carpentersblocks:blocks/general/solid",
+    "glass": "carpentersblocks:blocks/garagedoor/glass",
+    "particle": "carpentersblocks:blocks/general/solid"
+  },
+  "elements": [
+    {
+      "from": [ 0, 0, 6 ],
+      "to": [ 16, 16, 10 ],
+      "faces": {
+        "down":  { "texture": "#frame", "cullface": "down" },
+        "up":    { "texture": "#frame", "cullface": "up" },
+        "north": { "texture": "#glass" },
+        "south": { "texture": "#glass" },
+        "west":  { "texture": "#frame", "cullface": "west" },
+        "east":  { "texture": "#frame", "cullface": "east" }
+      }
+    }
+  ]
+}
+

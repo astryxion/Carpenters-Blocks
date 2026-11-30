@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "facing=up": { "model": "carpentersblocks:block/blockcarpenterstorch" },
+    "facing=north": { "model": "carpentersblocks:block/blockcarpenterstorch" },
+    "facing=south": { "model": "carpentersblocks:block/blockcarpenterstorch" },
+    "facing=west": { "model": "carpentersblocks:block/blockcarpenterstorch" },
+    "facing=east": { "model": "carpentersblocks:block/blockcarpenterstorch" }
+  }
+}

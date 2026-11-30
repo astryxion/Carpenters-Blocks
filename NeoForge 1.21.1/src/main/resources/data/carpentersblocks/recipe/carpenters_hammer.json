@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Y": {
+      "item": "carpentersblocks:blockcarpentersblock"
+    }
+  },
+  "pattern": [
+    "XX ",
+    " YX",
+    " Y "
+  ],
+  "result": {
+    "id": "carpentersblocks:itemcarpentershammer",
+    "count": 1
+  }
+}

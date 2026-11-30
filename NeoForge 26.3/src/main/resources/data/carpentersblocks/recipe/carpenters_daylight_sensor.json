@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:glass",
+    "X": "minecraft:redstone",
+    "Y": "minecraft:lapis_lazuli",
+    "Z": "carpentersblocks:blockcarpentersblock"
+  },
+  "pattern": [
+    "WWW",
+    "XYX",
+    "ZZZ"
+  ],
+  "result": {
+    "id": "carpentersblocks:blockcarpentersdaylightsensor",
+    "count": 1
+  }
+}

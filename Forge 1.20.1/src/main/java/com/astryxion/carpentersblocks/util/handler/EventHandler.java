@@ -1,0 +1,485 @@
+package com.astryxion.carpentersblocks.util.handler;
+
+import com.astryxion.carpentersblocks.api.ICarpentersChisel;
+import com.astryxion.carpentersblocks.api.ICarpentersHammer;
+import com.astryxion.carpentersblocks.block.BlockCoverable;
+import com.astryxion.carpentersblocks.client.renderer.TESRBase;
+import com.astryxion.carpentersblocks.network.PacketHandler;
+import com.astryxion.carpentersblocks.network.PacketSlopeSelect;
+import com.astryxion.carpentersblocks.tileentity.TEBase;
+import com.astryxion.carpentersblocks.util.BlockProperties;
+import com.astryxion.carpentersblocks.util.registry.BlockRegistry;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import com.astryxion.carpentersblocks.block.BlockCarpentersSlope;
+import com.astryxion.carpentersblocks.data.Slope;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.client.event.RenderHighlightEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.sound.PlaySoundEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.Event.Result;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+
+public class EventHandler {
+   public static int eventFace = 1;
+   public static float hitX = 0.5F;
+   public static float hitY = 0.5F;
+   public static float hitZ = 0.5F;
+
+   @SubscribeEvent
+   @OnlyIn(Dist.CLIENT)
+   public void onGuiOpenEvent(ScreenEvent.Opening event) {
+      if (event.getScreen() == null && ShadersHandler.enableShadersModCoreIntegration) {
+         ShadersHandler.update();
+      }
+
+   }
+
+   @SubscribeEvent
+   public void onBlockBreakEvent(BlockEvent.BreakEvent event) {
+      Player entityPlayer = event.getPlayer();
+      if (entityPlayer != null) {
+         ItemStack itemStack = entityPlayer.getMainHandItem();
+         if (!itemStack.isEmpty()) {
+            if (event.getState().getBlock() instanceof BlockCoverable && entityPlayer.getAbilities().instabuild && (itemStack.getItem() instanceof ICarpentersHammer || itemStack.getItem() instanceof ICarpentersChisel)) {
+               event.setCanceled(true);
+            }
+
+         }
+      }
+   }
+
+   @SubscribeEvent
+   public void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+      if (event.getHand() == InteractionHand.MAIN_HAND) {
+         Player entityPlayer = event.getEntity();
+         Level world = event.getLevel();
+         BlockPos pos = event.getPos();
+         if (entityPlayer != null && world != null && pos != null) {
+            BlockState state = world.getBlockState(pos);
+            if (state.getBlock() instanceof BlockCoverable) {
+               if (event.getFace() != null) {
+                  eventFace = event.getFace().get3DDataValue();
+               }
+
+               net.minecraft.world.phys.HitResult ray = entityPlayer.pick(entityPlayer.getAbilities().instabuild ? (double)5.0F : (double)4.5F, 1.0F, false);
+               if (ray instanceof net.minecraft.world.phys.BlockHitResult) {
+                  net.minecraft.world.phys.Vec3 loc = ray.getLocation();
+                  hitX = (float)(loc.x - (double)pos.getX());
+                  hitY = (float)(loc.y - (double)pos.getY());
+                  hitZ = (float)(loc.z - (double)pos.getZ());
+               }
+
+               ItemStack itemStack = entityPlayer.getMainHandItem();
+               boolean toolEquipped = !itemStack.isEmpty() && (itemStack.getItem() instanceof ICarpentersHammer || itemStack.getItem() instanceof ICarpentersChisel);
+               if (toolEquipped) {
+                  if (!world.isClientSide) {
+                     event.setCanceled(true);
+                     event.setUseBlock(Result.DENY);
+                     event.setUseItem(Result.DENY);
+                     state.getBlock().attack(state, world, pos, entityPlayer);
+                  }
+               }
+            }
+
+            if (this.redirectLeftClickToTile(event, entityPlayer, world)) {
+               return;
+            }
+
+         }
+      }
+   }
+
+   private com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile findLookedAtTile(Player entityPlayer, Level world) {
+      net.minecraft.world.phys.Vec3 start = entityPlayer.getEyePosition(1.0F);
+      net.minecraft.world.phys.Vec3 look = entityPlayer.getViewVector(1.0F);
+      double reach = entityPlayer.getAbilities().instabuild ? (double)5.0F : (double)4.5F;
+      net.minecraft.world.phys.Vec3 end = start.add(look.scale(reach));
+      net.minecraft.world.phys.AABB search = entityPlayer.getBoundingBox().expandTowards(look.scale(reach)).inflate((double)1.0F);
+      com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile hitTile = null;
+      double hitDist = reach * reach;
+      net.minecraft.world.phys.HitResult blockRay = entityPlayer.pick(reach, 1.0F, false);
+      if (blockRay != null && blockRay.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+         hitDist = start.distanceToSqr(blockRay.getLocation());
+      }
+
+      for(com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile tile : world.getEntitiesOfClass(com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile.class, search)) {
+         java.util.Optional<net.minecraft.world.phys.Vec3> clip = tile.getBoundingBox().clip(start, end);
+         if (clip.isPresent()) {
+            double dist = start.distanceToSqr((net.minecraft.world.phys.Vec3)clip.get());
+            if (dist <= hitDist) {
+               hitDist = dist;
+               hitTile = tile;
+            }
+         }
+      }
+
+      return hitTile;
+   }
+
+   private boolean redirectLeftClickToTile(PlayerInteractEvent.LeftClickBlock event, Player entityPlayer, Level world) {
+      com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile hitTile = this.findLookedAtTile(entityPlayer, world);
+      if (hitTile != null) {
+         event.setCanceled(true);
+         event.setUseBlock(Result.DENY);
+         event.setUseItem(Result.DENY);
+         if (!world.isClientSide) {
+            hitTile.hurt(entityPlayer.damageSources().playerAttack(entityPlayer), 1.0F);
+         }
+
+         return true;
+      } else {
+         return false;
+      }
+   }
+
+   private boolean redirectRightClickToTile(PlayerInteractEvent.RightClickBlock event, Player entityPlayer, Level world) {
+      com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile hitTile = this.findLookedAtTile(entityPlayer, world);
+      if (hitTile != null) {
+         event.setCanceled(true);
+         event.setUseBlock(Result.DENY);
+         event.setUseItem(Result.DENY);
+         if (!world.isClientSide) {
+            hitTile.interact(entityPlayer, InteractionHand.MAIN_HAND);
+         }
+
+         return true;
+      } else {
+         return false;
+      }
+   }
+
+   @SubscribeEvent
+   public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+      if (event.getHand() == InteractionHand.MAIN_HAND) {
+         Player entityPlayer = event.getEntity();
+         Level world = event.getLevel();
+         BlockPos pos = event.getPos();
+         if (entityPlayer != null && world != null && pos != null) {
+            BlockState state = world.getBlockState(pos);
+            if (state.getBlock() instanceof BlockCoverable) {
+               if (event.getFace() != null) {
+                  eventFace = event.getFace().get3DDataValue();
+               }
+
+               net.minecraft.world.phys.HitResult ray = entityPlayer.pick(entityPlayer.getAbilities().instabuild ? (double)5.0F : (double)4.5F, 1.0F, false);
+               if (ray instanceof net.minecraft.world.phys.BlockHitResult) {
+                  net.minecraft.world.phys.Vec3 loc = ray.getLocation();
+                  hitX = (float)(loc.x - (double)pos.getX());
+                  hitY = (float)(loc.y - (double)pos.getY());
+                  hitZ = (float)(loc.z - (double)pos.getZ());
+               }
+
+               ItemStack held = entityPlayer.getMainHandItem();
+               if (!held.isEmpty() && (held.getItem() instanceof ICarpentersHammer || held.getItem() instanceof ICarpentersChisel || BlockProperties.isDye(held, false) || BlockProperties.isOverlay(held) || BlockProperties.isIlluminator(held))) {
+                  event.setUseBlock(Result.ALLOW);
+               }
+
+               if (!entityPlayer.isShiftKeyDown() && !held.isEmpty() && held.getItem() instanceof BlockItem) {
+                  Block heldBlock = ((BlockItem)held.getItem()).getBlock();
+                  boolean stackingLadder = heldBlock instanceof com.astryxion.carpentersblocks.block.BlockCarpentersLadder;
+                  boolean carpenterItem = heldBlock instanceof BlockCoverable && !(heldBlock instanceof com.astryxion.carpentersblocks.block.BlockCarpentersTorch) && !stackingLadder;
+                  if (stackingLadder) {
+                     event.setUseBlock(Result.DENY);
+                     event.setUseItem(Result.ALLOW);
+                  } else if (carpenterItem) {
+                     event.setUseBlock(Result.DENY);
+                     event.setUseItem(Result.ALLOW);
+                  } else if (BlockProperties.isCover(held)) {
+                     event.setUseBlock(Result.ALLOW);
+                     event.setUseItem(Result.DENY);
+                  }
+               }
+            }
+
+            if (this.redirectRightClickToTile(event, entityPlayer, world)) {
+               return;
+            }
+
+         }
+      }
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   @SubscribeEvent
+   public void onMouseEvent(InputEvent.MouseScrollingEvent event) {
+      if (event.getScrollDelta() != 0) {
+         Player entityPlayer = Minecraft.getInstance().player;
+         if (entityPlayer != null && entityPlayer.isShiftKeyDown()) {
+            ItemStack itemStack = entityPlayer.getMainHandItem();
+            if (!itemStack.isEmpty() && itemStack.getItem() instanceof BlockItem && ((BlockItem)itemStack.getItem()).getBlock() == BlockRegistry.blockCarpentersSlope) {
+               PacketHandler.sendToServer(new PacketSlopeSelect(entityPlayer.getInventory().selected, event.getScrollDelta() > 0));
+               event.setCanceled(true);
+            }
+         }
+      }
+
+   }
+
+   @SubscribeEvent
+   public void onLivingUpdateEvent(LivingEvent.LivingTickEvent event) {
+      LivingEntity entity = event.getEntity();
+      if (entity instanceof Player) {
+         Player player = (Player)entity;
+         if (player.isSleeping()) {
+            player.getSleepingPos().ifPresent((pos) -> {
+               if (player.level().getBlockState(pos).getBlock() instanceof com.astryxion.carpentersblocks.block.BlockCarpentersBed) {
+                  player.setPos((double)pos.getX() + 0.5D, (double)pos.getY() + 0.5D, (double)pos.getZ() + 0.5D);
+               }
+            });
+         }
+      }
+
+      if (entity != null && entity.level().isClientSide && entity.isSprinting() && !entity.isInWater() && entity.onGround()) {
+         BlockPos pos = net.minecraft.core.BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ());
+         BlockEntity te = entity.level().getBlockEntity(pos);
+         if (te instanceof TEBase) {
+         }
+
+      }
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   @SubscribeEvent
+   public void onPlaySoundEvent(PlaySoundEvent event) {
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   @SubscribeEvent
+   public void onRenderLevelStage(RenderLevelStageEvent event) {
+      RenderLevelStageEvent.Stage stage = event.getStage();
+      if (stage != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS && stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+         return;
+      }
+
+      Minecraft mc = Minecraft.getInstance();
+      Level world = mc.level;
+      if (world == null || mc.gameRenderer == null) {
+         return;
+      }
+
+      net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
+      int range = mc.options.getEffectiveRenderDistance();
+      BlockPos camBlock = BlockPos.containing(cam);
+      int minCx = (camBlock.getX() >> 4) - range;
+      int maxCx = (camBlock.getX() >> 4) + range;
+      int minCz = (camBlock.getZ() >> 4) - range;
+      int maxCz = (camBlock.getZ() >> 4) + range;
+      PoseStack pose = event.getPoseStack();
+      float partialTicks = event.getPartialTick();
+
+      for(int cx = minCx; cx <= maxCx; ++cx) {
+         for(int cz = minCz; cz <= maxCz; ++cz) {
+            if (world.hasChunk(cx, cz)) {
+               ChunkAccess access = world.getChunk(cx, cz, ChunkStatus.FULL, false);
+               if (access instanceof LevelChunk) {
+                  for(BlockEntity be : ((LevelChunk)access).getBlockEntities().values()) {
+                     if (be instanceof TEBase) {
+                        TEBase te = (TEBase)be;
+                        BlockPos pos = te.getBlockPos();
+                        if (event.getFrustum() == null || event.getFrustum().isVisible(new AABB(pos))) {
+                           boolean translucent = TESRBase.isTranslucentCover(te);
+                           if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS && translucent) {
+                              continue;
+                           }
+                           if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !translucent) {
+                              continue;
+                           }
+
+                           pose.pushPose();
+                           pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
+                           TESRBase.STAGE.renderFromWorld(te, pose, partialTicks);
+                           pose.popPose();
+                        }
+                     }
+                  }
+               }
+            }
+         }
+      }
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   @SubscribeEvent
+   public void onRenderBlockHighlight(RenderHighlightEvent.Block event) {
+      Level world = Minecraft.getInstance().level;
+      if (world == null) {
+         return;
+      }
+
+      BlockPos pos = event.getTarget().getBlockPos();
+      BlockState state = world.getBlockState(pos);
+      if (!(state.getBlock() instanceof BlockCarpentersSlope)) {
+         return;
+      }
+
+      TEBase te = BlockProperties.getBlockEntity(state.getBlock(), world, pos);
+      if (te == null) {
+         return;
+      }
+
+      Slope slope = Slope.getSlope(te);
+      PoseStack pose = event.getPoseStack();
+      VertexConsumer builder = event.getMultiBufferSource().getBuffer(RenderType.lines());
+      net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
+      pose.pushPose();
+      pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
+      pose.translate(0.5D, 0.5D, 0.5D);
+      if (slope.getPrimaryType() != Slope.Type.PRISM) {
+         pose.mulPose(Axis.YN.rotationDegrees(outlineYaw(slope).toYRot()));
+      }
+
+      if (!slope.isPositive && slope.type != Slope.Type.WEDGE_SIDE) {
+         pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
+         if (slope.type == Slope.Type.WEDGE_INT || slope.type == Slope.Type.WEDGE_EXT || slope.type == Slope.Type.OBLIQUE_INT || slope.type == Slope.Type.OBLIQUE_EXT) {
+            pose.mulPose(Axis.YN.rotationDegrees(90.0F));
+         }
+      }
+
+      pose.translate(-0.5D, -0.5D, -0.5D);
+      if (slope.type == Slope.Type.WEDGE_SIDE) {
+         drawHorizontalSlopeOutline(builder, pose);
+      } else if (slope.type == Slope.Type.WEDGE_INT || slope.type == Slope.Type.OBLIQUE_INT) {
+         drawInnerSlopeOutline(builder, pose);
+      } else if (slope.type == Slope.Type.WEDGE_EXT || slope.type == Slope.Type.OBLIQUE_EXT) {
+         drawOuterSlopeOutline(builder, pose);
+      } else if (slope.getPrimaryType() == Slope.Type.PRISM) {
+         drawPrismOutline(builder, pose);
+      } else {
+         drawWedgeOutline(builder, pose);
+      }
+
+      pose.popPose();
+      event.setCanceled(true);
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private static Direction outlineYaw(Slope slope) {
+      for(Direction facing : Direction.Plane.HORIZONTAL) {
+         if (slope.isFaceFull(facing) && slope.isFaceFull(facing.getCounterClockWise())) {
+            return facing;
+         }
+      }
+
+      for(Direction facing : Direction.Plane.HORIZONTAL) {
+         if (slope.getFace(facing) == Slope.Face.WEDGE && slope.getFace(facing.getCounterClockWise()) == Slope.Face.WEDGE) {
+            return facing;
+         }
+      }
+
+      for(Direction facing : Direction.Plane.HORIZONTAL) {
+         if (slope.isFaceFull(facing)) {
+            return facing;
+         }
+      }
+
+      return Direction.NORTH;
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private static void outlineLine(VertexConsumer builder, PoseStack pose, double x1, double y1, double z1, double x2, double y2, double z2) {
+      PoseStack.Pose last = pose.last();
+      float nx = (float)(x2 - x1);
+      float ny = (float)(y2 - y1);
+      float nz = (float)(z2 - z1);
+      float len = net.minecraft.util.Mth.sqrt(nx * nx + ny * ny + nz * nz);
+      if (len > 1.0E-6F) {
+         nx /= len;
+         ny /= len;
+         nz /= len;
+      }
+
+      builder.vertex(last.pose(), (float)x1, (float)y1, (float)z1).color(0.0F, 0.0F, 0.0F, 0.4F).normal(last.normal(), nx, ny, nz).endVertex();
+      builder.vertex(last.pose(), (float)x2, (float)y2, (float)z2).color(0.0F, 0.0F, 0.0F, 0.4F).normal(last.normal(), nx, ny, nz).endVertex();
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private static void drawWedgeOutline(VertexConsumer builder, PoseStack pose) {
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private static void drawHorizontalSlopeOutline(VertexConsumer builder, PoseStack pose) {
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D);
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private static void drawInnerSlopeOutline(VertexConsumer builder, PoseStack pose) {
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private static void drawOuterSlopeOutline(VertexConsumer builder, PoseStack pose) {
+      outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
+   }
+
+   @OnlyIn(Dist.CLIENT)
+   private static void drawPrismOutline(VertexConsumer builder, PoseStack pose) {
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 0.0D, 0.0D, 1.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D, 0.0D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.5D, 0.5D, 0.5D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 0.5D, 0.5D, 0.5D);
+      outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 0.5D, 0.5D, 0.5D);
+      outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.5D, 0.5D, 0.5D);
+   }
+}

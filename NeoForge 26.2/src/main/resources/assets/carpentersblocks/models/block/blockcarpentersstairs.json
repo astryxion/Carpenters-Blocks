@@ -1,0 +1,9 @@
+{
+  "parent": "block/stairs",
+  "textures": {
+    "bottom": "carpentersblocks:blocks/general/quartered_frame",
+    "top": "carpentersblocks:blocks/general/quartered_frame",
+    "side": "carpentersblocks:blocks/general/quartered_frame",
+    "particle": "carpentersblocks:blocks/general/quartered_frame"
+  }
+}

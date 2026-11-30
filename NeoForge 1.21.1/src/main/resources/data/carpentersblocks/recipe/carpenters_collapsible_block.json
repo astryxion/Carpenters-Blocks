@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": {
+      "item": "carpentersblocks:blockcarpentersblock"
+    }
+  },
+  "pattern": [
+    "XXX",
+    "XXX",
+    "XXX"
+  ],
+  "result": {
+    "id": "carpentersblocks:blockcarpenterscollapsibleblock",
+    "count": 9
+  }
+}

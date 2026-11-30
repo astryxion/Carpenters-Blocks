@@ -1,0 +1,9 @@
+{
+  "parent": "block/lever",
+  "textures": {
+    "lever": "carpentersblocks:blocks/lever/lever",
+    "base": "carpentersblocks:blocks/general/solid",
+    "particle": "carpentersblocks:blocks/general/solid"
+  }
+}
+

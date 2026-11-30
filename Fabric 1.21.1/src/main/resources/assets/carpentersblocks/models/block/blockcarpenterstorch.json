@@ -1,0 +1,7 @@
+{
+  "parent": "block/torch",
+  "textures": {
+    "torch": "carpentersblocks:blocks/torch/torch"
+  }
+}
+

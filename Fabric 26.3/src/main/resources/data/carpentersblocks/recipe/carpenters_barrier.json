@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": "minecraft:stick",
+    "Y": "carpentersblocks:blockcarpentersblock"
+  },
+  "pattern": [
+    " Y ",
+    "XYX"
+  ],
+  "result": {
+    "id": "carpentersblocks:blockcarpentersbarrier",
+    "count": 2
+  }
+}

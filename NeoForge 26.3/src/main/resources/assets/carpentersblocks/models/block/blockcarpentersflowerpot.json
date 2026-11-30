@@ -1,0 +1,8 @@
+{
+  "parent": "block/flower_pot",
+  "textures": {
+    "flowerpot": "carpentersblocks:blocks/flowerpot/flower_pot",
+    "dirt": "carpentersblocks:blocks/general/solid",
+    "particle": "carpentersblocks:blocks/flowerpot/flower_pot"
+  }
+}

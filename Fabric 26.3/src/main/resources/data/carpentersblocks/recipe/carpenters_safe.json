@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": "carpentersblocks:blockcarpentersblock",
+    "Y": "minecraft:iron_block",
+    "Z": "minecraft:redstone"
+  },
+  "pattern": [
+    "XXX",
+    "XYX",
+    "XZX"
+  ],
+  "result": {
+    "id": "carpentersblocks:blockcarpenterssafe",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "block/button_inventory",
+  "textures": {
+    "texture": "carpentersblocks:blocks/general/solid",
+    "particle": "carpentersblocks:blocks/general/solid"
+  }
+}

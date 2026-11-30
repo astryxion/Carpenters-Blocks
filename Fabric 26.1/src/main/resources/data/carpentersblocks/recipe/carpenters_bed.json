@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": "#minecraft:wool",
+    "Y": "carpentersblocks:blockcarpentersblock"
+  },
+  "pattern": [
+    "XXX",
+    "YYY"
+  ],
+  "result": {
+    "id": "carpentersblocks:itemcarpentersbed",
+    "count": 1
+  }
+}
+

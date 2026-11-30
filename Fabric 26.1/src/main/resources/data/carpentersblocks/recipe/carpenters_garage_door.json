@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "X": "carpentersblocks:blockcarpentersblock"
+  },
+  "pattern": [
+    "XXX",
+    "X X",
+    "XXX"
+  ],
+  "result": {
+    "id": "carpentersblocks:blockcarpentersgaragedoor",
+    "count": 8
+  }
+}
+

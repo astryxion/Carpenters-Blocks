@@ -1,0 +1,92 @@
+# Carpenter's Blocks Language File - English names for ru_RU locale
+
+# CREATIVE TAB
+itemGroup.carpentersBlocks=Carpenter's Blocks
+itemGroup.carpentersBlocks.name=Carpenter's Blocks
+itemGroup.carpentersblocks=Carpenter's Blocks
+itemGroup.carpentersblocks.name=Carpenter's Blocks
+
+# ITEMS
+item.itemCarpentersHammer=Carpenter's Hammer
+item.itemCarpentersHammer.name=Carpenter's Hammer
+item.itemCarpentersChisel=Carpenter's Chisel
+item.itemCarpentersChisel.name=Carpenter's Chisel
+item.itemCarpentersDoor=Carpenter's Door
+item.itemCarpentersDoor.name=Carpenter's Door
+item.itemCarpentersBed=Carpenter's Bed
+item.itemCarpentersBed.name=Carpenter's Bed
+item.itemCarpentersTile=Carpenter's Tile
+item.itemCarpentersTile.name=Carpenter's Tile
+
+# BLOCKS
+tile.blockCarpentersBarrier=Carpenter's Barrier
+tile.blockCarpentersBarrier.name=Carpenter's Barrier
+tile.blockCarpentersBed=Carpenter's Bed
+tile.blockCarpentersBed.name=Carpenter's Bed
+tile.blockCarpentersBlock=Carpenter's Block
+tile.blockCarpentersBlock.name=Carpenter's Block
+tile.blockCarpentersButton=Carpenter's Button
+tile.blockCarpentersButton.name=Carpenter's Button
+tile.blockCarpentersDaylightSensor=Carpenter's Daylight Sensor
+tile.blockCarpentersDaylightSensor.name=Carpenter's Daylight Sensor
+tile.blockCarpentersCollapsibleBlock=Carpenter's Collapsible Block
+tile.blockCarpentersCollapsibleBlock.name=Carpenter's Collapsible Block
+tile.blockCarpentersDoor=Carpenter's Door
+tile.blockCarpentersDoor.name=Carpenter's Door
+tile.blockCarpentersGarageDoor=Carpenter's Garage Door
+tile.blockCarpentersGarageDoor.name=Carpenter's Garage Door
+tile.blockCarpentersGate=Carpenter's Gate
+tile.blockCarpentersGate.name=Carpenter's Gate
+tile.blockCarpentersHatch=Carpenter's Hatch
+tile.blockCarpentersHatch.name=Carpenter's Hatch
+tile.blockCarpentersLadder=Carpenter's Ladder
+tile.blockCarpentersLadder.name=Carpenter's Ladder
+tile.blockCarpentersLever=Carpenter's Lever
+tile.blockCarpentersLever.name=Carpenter's Lever
+tile.blockCarpentersPressurePlate=Carpenter's Pressure Plate
+tile.blockCarpentersPressurePlate.name=Carpenter's Pressure Plate
+tile.blockCarpentersSafe=Carpenter's Safe
+tile.blockCarpentersSafe.name=Carpenter's Safe
+tile.blockCarpentersSlope=Carpenter's Slope
+tile.blockCarpentersSlope.name=Carpenter's Slope
+tile.blockCarpentersSlope.wedge=Carpenter's Wedge Slope
+tile.blockCarpentersSlope.wedge.name=Carpenter's Wedge Slope
+tile.blockCarpentersSlope.obliqueInterior=Carpenter's Oblique Interior Slope
+tile.blockCarpentersSlope.obliqueInterior.name=Carpenter's Oblique Interior Slope
+tile.blockCarpentersSlope.obliqueExterior=Carpenter's Oblique Exterior Slope
+tile.blockCarpentersSlope.obliqueExterior.name=Carpenter's Oblique Exterior Slope
+tile.blockCarpentersSlope.prism=Carpenter's Prism Slope
+tile.blockCarpentersSlope.prism.name=Carpenter's Prism Slope
+tile.blockCarpentersSlope.prismWedge=Carpenter's Prism Wedge Slope
+tile.blockCarpentersSlope.prismWedge.name=Carpenter's Prism Wedge Slope
+tile.blockCarpentersStairs=Carpenter's Stairs
+tile.blockCarpentersStairs.name=Carpenter's Stairs
+tile.blockCarpentersTorch=Carpenter's Torch
+tile.blockCarpentersTorch.name=Carpenter's Torch
+tile.blockCarpentersFlowerPot=Carpenter's Flower Pot
+tile.blockCarpentersFlowerPot.name=Carpenter's Flower Pot
+
+# ENTITIES
+entity.CarpentersTile.name=Carpenter's Tile
+entity.carpentersblocks.CarpentersTile.name=Carpenter's Tile
+
+# MESSAGES
+message.polarity_pos.name=POLARITY: Normal redstone output.
+message.polarity_neg.name=POLARITY: Inverted redstone output.
+message.activation_iron.name=ACTIVATION: Will behave like an iron door.
+message.activation_wood.name=ACTIVATION: Will behave like a wooden door.
+message.trigger_player.name=TRIGGER: Only activate for players.
+message.trigger_monster.name=TRIGGER: Only activate for monsters.
+message.trigger_animal.name=TRIGGER: Only activate for animals.
+message.trigger_all.name=TRIGGER: Activate for all entities.
+message.safe_lock.name=CONTROL: Safe locked.
+message.safe_unlock.name=CONTROL: Safe unlocked.
+message.automation_all.name=AUTOMATION: Items can be inserted and extracted.
+message.automation_disabled.name=AUTOMATION: Disabled.
+message.automation_insert.name=AUTOMATION: Items can be inserted only.
+message.automation_extract.name=AUTOMATION: Items can be extracted only.
+message.block_lock.name=CONTROL: This block is locked.
+message.sensitivity_sleep.name=SENSITIVITY: Toggles state at player sleep threshold (sunrise and sunset).
+message.sensitivity_monsters.name=SENSITIVITY: Toggles state at monster spawn light threshold (including storms).
+message.sensitivity_dynamic.name=SENSITIVITY: Redstone output changes based on position of the sun.
+

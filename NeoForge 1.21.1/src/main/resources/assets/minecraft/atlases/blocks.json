@@ -1,0 +1,544 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/bed/bed_pillow"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/daylightsensor/daylight_sensor_glass_top"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_0"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_1"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_2"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_3"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_4"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_5"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_6"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_hammer_7"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_0"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_1"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_2"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_3"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_4"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_5"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_6"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_green_7"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_0"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_1"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_2"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_3"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_4"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_5"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_6"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_multicolor_7"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_0"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_1"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_2"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_3"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_4"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_5"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_6"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_quilt_orange_7"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_0"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_1"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_2"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_3"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_4"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_5"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_6"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_rainbow_7"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_0"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_1"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_2"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_3"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_4"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_5"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_6"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/cache/carpenters_snowflake_7"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/carpenters_hammer"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/carpenters_quilt_green"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/carpenters_quilt_multicolor"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/carpenters_quilt_orange"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/carpenters_rainbow"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/carpenters_snowflake"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/template/template_16x"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/bed/template/template_64x"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/brick"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/brick_slab"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/brick_slab_staggered"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/brick_slab_staggered_vertical"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/brick_slab_vertical"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/chiseled"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/column"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/column_top"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/chisel/creeper_face"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/black"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/blue"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/brown"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/cyan"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/gray"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/green"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/light_blue"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/light_gray"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/lime"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/magenta"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/orange"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/original"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/pink"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/purple"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/rainbow"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/red"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/white"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/flowerpot/yellow"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_chain"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_chainlink"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_dandelion"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_decorative"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_decorative2"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_diagonal_striped"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_dots"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_grid"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_leaves"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_offset_squares"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_quilt"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_shifted"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/designs/tile/stock_striped"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/door/door_french_glass_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/door/door_french_glass_top"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/door/door_glass_tall_bottom"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/door/door_glass_tall_top"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/door/door_glass_top"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/door/door_screen_tall"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/flowerpot/flower_pot"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/flowerpot/flower_pot_glass"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/garagedoor/glass"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/garagedoor/glass_top"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/general/blank"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/general/full_frame"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/general/quartered_frame"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/general/solid"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/hatch/hatch_french_glass"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/hatch/hatch_glass"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/hatch/hatch_screen"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/lever/lever"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/overlay/overlay_fast_grass_side"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/overlay/overlay_hay_side"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/overlay/overlay_mycelium_side"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/overlay/overlay_podzol_side"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/overlay/overlay_snow_side"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/safe/safe_light"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/slope/oblique_neg"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/slope/oblique_pos"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/tile/blank"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/torch/lantern_glass"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/torch/torch"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/torch/torch_head_lit"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/torch/torch_head_smoldering"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:blocks/torch/torch_head_unlit"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:items/bed"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:items/chisel"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:items/door"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:items/hammer"
+    },
+    {
+      "type": "single",
+      "resource": "carpentersblocks:items/tile"
+    }
+  ]
+}

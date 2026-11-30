@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "carpentersblocks",
+  "version": "${version}",
+  "name": "Carpenter's Blocks",
+  "description": "A modern version of Carpenter's Blocks, bringing customizable building blocks and shapes to Minecraft.",
+  "authors": [
+    "Astryxion"
+  ],
+  "license": "LGPL-2.1",
+  "environment": "*",
+  "mixins": [
+    "carpentersblocks.mixins.json"
+  ],
+  "entrypoints": {
+    "main": [
+      "com.astryxion.carpentersblocks.CarpentersBlocks"
+    ],
+    "client": [
+      "com.astryxion.carpentersblocks.CarpentersBlocks"
+    ],
+    "jei_mod_plugin": [
+      "com.astryxion.carpentersblocks.compat.CarpentersJeiPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": ">=26.3 <26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "contributors": [
+    "TheKryzzz",
+    "Mineshopper"
+  ],
+  "icon": "assets/carpentersblocks/icon.png"
+}
