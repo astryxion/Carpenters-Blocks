@@ -1,9 +1,9 @@
 package com.astryxion.carpentersblocks.client.renderer.slope;
 
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.Direction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
 
 @Environment(EnvType.CLIENT)
 public class HelperTriangle extends SlopeRenderHelper {

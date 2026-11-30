@@ -61,7 +61,7 @@ public class Hinge {
    public static void setState(TEBase TE, int state, boolean playSound) {
       int temp = TE.getData() & -65 | state << 6;
       Level world = TE.getLevel();
-      if (world != null && !world.isClientSide && playSound) {
+      if (world != null && !world.isClientSide() && playSound) {
          boolean isIron = getRigidity(TE) == 1;
          boolean isOpen = state == 1;
          SoundEvent sound = isIron ? (isOpen ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE) : (isOpen ? SoundEvents.WOODEN_DOOR_OPEN : SoundEvents.WOODEN_DOOR_CLOSE);

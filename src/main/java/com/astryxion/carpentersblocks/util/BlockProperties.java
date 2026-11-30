@@ -120,7 +120,7 @@ public class BlockProperties {
          }
 
          String hoverName = itemStack.getHoverName().getString();
-         String descName = itemStack.getItem().getDescription().getString();
+         String descName = itemStack.getItem().getName(itemStack).getString();
          if (FeatureRegistry.coverExceptions.contains(hoverName) || FeatureRegistry.coverExceptions.contains(descName)) {
             return true;
          }
@@ -164,16 +164,16 @@ public class BlockProperties {
             if ("dustGlowstone".equals(oreName) && itemStack.is(Items.GLOWSTONE_DUST)) {
                return oreName;
             }
-            if ("ingotGold".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GOLD_INGOTS)) {
+            if ("ingotGold".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GOLD_INGOTS)) {
                return oreName;
             }
-            if ("ingotIron".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.IRON_INGOTS)) {
+            if ("ingotIron".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.IRON_INGOTS)) {
                return oreName;
             }
-            if ("gemDiamond".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.DIAMONDS)) {
+            if ("gemDiamond".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.DIAMOND_GEMS)) {
                return oreName;
             }
-            if ("gemEmerald".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.EMERALDS)) {
+            if ("gemEmerald".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.EMERALD_GEMS)) {
                return oreName;
             }
             if ("plankWood".equals(oreName) && itemStack.is(net.minecraft.tags.ItemTags.PLANKS)) {

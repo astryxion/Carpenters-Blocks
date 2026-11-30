@@ -69,7 +69,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public BlockCoverable(MapColor material, float hardness, SoundType sound, int light) {
-      super(BlockBehaviour.Properties.of().mapColor(material).strength(hardness).sound(sound).noOcclusion().dynamicShape().lightLevel((state) -> light));
+      super(BlockBehaviour.Properties.of().setId(BlockRegistry.pendingBlockKey).mapColor(material).strength(hardness).sound(sound).noOcclusion().dynamicShape().lightLevel((state) -> light));
    }
 
    public boolean hasTileEntity(BlockState state) {
@@ -77,7 +77,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public RenderShape getRenderShape(BlockState state) {
-      return RenderShape.ENTITYBLOCK_ANIMATED;
+      return RenderShape.INVISIBLE;
    }
 
    public boolean useShapeForLightOcclusion(BlockState state) {
@@ -137,6 +137,15 @@ public class BlockCoverable extends Block implements EntityBlock {
 
    public void entityInside(Level world, BlockPos pos, BlockState state, Entity entity) {
    }
+   protected VoxelShape getEntityInsideCollisionShape(BlockState state, BlockGetter world, BlockPos pos, Entity entity) {
+      AABB bb = this.getShape(state, world, pos);
+      return bb == null ? Shapes.empty() : Shapes.create(bb);
+   }
+
+   protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier) {
+      this.entityInside(world, pos, state, entity);
+   }
+
    public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity) {
       this.entityInside(world, pos, state, entity);
    }
@@ -170,9 +179,9 @@ public class BlockCoverable extends Block implements EntityBlock {
       return new TEBase(pos, state);
    }
 
-   public net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+   public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
       InteractionResult result = this.use(state, world, pos, player, hand, hit);
-      return result == InteractionResult.SUCCESS ? net.minecraft.world.ItemInteractionResult.SUCCESS : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+      return result == InteractionResult.SUCCESS ? InteractionResult.SUCCESS : InteractionResult.PASS;
    }
 
    public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
@@ -193,7 +202,7 @@ public class BlockCoverable extends Block implements EntityBlock {
          EventHandler.hitY = hitY;
          EventHandler.hitZ = hitZ;
          EventHandler.eventFace = facing != null ? facing.get3DDataValue() : 1;
-         if (world.isClientSide) {
+         if (world.isClientSide()) {
             ItemStack clientHeld = player.getItemInHand(hand);
             boolean carpenterTool = !clientHeld.isEmpty() && (clientHeld.getItem() instanceof ICarpentersHammer || clientHeld.getItem() instanceof ICarpentersChisel);
             if (player.isShiftKeyDown() && !carpenterTool && (clientHeld.isEmpty() || !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld) && !BlockProperties.isCover(clientHeld))) {
@@ -211,7 +220,7 @@ public class BlockCoverable extends Block implements EntityBlock {
                   }
                }
 
-               if (!carpenterPlaceItem && !carpenterTool && !BlockProperties.isCover(clientHeld) && !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld)) {
+               if (!carpenterPlaceItem && !carpenterTool && !this.allowsActivationWhileHoldingCarpenterItem() && !BlockProperties.isCover(clientHeld) && !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld)) {
                   return false;
                }
             }
@@ -326,7 +335,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public void attack(Level world, BlockPos pos, Player player) {
-      if (!world.isClientSide) {
+      if (!world.isClientSide()) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null) {
             te = this.getTileEntityForBlockActivation(te);
@@ -412,7 +421,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public boolean triggerEvent(BlockState state, Level world, BlockPos pos, int id, int param) {
-      if (!world.isClientSide && id == 0) {
+      if (!world.isClientSide() && id == 0) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null && te.hasAttribute((byte)param)) {
             ItemStack itemStack = te.getAttributeForDrop((byte)param);
@@ -450,8 +459,8 @@ public class BlockCoverable extends Block implements EntityBlock {
                return level.getHeight();
             }
 
-            public int getMinBuildHeight() {
-               return level.getMinBuildHeight();
+            public int getMinY() {
+               return level.getMinY();
             }
          };
       }
@@ -516,7 +525,7 @@ public class BlockCoverable extends Block implements EntityBlock {
 
    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
       super.setPlacedBy(world, pos, state, placer, stack);
-      if (!world.isClientSide && placer instanceof Player) {
+      if (!world.isClientSide() && placer instanceof Player) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null) {
             te.setOwner(new ProtectedObject((Player)placer));
@@ -684,12 +693,12 @@ public class BlockCoverable extends Block implements EntityBlock {
       return this.getStateForPlacement(ctx.getLevel(), ctx.getClickedPos(), ctx.getClickedFace(), (float)(loc.x - (double)against.getX()), (float)(loc.y - (double)against.getY()), (float)(loc.z - (double)against.getZ()), 0, ctx.getPlayer(), ctx.getHand());
    }
 
-   public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
-      this.neighborChanged(state, world, pos, block, fromPos);
+   public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
+      this.neighborChanged(state, world, pos, block, pos);
    }
 
    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos) {
-      super.neighborChanged(state, world, pos, block, fromPos, false);
+      super.neighborChanged(state, world, pos, block, null, false);
    }
 
    public TEBase getBlockEntity(BlockGetter world, BlockPos pos) {
@@ -700,7 +709,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    protected boolean isBlockSolid(BlockGetter world, BlockPos pos) {
       TEBase te = this.getBlockEntity(world, pos);
       if (te != null) {
-         return !te.hasAttribute(TEBase.ATTR_COVER[6]) || BlockProperties.toBlock(BlockProperties.getCover(te, 6)).defaultBlockState().isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+         return !te.hasAttribute(TEBase.ATTR_COVER[6]) || BlockProperties.toBlock(BlockProperties.getCover(te, 6)).defaultBlockState().isSolidRender();
       } else {
          return false;
       }

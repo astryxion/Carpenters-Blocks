@@ -16,7 +16,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
@@ -59,7 +59,7 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
       BlockRegistry.register();
       ItemRegistry.register();
       this.registerEntities();
-      tabCarpentersBlocks = net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder().title(Component.translatable("itemGroup.carpentersBlocks")).icon(() -> {
+      tabCarpentersBlocks = net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.carpentersBlocks")).icon(() -> {
          return ItemRegistry.itemCarpentersHammer != null ? new ItemStack(ItemRegistry.itemCarpentersHammer) : new ItemStack(Blocks.CRAFTING_TABLE);
       }).displayItems((params, output) -> {
          NonNullList<ItemStack> list = NonNullList.create();
@@ -70,7 +70,7 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
          }
 
       }).build();
-      Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
+      Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
       this.preInit();
       com.astryxion.carpentersblocks.util.handler.EventHandler.register();
       com.astryxion.carpentersblocks.util.registry.RecipeRegistry.register();
@@ -152,7 +152,6 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
             stack.setDamageValue(i);
             final int slopeMeta = i;
             net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack, (tag) -> tag.putInt("cbSlope", slopeMeta));
-            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(slopeMeta));
             list.add(stack);
          }
       }
@@ -208,7 +207,8 @@ public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
    }
 
    private void registerEntities() {
-      ENTITY_TILE = Registry.register(BuiltInRegistries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_tile"), EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build());
+      Identifier tileId = Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_tile");
+      ENTITY_TILE = Registry.register(BuiltInRegistries.ENTITY_TYPE, tileId, EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, tileId)));
       logger.info("[Carpenter's block (Port)] Ð¡ÑƒÑ‰Ð½Ð¾ÑÑ‚Ð¸ ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹.");
    }
 

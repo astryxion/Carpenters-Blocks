@@ -8,9 +8,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class PacketHandler {
    public static void init() {
-      PayloadTypeRegistry.playC2S().register(PacketActivateBlock.TYPE, PacketActivateBlock.STREAM_CODEC);
-      PayloadTypeRegistry.playC2S().register(PacketSlopeSelect.TYPE, PacketSlopeSelect.STREAM_CODEC);
-      PayloadTypeRegistry.playC2S().register(PacketEnrichPlant.TYPE, PacketEnrichPlant.STREAM_CODEC);
+      PayloadTypeRegistry.serverboundPlay().register(PacketActivateBlock.TYPE, PacketActivateBlock.STREAM_CODEC);
+      PayloadTypeRegistry.serverboundPlay().register(PacketSlopeSelect.TYPE, PacketSlopeSelect.STREAM_CODEC);
+      PayloadTypeRegistry.serverboundPlay().register(PacketEnrichPlant.TYPE, PacketEnrichPlant.STREAM_CODEC);
       ServerPlayNetworking.registerGlobalReceiver(PacketActivateBlock.TYPE, (payload, context) -> {
          context.server().execute(() -> PacketActivateBlock.Handler.handle(payload, context.player()));
       });

@@ -14,7 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 
@@ -89,26 +89,83 @@ public class BlockCarpentersDaylightSensor extends BlockCoverable {
 
    public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
       TEBase te = this.getBlockEntity(blockAccess, pos);
-      if (te != null && blockAccess instanceof Level) {
-         Level world = (Level)blockAccess;
-         int light = world.getBrightness(LightLayer.SKY, pos) - world.getSkyDarken();
-         float sunAngle = world.getSunAngle(1.0F);
-         if (sunAngle < (float)Math.PI) {
-            sunAngle += (0.0F - sunAngle) * 0.2F;
-         } else {
-            sunAngle += (((float)Math.PI * 2F) - sunAngle) * 0.2F;
-         }
-
-         light = Math.round((float)light * Mth.cos(sunAngle));
-         light = Mth.clamp(light, 0, 15);
-         if (data.getPolarity(te) == 1) {
-            light = 15 - light;
-         }
-
-         return light;
+      Level world = te != null ? te.getLevel() : null;
+      if (world == null && blockAccess instanceof Level) {
+         world = (Level)blockAccess;
+      }
+      if (te != null && world != null) {
+         this.updateLightLevel(world, pos);
+         return data.getRedstoneOutput(te);
       } else {
          return 0;
       }
+   }
+
+   protected int ownSignal(BlockState state, BlockGetter level, BlockPos pos) {
+      return this.getSignal(state, level, pos, Direction.UP);
+   }
+
+   public void updateLightLevel(Level world, BlockPos pos) {
+      if (!world.dimensionType().hasSkyLight()) {
+         return;
+      }
+      TEBase te = this.getBlockEntity(world, pos);
+      if (te == null) {
+         return;
+      }
+      int temp = data.getLightLevel(te);
+      double dayFrac = Mth.frac(world.getOverworldClockTime() / 24000.0D - 0.25D);
+      double dayWarp = 0.5D - Math.cos(dayFrac * Math.PI) / 2.0D;
+      float angle = (float)((dayFrac * 2.0D + dayWarp) / 3.0D * (Math.PI * 2.0D));
+      int fromBlock = world.getEffectiveSkyBrightness(pos);
+      int fromSky = Mth.clamp(Math.round(world.environmentAttributes().getDimensionValue(EnvironmentAttributes.SKY_LIGHT_LEVEL)), 0, 15);
+      int lightValue = Math.min(fromBlock, fromSky);
+      int sensitivity = data.getSensitivity(te);
+      if (sensitivity == 2) {
+         if (angle <= 1.67D || angle >= 4.62) {
+            switch (data.getDirection(te)) {
+               case UP:
+                  lightValue = this.getCelestialRedstoneOutput(world, lightValue, angle);
+                  break;
+               case NORTH:
+               case SOUTH:
+                  lightValue = (int)((float)lightValue * 0.6F);
+                  break;
+               case EAST:
+                  lightValue = this.getCelestialRedstoneOutput(world, lightValue, (float)(angle + Math.PI / 2));
+                  break;
+               case WEST:
+                  lightValue = this.getCelestialRedstoneOutput(world, lightValue, (float)(angle - Math.PI / 2));
+                  break;
+               default:
+            }
+         } else {
+            lightValue = 0;
+         }
+      } else if (sensitivity == 1 && world.isThundering()) {
+         lightValue = 7;
+      }
+      if (temp != lightValue) {
+         data.setLightLevel(te, lightValue);
+         world.updateNeighborsAt(pos, this);
+      }
+   }
+
+   public int getCelestialRedstoneOutput(Level world, int skylight, float angle) {
+      if (world.dimensionType().hasSkyLight()) {
+         if (angle < (float)Math.PI) {
+            angle += (0.0F - angle) * 0.2F;
+         } else {
+            angle += (((float)Math.PI * 2F) - angle) * 0.2F;
+         }
+         skylight = Math.round(skylight * Mth.cos(angle));
+         if (skylight < 0) {
+            skylight = 0;
+         } else if (skylight > 15) {
+            skylight = 15;
+         }
+      }
+      return skylight;
    }
 
    public AABB getShape(BlockState state, BlockGetter source, BlockPos pos) {
@@ -153,10 +210,10 @@ public class BlockCarpentersDaylightSensor extends BlockCoverable {
          }
 
          data.setDirection(te, f);
+         this.updateLightLevel(worldIn, pos);
          te.markBlockForUpdate();
          this.placementFacing.remove();
       }
 
    }
 }
-

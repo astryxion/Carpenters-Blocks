@@ -23,20 +23,25 @@ public class ItemBlockCarpentersSlope extends ItemBlockCarpenters {
             typed.setDamageValue(i);
             final int slopeMeta = i;
             CustomData.update(DataComponents.CUSTOM_DATA, typed, (tag) -> tag.putInt("cbSlope", slopeMeta));
-            typed.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(slopeMeta));
             items.add(typed);
          }
       }
 
    }
 
-   public String getDescriptionId(ItemStack itemStack) {
+   public net.minecraft.network.chat.Component getName(ItemStack itemStack) {
       int damage = itemStack.getDamageValue();
       CustomData customData = itemStack.get(DataComponents.CUSTOM_DATA);
       if (customData != null && customData.copyTag().contains("cbSlope")) {
-         damage = customData.copyTag().getInt("cbSlope");
+         damage = customData.copyTag().getIntOr("cbSlope", 0);
       }
-      return damage >= 0 && damage < BlockCarpentersSlope.slopeType.length ? super.getDescriptionId(itemStack) + "." + BlockCarpentersSlope.slopeType[damage] : super.getDescriptionId(itemStack);
+      String key = damage >= 0 && damage < BlockCarpentersSlope.slopeType.length ? this.getDescriptionId() + "." + BlockCarpentersSlope.slopeType[damage] : this.getDescriptionId();
+      String fallback = com.astryxion.carpentersblocks.util.handler.FallbackTranslations.get(key + ".name");
+      if (fallback == null) {
+         fallback = com.astryxion.carpentersblocks.util.handler.FallbackTranslations.get(key);
+      }
+
+      return fallback != null ? net.minecraft.network.chat.Component.literal(fallback) : net.minecraft.network.chat.Component.translatable(key);
    }
 }
 

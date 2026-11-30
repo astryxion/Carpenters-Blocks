@@ -5,7 +5,6 @@ import com.astryxion.carpentersblocks.block.ItemBlockCarpentersSlope;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.world.item.Item;
 
 @Environment(EnvType.CLIENT)
@@ -16,10 +15,7 @@ public class ModelRegistry {
             if (item != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item) != null) {
                if (item instanceof ItemBlockCarpentersSlope) {
                   for(int meta = 0; meta < 5; ++meta) {
-                     pluginContext.addModels(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
                   }
-               } else {
-                  pluginContext.addModels(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item));
                }
             }
          }

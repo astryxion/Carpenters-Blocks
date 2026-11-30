@@ -17,7 +17,7 @@ public class ItemCarpenters extends Item {
    }
 
    public ItemCarpenters(Item.Properties properties) {
-      super(properties);
+      super(properties.setId(com.astryxion.carpentersblocks.util.registry.ItemRegistry.pendingItemKey));
    }
 
    public InteractionResult useOn(UseOnContext ctx) {
@@ -33,11 +33,11 @@ public class ItemCarpenters extends Item {
    public net.minecraft.network.chat.Component getName(ItemStack stack) {
       net.minecraft.network.chat.Component superName = super.getName(stack);
       String displayName = superName.getString();
-      String unloc = this.getDescriptionId(stack) + ".name";
-      if (displayName.endsWith(".name") || displayName.equals(unloc) || displayName.equals(this.getDescriptionId(stack))) {
+      String unloc = this.getDescriptionId() + ".name";
+      if (displayName.endsWith(".name") || displayName.equals(unloc) || displayName.equals(this.getDescriptionId())) {
          String fallback = FallbackTranslations.get(unloc);
          if (fallback == null) {
-            fallback = FallbackTranslations.get(this.getDescriptionId(stack));
+            fallback = FallbackTranslations.get(this.getDescriptionId());
          }
 
          if (fallback != null) {

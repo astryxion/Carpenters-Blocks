@@ -26,55 +26,61 @@ public class DyeHandler {
    public static String getOreDictName(ItemStack itemStack) {
       if (itemStack != null && !itemStack.isEmpty()) {
          if (itemStack.getItem() instanceof DyeItem) {
-            return dyeName(((DyeItem)itemStack.getItem()).getDyeColor());
+            DyeColor dyeColor = itemStack.get(net.minecraft.core.component.DataComponents.DYE);
+            if (dyeColor == null) {
+               dyeColor = itemStack.get(net.minecraft.core.component.DataComponents.BASE_COLOR);
+            }
+            if (dyeColor != null) {
+               return dyeName(dyeColor);
+            }
          }
 
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.BLACK_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.BLACK_DYES)) {
             return "dyeBlack";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.RED_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.RED_DYES)) {
             return "dyeRed";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GREEN_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GREEN_DYES)) {
             return "dyeGreen";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.BROWN_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.BROWN_DYES)) {
             return "dyeBrown";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.BLUE_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.BLUE_DYES)) {
             return "dyeBlue";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.PURPLE_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.PURPLE_DYES)) {
             return "dyePurple";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.CYAN_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.CYAN_DYES)) {
             return "dyeCyan";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.LIGHT_GRAY_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.LIGHT_GRAY_DYES)) {
             return "dyeLightGray";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GRAY_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GRAY_DYES)) {
             return "dyeGray";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.PINK_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.PINK_DYES)) {
             return "dyePink";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.LIME_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.LIME_DYES)) {
             return "dyeLime";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.YELLOW_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.YELLOW_DYES)) {
             return "dyeYellow";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.LIGHT_BLUE_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.LIGHT_BLUE_DYES)) {
             return "dyeLightBlue";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.MAGENTA_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.MAGENTA_DYES)) {
             return "dyeMagenta";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.ORANGE_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.ORANGE_DYES)) {
             return "dyeOrange";
          }
-         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.WHITE_DYES)) {
+         if (itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.WHITE_DYES)) {
             return "dyeWhite";
          }
       }

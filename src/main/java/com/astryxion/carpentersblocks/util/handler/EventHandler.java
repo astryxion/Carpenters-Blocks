@@ -27,7 +27,8 @@ import com.astryxion.carpentersblocks.data.Slope;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -35,7 +36,7 @@ import net.minecraft.world.phys.AABB;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -276,7 +277,7 @@ public class EventHandler {
          }
          return InteractionResult.PASS;
       });
-      ServerTickEvents.END_WORLD_TICK.register((world) -> {
+      ServerTickEvents.END_LEVEL_TICK.register((world) -> {
          for(Player player : world.players()) {
             handler.onLivingUpdateEvent(new LivingTickCtx(player));
          }
@@ -313,15 +314,15 @@ public class EventHandler {
             }
          }
       });
-      WorldRenderEvents.AFTER_ENTITIES.register((context) -> {
-         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_CUTOUT_BLOCKS, context.camera(), context.matrixStack(), context.tickCounter().getGameTimeDeltaPartialTick(false), context.frustum()));
+      LevelRenderEvents.AFTER_SOLID_FEATURES.register((context) -> {
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_CUTOUT_BLOCKS, Minecraft.getInstance().gameRenderer.getMainCamera(), context.poseStack(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), (Frustum)null));
       });
-      WorldRenderEvents.AFTER_TRANSLUCENT.register((context) -> {
-         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_PARTICLES, context.camera(), context.matrixStack(), context.tickCounter().getGameTimeDeltaPartialTick(false), context.frustum()));
+      LevelRenderEvents.AFTER_TRANSLUCENT_FEATURES.register((context) -> {
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_PARTICLES, Minecraft.getInstance().gameRenderer.getMainCamera(), context.poseStack(), Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false), (Frustum)null));
       });
-      WorldRenderEvents.BLOCK_OUTLINE.register((context, outlineContext) -> {
+      LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, outline) -> {
          if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit) {
-            HighlightCtx ctx = new HighlightCtx(hit, context.matrixStack(), context.consumers(), context.camera());
+            HighlightCtx ctx = new HighlightCtx(hit, context.poseStack(), context.bufferSource(), Minecraft.getInstance().gameRenderer.getMainCamera());
             handler.onRenderBlockHighlight(ctx);
             return !ctx.canceled;
          }
@@ -377,7 +378,7 @@ public class EventHandler {
                   event.setCanceled(true);
                   event.setUseBlock(Result.DENY);
                   event.setUseItem(Result.DENY);
-                  if (world.isClientSide) {
+                  if (world.isClientSide()) {
                      PacketHandler.sendToServer(new PacketActivateBlock(pos, event.getFace() != null ? event.getFace() : Direction.UP));
                   } else {
                      ((BlockCoverable)state.getBlock()).attack(state, world, pos, entityPlayer);
@@ -426,7 +427,7 @@ public class EventHandler {
          event.setCanceled(true);
          event.setUseBlock(Result.DENY);
          event.setUseItem(Result.DENY);
-         if (!world.isClientSide) {
+         if (!world.isClientSide()) {
             hitTile.hurt(entityPlayer.damageSources().playerAttack(entityPlayer), 1.0F);
          }
 
@@ -442,7 +443,7 @@ public class EventHandler {
          event.setCanceled(true);
          event.setUseBlock(Result.DENY);
          event.setUseItem(Result.DENY);
-         if (!world.isClientSide) {
+         if (!world.isClientSide()) {
             hitTile.interact(entityPlayer, InteractionHand.MAIN_HAND);
          }
 
@@ -514,7 +515,7 @@ public class EventHandler {
          if (entityPlayer != null && entityPlayer.isShiftKeyDown()) {
             ItemStack itemStack = entityPlayer.getMainHandItem();
             if (!itemStack.isEmpty() && itemStack.getItem() instanceof BlockItem && ((BlockItem)itemStack.getItem()).getBlock() == BlockRegistry.blockCarpentersSlope) {
-               PacketHandler.sendToServer(new PacketSlopeSelect(entityPlayer.getInventory().selected, event.getScrollDelta() > 0));
+               PacketHandler.sendToServer(new PacketSlopeSelect(entityPlayer.getInventory().getSelectedSlot(), event.getScrollDelta() > 0));
                event.setCanceled(true);
             }
          }
@@ -535,7 +536,7 @@ public class EventHandler {
          }
       }
 
-      if (entity != null && entity.level().isClientSide && entity.isSprinting() && !entity.isInWater() && entity.onGround()) {
+      if (entity != null && entity.level().isClientSide() && entity.isSprinting() && !entity.isInWater() && entity.onGround()) {
          BlockPos pos = net.minecraft.core.BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ());
          BlockEntity te = entity.level().getBlockEntity(pos);
          if (te instanceof TEBase) {
@@ -561,7 +562,7 @@ public class EventHandler {
          return;
       }
 
-      net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
+      net.minecraft.world.phys.Vec3 cam = event.getCamera().position();
       int range = mc.options.getEffectiveRenderDistance();
       BlockPos camBlock = BlockPos.containing(cam);
       int minCx = (camBlock.getX() >> 4) - range;
@@ -622,8 +623,8 @@ public class EventHandler {
 
       Slope slope = Slope.getSlope(te);
       PoseStack pose = event.getPoseStack();
-      VertexConsumer builder = event.getMultiBufferSource().getBuffer(RenderType.lines());
-      net.minecraft.world.phys.Vec3 cam = event.getCamera().getPosition();
+      VertexConsumer builder = event.getMultiBufferSource().getBuffer(RenderTypes.lines());
+      net.minecraft.world.phys.Vec3 cam = event.getCamera().position();
       pose.pushPose();
       pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
       pose.translate(0.5D, 0.5D, 0.5D);
@@ -691,8 +692,8 @@ public class EventHandler {
          nz /= len;
       }
 
-      builder.addVertex(last.pose(), (float)x1, (float)y1, (float)z1).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz);
-      builder.addVertex(last.pose(), (float)x2, (float)y2, (float)z2).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz);
+      builder.addVertex(last.pose(), (float)x1, (float)y1, (float)z1).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz).setLineWidth(2.0F);
+      builder.addVertex(last.pose(), (float)x2, (float)y2, (float)z2).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz).setLineWidth(2.0F);
    }
 
    @Environment(EnvType.CLIENT)

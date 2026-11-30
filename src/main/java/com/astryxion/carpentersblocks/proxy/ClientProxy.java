@@ -53,9 +53,23 @@ public class ClientProxy extends CommonProxy {
       }
 
       if (BlockRegistry.blockCarpentersSlope != null) {
-         net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(BlockRegistry.blockCarpentersSlope.asItem(), (stack, mode, pose, buffers, light, overlay) -> {
-            com.astryxion.carpentersblocks.client.renderer.slope.SlopeItemStackRenderer.INSTANCE.renderByItem(stack, mode, pose, buffers, light, overlay);
-         });
+         try {
+            java.lang.reflect.Field mapperField = net.minecraft.client.renderer.special.SpecialModelRenderers.class.getDeclaredField("ID_MAPPER");
+            mapperField.setAccessible(true);
+            Object mapper = mapperField.get((Object)null);
+            java.lang.reflect.Method put = null;
+            for(java.lang.reflect.Method method : mapper.getClass().getMethods()) {
+               if ("put".equals(method.getName()) && method.getParameterCount() == 2) {
+                  put = method;
+                  break;
+               }
+            }
+            if (put != null) {
+               put.invoke(mapper, net.minecraft.resources.Identifier.fromNamespaceAndPath("carpentersblocks", "slope"), com.astryxion.carpentersblocks.client.renderer.slope.SlopeItemStackRenderer.Unbaked.MAP_CODEC);
+            }
+         } catch (Exception e) {
+            throw new RuntimeException(e);
+         }
       }
 
    }

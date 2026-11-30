@@ -10,7 +10,10 @@ import com.astryxion.carpentersblocks.item.ItemCarpentersHammer;
 import com.astryxion.carpentersblocks.item.ItemCarpentersTile;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -66,8 +69,13 @@ public class ItemRegistry {
       itemHammerDamageChanceFromCollapsible = ITEM_HAMMER_DAMAGE_CHANCE_FROM_COLLAPSIBLE.get();
    }
 
-   private static Item registerItem(Item item, String name) {
-      Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), item);
+   public static ResourceKey<Item> pendingItemKey;
+
+   private static Item registerItem(Supplier<Item> factory, String name) {
+      Identifier id = Identifier.fromNamespaceAndPath("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT));
+      pendingItemKey = ResourceKey.create(Registries.ITEM, id);
+      Item item = factory.get();
+      Registry.register(BuiltInRegistries.ITEM, id, item);
       ITEMS.add(item);
       return item;
    }
@@ -75,8 +83,10 @@ public class ItemRegistry {
    public static void register() {
       ITEMS.clear();
 
-      for(Block block : BlockRegistry.BLOCKS) {
+         for(Block block : BlockRegistry.BLOCKS) {
          if (block != BlockRegistry.blockCarpentersDoor && block != BlockRegistry.blockCarpentersBed) {
+            Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
+            pendingItemKey = ResourceKey.create(Registries.ITEM, blockId);
             BlockItem itemBlock;
             if (block == BlockRegistry.blockCarpentersSlope) {
                itemBlock = new ItemBlockCarpentersSlope(block);
@@ -84,29 +94,29 @@ public class ItemRegistry {
                itemBlock = new ItemBlockCarpenters(block);
             }
 
-            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), itemBlock);
+            Registry.register(BuiltInRegistries.ITEM, blockId, itemBlock);
             ITEMS.add(itemBlock);
          }
       }
 
       if (enableHammer) {
-         itemCarpentersHammer = registerItem(new ItemCarpentersHammer(), "itemCarpentersHammer");
+         itemCarpentersHammer = registerItem(ItemCarpentersHammer::new, "itemCarpentersHammer");
       }
 
       if (enableChisel) {
-         itemCarpentersChisel = registerItem(new ItemCarpentersChisel(), "itemCarpentersChisel");
+         itemCarpentersChisel = registerItem(ItemCarpentersChisel::new, "itemCarpentersChisel");
       }
 
       if (enableTile) {
-         itemCarpentersTile = registerItem(new ItemCarpentersTile(), "itemCarpentersTile");
+         itemCarpentersTile = registerItem(ItemCarpentersTile::new, "itemCarpentersTile");
       }
 
       if (BlockRegistry.enableDoor && BlockRegistry.blockCarpentersDoor != null) {
-         itemCarpentersDoor = registerItem(new ItemCarpentersDoor(), "itemCarpentersDoor");
+         itemCarpentersDoor = registerItem(ItemCarpentersDoor::new, "itemCarpentersDoor");
       }
 
       if (BlockRegistry.enableBed) {
-         itemCarpentersBed = registerItem(new ItemCarpentersBed(), "itemCarpentersBed");
+         itemCarpentersBed = registerItem(ItemCarpentersBed::new, "itemCarpentersBed");
       }
 
       CarpentersBlocks.logger.info("[Carpenter's block (Port)] Ð—Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¾ Ð¿Ñ€ÐµÐ´Ð¼ÐµÑ‚Ð¾Ð²: " + ITEMS.size());

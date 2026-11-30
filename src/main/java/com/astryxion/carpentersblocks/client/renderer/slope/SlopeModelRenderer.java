@@ -1,13 +1,13 @@
 package com.astryxion.carpentersblocks.client.renderer.slope;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import com.astryxion.carpentersblocks.data.Slope;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SlopeModelRenderer extends SlopeRenderHelper {

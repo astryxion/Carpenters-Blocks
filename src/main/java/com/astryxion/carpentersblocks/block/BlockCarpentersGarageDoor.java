@@ -6,6 +6,7 @@ import com.astryxion.carpentersblocks.tileentity.TECarpentersGarageDoor;
 import com.astryxion.carpentersblocks.util.handler.ChatHandler;
 import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
 import java.util.Set;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -144,7 +145,7 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
    }
 
    private void destroyInDirection(Level world, BlockPos pos, boolean doDrop, Direction dir) {
-      if (pos.getY() >= 0 && pos.getY() < world.getMaxBuildHeight()) {
+      if (pos.getY() >= 0 && pos.getY() < world.getMaxY()) {
          BlockState state = world.getBlockState(pos);
          if (state.getBlock() == this) {
             boolean dropBlock = false;
@@ -165,30 +166,20 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
    }
 
    private void destroy(Level world, BlockPos pos, boolean doDrop) {
-      if (!world.isClientSide) {
+      if (!world.isClientSide()) {
          this.destroyInDirection(world, pos, doDrop, Direction.UP);
          this.destroyInDirection(world, pos.below(), false, Direction.DOWN);
       }
 
    }
 
-   public boolean removedByPlayer(BlockState state, Level world, BlockPos pos, Player player, boolean willHarvest) {
+   public boolean onDestroyedByPlayer(BlockState state, Level world, BlockPos pos, Player player, ItemStack toolStack, boolean willHarvest, net.minecraft.world.level.material.FluidState fluid) {
       if (!this.suppressDestroyBlock(player)) {
          this.destroy(world, pos, !player.getAbilities().instabuild);
          return false;
       } else {
-         super.playerWillDestroy(world, pos, state, player);
-         return world.setBlock(pos, world.getFluidState(pos).createLegacyBlock(), world.isClientSide ? 11 : 3);
+         return world.removeBlock(pos, false);
       }
-   }
-
-   public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
-      if (!this.suppressDestroyBlock(player)) {
-         this.destroy(world, pos, !player.getAbilities().instabuild);
-      } else {
-         super.playerWillDestroy(world, pos, state, player);
-      }
-      return state;
    }
 
    public void wasExploded(Level worldIn, BlockPos pos, Explosion explosionIn) {
@@ -238,7 +229,7 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
             data.replicate(ref, te);
          }
 
-         if (!worldIn.isClientSide) {
+         if (!worldIn.isClientSide()) {
             this.create(te, worldIn, pos.below());
          }
 
@@ -248,7 +239,7 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!worldIn.isClientSide) {
+      if (!worldIn.isClientSide()) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null) {
             if (data.isHost(te) && !this.canSurvive(worldIn, pos, Direction.DOWN) && worldIn.getBlockState(pos.above()).getBlock() != this) {
@@ -296,16 +287,18 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
 
    }
 
-   public float getExplosionResistance(Level world, BlockPos pos, Entity exploder, Explosion explosion) {
+   public float getExplosionResistance(Level world, BlockPos pos, @Nullable Entity exploder, Explosion explosion) {
       TEBase te = this.getBlockEntity(world, pos);
       return te != null && data.isOpen(te) && !data.isHost(te) ? Blocks.BEDROCK.getExplosionResistance() : super.getExplosionResistance();
    }
 
+   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter worldIn, BlockPos pos) {
       TEBase te = this.getBlockEntity(worldIn, pos);
       return te != null && !data.isVisible(te) ? null : this.getShape(blockState, worldIn, pos);
    }
 
+   @Nullable
    public HitResult clip(BlockState blockState, Level worldIn, BlockPos pos, Vec3 start, Vec3 end) {
       TEBase te = this.getBlockEntity(worldIn, pos);
       return te != null && !data.isVisible(te) ? null : super.clip(blockState, worldIn, pos, start, end);

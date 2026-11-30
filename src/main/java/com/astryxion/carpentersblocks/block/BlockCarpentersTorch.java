@@ -8,7 +8,7 @@ import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,7 +31,7 @@ import net.fabricmc.api.Environment;
 
 public class BlockCarpentersTorch extends BlockCoverable {
    private static final Torch data = new Torch();
-   public static final DirectionProperty FACING = DirectionProperty.create("facing", (facing) -> facing != Direction.DOWN);
+   public static final EnumProperty<Direction> FACING = EnumProperty.create("facing", Direction.class, (facing) -> facing != Direction.DOWN);
    protected static final AABB STANDING_AABB = new AABB(0.4, (double)0.0F, 0.4, 0.6, 0.6, 0.6);
    protected static final AABB TORCH_NORTH_AABB = new AABB(0.35, 0.2, 0.7, 0.65, 0.8, (double)1.0F);
    protected static final AABB TORCH_SOUTH_AABB = new AABB(0.35, 0.2, (double)0.0F, 0.65, 0.8, 0.3);
@@ -223,7 +223,7 @@ public class BlockCarpentersTorch extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!worldIn.isClientSide) {
+      if (!worldIn.isClientSide()) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null) {
             Direction facing = data.getDirection(te);
@@ -240,7 +240,7 @@ public class BlockCarpentersTorch extends BlockCoverable {
    }
 
    public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
-      if (!world.isClientSide) {
+      if (!world.isClientSide()) {
          TEBase te = this.getBlockEntity(world, pos);
          if (te != null && data.getType(te) == Torch.TYPE_VANILLA) {
             boolean isWet = world.isRainingAt(pos);

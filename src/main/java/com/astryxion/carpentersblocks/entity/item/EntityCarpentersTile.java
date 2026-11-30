@@ -7,6 +7,7 @@ import com.astryxion.carpentersblocks.util.handler.DyeHandler;
 import com.astryxion.carpentersblocks.util.protection.PlayerPermissions;
 import com.astryxion.carpentersblocks.util.registry.ItemRegistry;
 import io.netty.buffer.ByteBuf;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
@@ -14,10 +15,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundSource;
@@ -120,10 +124,10 @@ public class EntityCarpentersTile extends EntityBase {
    }
 
    public void setBoundingBox() {
-      this.setBoundingBox(this.makeBoundingBox());
+      this.setBoundingBox(this.computeBoundingBox());
    }
 
-   protected AABB makeBoundingBox() {
+   protected AABB computeBoundingBox() {
       double[] b = this.getBounds();
       return new AABB(this.getX() + b[0], this.getY() + b[1], this.getZ() + b[2], this.getX() + b[3], this.getY() + b[4], this.getZ() + b[5]);
    }
@@ -230,17 +234,17 @@ public class EntityCarpentersTile extends EntityBase {
       builder.define(ROTATION, 0);
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      this.setDesign(compound.getString("tile"));
-      this.setDye(compound.contains("dye") ? compound.getString("dye") : "dyeWhite");
-      this.setDirection(Direction.from3DDataValue(compound.getInt("dir")));
-      this.setRotation(compound.getInt("rot"));
+      this.setDesign(compound.getStringOr("tile", ""));
+      this.setDye(compound.getString("dye").orElse("dyeWhite"));
+      this.setDirection(Direction.from3DDataValue(compound.getIntOr("dir", 0)));
+      this.setRotation(compound.getIntOr("rot", 0));
       this.boundsSet = true;
       this.setBoundingBox();
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putString("tile", this.getDesign());
       compound.putString("dye", this.getDye());
@@ -276,11 +280,11 @@ public class EntityCarpentersTile extends EntityBase {
       this.setBoundingBox();
       this.boundsSet = true;
 
-      if (!this.level().isClientSide && ++this.ticks >= 20) {
+      if (!this.level().isClientSide() && ++this.ticks >= 20) {
          this.ticks = 0;
          if (!this.isRemoved() && !this.onValidSurface()) {
             this.discard();
-            this.spawnAtLocation(new ItemStack(ItemRegistry.itemCarpentersTile));
+            this.dropTileItem();
          }
       }
 
@@ -294,11 +298,11 @@ public class EntityCarpentersTile extends EntityBase {
       Direction dir = this.getDirection();
       BlockPos surfacePos = new BlockPos(Mth.floor(this.getX()) - dir.getStepX(), Mth.floor(this.getY()) - dir.getStepY(), Mth.floor(this.getZ()) - dir.getStepZ());
       BlockState state = this.level().getBlockState(surfacePos);
-      return state.isFaceSturdy(this.level(), surfacePos, dir) || state.isSolidRender(this.level(), surfacePos);
+      return state.isFaceSturdy(this.level(), surfacePos, dir) || state.isSolidRender();
    }
 
-   public boolean hurt(DamageSource damageSource, float amount) {
-      if (!this.level().isClientSide && !this.isRemoved()) {
+   public boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
+      if (!this.isRemoved()) {
          Entity entity = damageSource.getEntity();
          boolean dropItem = false;
          if (entity instanceof Player && PlayerPermissions.hasElevatedPermission(this, (Player)entity, false)) {
@@ -322,7 +326,7 @@ public class EntityCarpentersTile extends EntityBase {
          this.playTileSound();
          if (dropItem) {
             this.discard();
-            this.spawnAtLocation(new ItemStack(ItemRegistry.itemCarpentersTile));
+            this.dropTileItem();
             return true;
          }
       }
@@ -330,8 +334,12 @@ public class EntityCarpentersTile extends EntityBase {
       return false;
    }
 
+   public net.minecraft.world.InteractionResult interact(Player entityPlayer, InteractionHand hand, net.minecraft.world.phys.Vec3 location) {
+      return this.interact(entityPlayer, hand);
+   }
+
    public net.minecraft.world.InteractionResult interact(Player entityPlayer, InteractionHand hand) {
-      if (this.level().isClientSide) {
+      if (this.level().isClientSide()) {
          return net.minecraft.world.InteractionResult.SUCCESS;
       } else {
          if (PlayerPermissions.hasElevatedPermission(this, entityPlayer, false)) {
@@ -367,17 +375,17 @@ public class EntityCarpentersTile extends EntityBase {
    }
 
    public void move(MoverType type, double x, double y, double z) {
-      if (!this.level().isClientSide && !this.isRemoved() && x * x + y * y + z * z > 1.0E-4) {
+      if (!this.level().isClientSide() && !this.isRemoved() && x * x + y * y + z * z > 1.0E-4) {
          this.discard();
-         this.spawnAtLocation(new ItemStack(ItemRegistry.itemCarpentersTile));
+         this.dropTileItem();
       }
 
    }
 
    public void push(double x, double y, double z) {
-      if (!this.level().isClientSide && !this.isRemoved() && x * x + y * y + z * z > 1.0E-4) {
+      if (!this.level().isClientSide() && !this.isRemoved() && x * x + y * y + z * z > 1.0E-4) {
          this.discard();
-         this.spawnAtLocation(new ItemStack(ItemRegistry.itemCarpentersTile));
+         this.dropTileItem();
       }
 
    }
@@ -386,8 +394,9 @@ public class EntityCarpentersTile extends EntityBase {
       return true;
    }
 
+   @Nullable
    public AABB getBoundingBoxForCulling() {
-      return this.makeBoundingBox();
+      return this.computeBoundingBox();
    }
 
    public AABB getCollisionShape() {
@@ -400,6 +409,12 @@ public class EntityCarpentersTile extends EntityBase {
 
    public boolean isPushable() {
       return false;
+   }
+
+   private void dropTileItem() {
+      if (this.level() instanceof ServerLevel serverLevel) {
+         this.spawnAtLocation(serverLevel, new ItemStack(ItemRegistry.itemCarpentersTile));
+      }
    }
 
    static {

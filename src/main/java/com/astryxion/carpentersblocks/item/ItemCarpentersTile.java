@@ -17,7 +17,7 @@ public class ItemCarpentersTile extends ItemCarpenters {
 
    public InteractionResult useOn(Player player, Level world, BlockPos pos, InteractionHand hand, Direction facing, float hitX, float hitY, float hitZ) {
       ItemStack itemStack = player.getItemInHand(hand);
-      if (world.isClientSide) {
+      if (world.isClientSide()) {
          return InteractionResult.SUCCESS;
       } else {
          BlockPos offsetPos = pos.relative(facing);

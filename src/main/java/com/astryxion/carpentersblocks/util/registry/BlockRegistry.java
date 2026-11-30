@@ -25,7 +25,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.resources.ResourceLocation;
+import java.util.function.Supplier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.registries.Registries;
 import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -140,118 +143,123 @@ public class BlockRegistry {
       enableTorch = ENABLE_TORCH.get();
    }
 
-   private static Block registerBlock(Block block, String name) {
-      Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), block);
+   public static ResourceKey<Block> pendingBlockKey;
+
+   private static Block registerBlock(Supplier<Block> factory, String name) {
+      Identifier id = Identifier.fromNamespaceAndPath("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT));
+      pendingBlockKey = ResourceKey.create(Registries.BLOCK, id);
+      Block block = factory.get();
+      Registry.register(BuiltInRegistries.BLOCK, id, block);
       BLOCKS.add(block);
       return block;
    }
 
    public static void register() {
       registerBlocksInternal();
-      TE_BASE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_base"), BlockEntityType.Builder.of(TEBase::new, BLOCKS.toArray(new Block[0])).build(null));
+      TE_BASE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_base"), net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(TEBase::new, BLOCKS.toArray(new Block[0])).build());
       if (blockCarpentersDaylightSensor != null) {
-         TE_DAYLIGHT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_daylight_sensor"), BlockEntityType.Builder.of(TECarpentersDaylightSensor::new, blockCarpentersDaylightSensor).build(null));
+         TE_DAYLIGHT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_daylight_sensor"), net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(TECarpentersDaylightSensor::new, blockCarpentersDaylightSensor).build());
       }
       if (blockCarpentersFlowerPot != null) {
-         TE_FLOWERPOT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_flower_pot"), BlockEntityType.Builder.of(TECarpentersFlowerPot::new, blockCarpentersFlowerPot).build(null));
+         TE_FLOWERPOT = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_flower_pot"), net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(TECarpentersFlowerPot::new, blockCarpentersFlowerPot).build());
       }
       if (blockCarpentersGarageDoor != null) {
-         TE_GARAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_garage_door"), BlockEntityType.Builder.of(TECarpentersGarageDoor::new, blockCarpentersGarageDoor).build(null));
+         TE_GARAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_garage_door"), net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(TECarpentersGarageDoor::new, blockCarpentersGarageDoor).build());
       }
       if (blockCarpentersSafe != null) {
-         TE_SAFE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_safe"), BlockEntityType.Builder.of(TECarpentersSafe::new, blockCarpentersSafe).build(null));
+         TE_SAFE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_safe"), net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(TECarpentersSafe::new, blockCarpentersSafe).build());
       }
       if (blockCarpentersTorch != null) {
-         TE_TORCH = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("carpentersblocks", "carpenters_torch"), BlockEntityType.Builder.of(TECarpentersTorch::new, blockCarpentersTorch).build(null));
+         TE_TORCH = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("carpentersblocks", "carpenters_torch"), net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(TECarpentersTorch::new, blockCarpentersTorch).build());
       }
    }
 
    private static void registerBlocksInternal() {
       BLOCKS.clear();
-      blockCarpentersBlock = registerBlock(new BlockCarpentersBlock(MapColor.WOOD), "blockCarpentersBlock");
+      blockCarpentersBlock = registerBlock(() -> new BlockCarpentersBlock(MapColor.WOOD), "blockCarpentersBlock");
       com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersBlock, 5, 20);
       if (enableBarrier) {
-         blockCarpentersBarrier = registerBlock( new BlockCarpentersBarrier(MapColor.WOOD), "blockCarpentersBarrier");
+         blockCarpentersBarrier = registerBlock(() -> new BlockCarpentersBarrier(MapColor.WOOD), "blockCarpentersBarrier");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersBarrier, 5, 20);
       }
 
       if (enableBed) {
-         blockCarpentersBed = registerBlock( new BlockCarpentersBed(MapColor.WOOD), "blockCarpentersBed");
+         blockCarpentersBed = registerBlock(() -> new BlockCarpentersBed(MapColor.WOOD), "blockCarpentersBed");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersBed, 5, 20);
       }
 
       if (enableButton) {
-         blockCarpentersButton = registerBlock( new BlockCarpentersButton(MapColor.NONE), "blockCarpentersButton");
+         blockCarpentersButton = registerBlock(() -> new BlockCarpentersButton(MapColor.NONE), "blockCarpentersButton");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersButton, 5, 20);
       }
 
       if (enableCollapsibleBlock) {
-         blockCarpentersCollapsibleBlock = registerBlock( new BlockCarpentersCollapsibleBlock(MapColor.WOOD), "blockCarpentersCollapsibleBlock");
+         blockCarpentersCollapsibleBlock = registerBlock(() -> new BlockCarpentersCollapsibleBlock(MapColor.WOOD), "blockCarpentersCollapsibleBlock");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersCollapsibleBlock, 5, 20);
       }
 
       if (enableDaylightSensor) {
-         blockCarpentersDaylightSensor = registerBlock( new BlockCarpentersDaylightSensor(MapColor.WOOD), "blockCarpentersDaylightSensor");
+         blockCarpentersDaylightSensor = registerBlock(() -> new BlockCarpentersDaylightSensor(MapColor.WOOD), "blockCarpentersDaylightSensor");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersDaylightSensor, 5, 20);
       }
 
       if (enableDoor) {
-         blockCarpentersDoor = registerBlock( new BlockCarpentersDoor(MapColor.WOOD), "blockCarpentersDoor");
+         blockCarpentersDoor = registerBlock(() -> new BlockCarpentersDoor(MapColor.WOOD), "blockCarpentersDoor");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersDoor, 5, 20);
       }
 
       if (enableFlowerPot) {
-         blockCarpentersFlowerPot = registerBlock( new BlockCarpentersFlowerPot(MapColor.NONE), "blockCarpentersFlowerPot");
+         blockCarpentersFlowerPot = registerBlock(() -> new BlockCarpentersFlowerPot(MapColor.NONE), "blockCarpentersFlowerPot");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersFlowerPot, 5, 20);
       }
 
       if (enableGarageDoor) {
-         blockCarpentersGarageDoor = registerBlock( new BlockCarpentersGarageDoor(MapColor.WOOD), "blockCarpentersGarageDoor");
+         blockCarpentersGarageDoor = registerBlock(() -> new BlockCarpentersGarageDoor(MapColor.WOOD), "blockCarpentersGarageDoor");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersGarageDoor, 5, 20);
       }
 
       if (enableGate) {
-         blockCarpentersGate = registerBlock( new BlockCarpentersGate(MapColor.WOOD), "blockCarpentersGate");
+         blockCarpentersGate = registerBlock(() -> new BlockCarpentersGate(MapColor.WOOD), "blockCarpentersGate");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersGate, 5, 20);
       }
 
       if (enableHatch) {
-         blockCarpentersHatch = registerBlock( new BlockCarpentersHatch(MapColor.WOOD), "blockCarpentersHatch");
+         blockCarpentersHatch = registerBlock(() -> new BlockCarpentersHatch(MapColor.WOOD), "blockCarpentersHatch");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersHatch, 5, 20);
       }
 
       if (enableLadder) {
-         blockCarpentersLadder = registerBlock( new BlockCarpentersLadder(MapColor.WOOD), "blockCarpentersLadder");
+         blockCarpentersLadder = registerBlock(() -> new BlockCarpentersLadder(MapColor.WOOD), "blockCarpentersLadder");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersLadder, 5, 20);
       }
 
       if (enableLever) {
-         blockCarpentersLever = registerBlock( new BlockCarpentersLever(MapColor.NONE), "blockCarpentersLever");
+         blockCarpentersLever = registerBlock(() -> new BlockCarpentersLever(MapColor.NONE), "blockCarpentersLever");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersLever, 5, 20);
       }
 
       if (enablePressurePlate) {
-         blockCarpentersPressurePlate = registerBlock( new BlockCarpentersPressurePlate(MapColor.NONE), "blockCarpentersPressurePlate");
+         blockCarpentersPressurePlate = registerBlock(() -> new BlockCarpentersPressurePlate(MapColor.NONE), "blockCarpentersPressurePlate");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersPressurePlate, 5, 20);
       }
 
       if (enableSafe) {
-         blockCarpentersSafe = registerBlock( new BlockCarpentersSafe(MapColor.WOOD), "blockCarpentersSafe");
+         blockCarpentersSafe = registerBlock(() -> new BlockCarpentersSafe(MapColor.WOOD), "blockCarpentersSafe");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersSafe, 5, 20);
       }
 
       if (enableSlope) {
-         blockCarpentersSlope = registerBlock( new BlockCarpentersSlope(MapColor.WOOD), "blockCarpentersSlope");
+         blockCarpentersSlope = registerBlock(() -> new BlockCarpentersSlope(MapColor.WOOD), "blockCarpentersSlope");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersSlope, 5, 20);
       }
 
       if (enableStairs) {
-         blockCarpentersStairs = registerBlock( new BlockCarpentersStairs(MapColor.WOOD), "blockCarpentersStairs");
+         blockCarpentersStairs = registerBlock(() -> new BlockCarpentersStairs(MapColor.WOOD), "blockCarpentersStairs");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersStairs, 5, 20);
       }
 
       if (enableTorch) {
-         blockCarpentersTorch = registerBlock( new BlockCarpentersTorch(MapColor.NONE), "blockCarpentersTorch");
+         blockCarpentersTorch = registerBlock(() -> new BlockCarpentersTorch(MapColor.NONE), "blockCarpentersTorch");
          com.astryxion.carpentersblocks.block.BlockCoverable.applyVanillaFireInfo(blockCarpentersTorch, 5, 20);
       }
 

@@ -107,7 +107,7 @@ public class BlockCarpentersPressurePlate extends BlockCoverable {
    }
 
    public void checkPressed(Level worldIn, BlockPos pos, BlockState state) {
-      if (!worldIn.isClientSide) {
+      if (!worldIn.isClientSide()) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null) {
             boolean shouldBeOn = this.hasTriggerInBounds(te);

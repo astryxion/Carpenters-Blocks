@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -24,7 +24,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class PacketActivateBlock implements CustomPacketPayload {
-   public static final Type<PacketActivateBlock> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "activate_block"));
+   public static final Type<PacketActivateBlock> TYPE = new Type<>(Identifier.fromNamespaceAndPath("carpentersblocks", "activate_block"));
    public static final StreamCodec<FriendlyByteBuf, PacketActivateBlock> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketActivateBlock::decode);
    private BlockPos pos;
    private int side;

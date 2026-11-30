@@ -79,7 +79,7 @@ public class BlockCarpentersSafe extends BlockCoverable {
       if (stack.isEmpty()) {
          return false;
       } else {
-         return stack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GOLD_INGOTS) || stack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.DIAMONDS) || stack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.EMERALDS);
+         return stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GOLD_INGOTS) || stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.DIAMOND_GEMS) || stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.EMERALD_GEMS);
       }
    }
 
@@ -112,15 +112,13 @@ public class BlockCarpentersSafe extends BlockCoverable {
       }
    }
 
-   public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
-      if (!state.is(newState.getBlock())) {
-         BlockEntity tile = worldIn.getBlockEntity(pos);
-         if (tile instanceof TECarpentersSafe) {
-            Containers.dropContents(worldIn, pos, (TECarpentersSafe)tile);
-         }
+   protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel worldIn, BlockPos pos, boolean isMoving) {
+      BlockEntity tile = worldIn.getBlockEntity(pos);
+      if (tile instanceof TECarpentersSafe) {
+         Containers.dropContents(worldIn, pos, (TECarpentersSafe)tile);
       }
 
-      super.onRemove(state, worldIn, pos, newState, isMoving);
+      super.affectNeighborsAfterRemoval(state, worldIn, pos, isMoving);
    }
 
    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {

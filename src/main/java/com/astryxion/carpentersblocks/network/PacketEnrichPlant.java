@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 public class PacketEnrichPlant implements CustomPacketPayload {
-   public static final Type<PacketEnrichPlant> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "enrich_plant"));
+   public static final Type<PacketEnrichPlant> TYPE = new Type<>(Identifier.fromNamespaceAndPath("carpentersblocks", "enrich_plant"));
    public static final StreamCodec<FriendlyByteBuf, PacketEnrichPlant> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketEnrichPlant::decode);
    private BlockPos pos;
    private int hexColor;

@@ -5,12 +5,13 @@ import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.registry.ItemRegistry;
 import java.util.Random;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 
 public class BlockCarpentersBed extends BlockCoverable {
-   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+   public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
    private static final AABB BED_AABB = new AABB((double)0.0F, (double)0.0F, (double)0.0F, (double)1.0F, (double)0.625F, (double)1.0F);
 
    public BlockCarpentersBed(MapColor material) {
@@ -59,7 +60,7 @@ public class BlockCarpentersBed extends BlockCoverable {
       return true;
    }
 
-   public boolean isBed(BlockState state, BlockGetter world, BlockPos pos, LivingEntity sleeper) {
+   public boolean isBed(BlockState state, BlockGetter world, BlockPos pos, @Nullable LivingEntity sleeper) {
       return true;
    }
 
@@ -111,7 +112,7 @@ public class BlockCarpentersBed extends BlockCoverable {
          }
       }
 
-      if (world.dimensionType().hasSkyLight() && !world.dimensionType().ultraWarm()) {
+      if (!world.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE).explodes()) {
          if (Bed.isOccupied(TE)) {
             boolean actuallyOccupied = false;
 
@@ -123,7 +124,7 @@ public class BlockCarpentersBed extends BlockCoverable {
             }
 
             if (actuallyOccupied) {
-               entityPlayer.displayClientMessage(Component.translatable("tile.bed.occupied"), true);
+               entityPlayer.sendOverlayMessage(Component.translatable("tile.bed.occupied"));
                return true;
             }
 
@@ -136,8 +137,8 @@ public class BlockCarpentersBed extends BlockCoverable {
             return true;
          } else {
             Player.BedSleepingProblem problem = result.left().orElse(null);
-            if (problem != null && problem.getMessage() != null) {
-               entityPlayer.displayClientMessage(problem.getMessage(), true);
+            if (problem != null && problem.message() != null) {
+               entityPlayer.sendOverlayMessage(problem.message());
             }
 
             return true;
@@ -150,7 +151,7 @@ public class BlockCarpentersBed extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos) {
-      if (!world.isClientSide) {
+      if (!world.isClientSide()) {
          TEBase te = this.getBlockEntity(world, pos);
          if (te != null && Bed.getOppositeTE(te) == null) {
             this.destroyBlock(world, pos, false);
@@ -203,11 +204,11 @@ public class BlockCarpentersBed extends BlockCoverable {
       this.setBedOccupied(world, pos, sleeper instanceof Player ? (Player)sleeper : null, occupied);
    }
 
-   public java.util.Optional<net.minecraft.world.phys.Vec3> getRespawnPosition(BlockState state, net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.LevelReader level, BlockPos pos, float orientation, LivingEntity entity) {
+   public java.util.Optional<net.minecraft.world.phys.Vec3> getRespawnPosition(BlockState state, net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.LevelReader level, BlockPos pos, float orientation, @Nullable LivingEntity entity) {
       return java.util.Optional.of(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos));
    }
 
-   public BlockPos getBedSpawnPosition(BlockState state, BlockGetter world, BlockPos pos, Player player) {
+   public BlockPos getBedSpawnPosition(BlockState state, BlockGetter world, BlockPos pos, @Nullable Player player) {
       if (world instanceof Level) {
          Level w = (Level)world;
 

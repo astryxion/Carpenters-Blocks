@@ -37,7 +37,7 @@ public class BlockCarpentersHatch extends BlockCoverable {
    }
 
    public boolean onHammerLeftClick(TEBase te, Player player) {
-      if (!te.getLevel().isClientSide) {
+      if (!te.getLevel().isClientSide()) {
          int dir = (Hatch.getDir(te) + 1) % 4;
          Hatch.setDir(te, dir);
          te.markBlockForUpdate();
@@ -86,7 +86,7 @@ public class BlockCarpentersHatch extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!worldIn.isClientSide) {
+      if (!worldIn.isClientSide()) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null) {
             boolean powered = worldIn.hasNeighborSignal(pos);
