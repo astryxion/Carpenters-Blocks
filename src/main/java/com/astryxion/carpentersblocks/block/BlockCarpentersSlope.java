@@ -413,3 +413,4 @@ public class BlockCarpentersSlope extends BlockCoverable {
       return Slope.rotate(world, pos, axis);
    }
 }
+

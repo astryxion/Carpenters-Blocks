@@ -3,10 +3,10 @@ package com.astryxion.carpentersblocks.client.renderer.slope;
 import com.astryxion.carpentersblocks.data.Slope;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class HelperOrthoWedge extends SlopeRenderHelper {
    public static void renderFaceYNeg(int slopeID, TextureAtlasSprite icon) {
       prepareRender(Direction.DOWN, icon);
@@ -236,3 +236,4 @@ public class HelperOrthoWedge extends SlopeRenderHelper {
 
    }
 }
+

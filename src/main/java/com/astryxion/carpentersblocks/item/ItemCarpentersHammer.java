@@ -33,7 +33,7 @@ public class ItemCarpentersHammer extends ItemCarpenters implements ICarpentersH
    }
 
    public boolean canAttackBlock(BlockState state, Level world, BlockPos pos, Player player) {
-      return true;
+      return !(state.getBlock() instanceof BlockCoverable);
    }
 
    public boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player) {
@@ -44,3 +44,4 @@ public class ItemCarpentersHammer extends ItemCarpenters implements ICarpentersH
       return true;
    }
 }
+

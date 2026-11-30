@@ -4,6 +4,7 @@ import com.astryxion.carpentersblocks.api.ICarpentersChisel;
 import com.astryxion.carpentersblocks.api.ICarpentersHammer;
 import com.astryxion.carpentersblocks.block.BlockCoverable;
 import com.astryxion.carpentersblocks.client.renderer.TESRBase;
+import com.astryxion.carpentersblocks.network.PacketActivateBlock;
 import com.astryxion.carpentersblocks.network.PacketHandler;
 import com.astryxion.carpentersblocks.network.PacketSlopeSelect;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
@@ -31,18 +32,21 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.client.event.RenderHighlightEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.sound.PlaySoundEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.eventbus.api.Event.Result;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Camera;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.phys.BlockHitResult;
 
 public class EventHandler {
    public static int eventFace = 1;
@@ -50,17 +54,291 @@ public class EventHandler {
    public static float hitY = 0.5F;
    public static float hitZ = 0.5F;
 
-   @SubscribeEvent
-   @OnlyIn(Dist.CLIENT)
-   public void onGuiOpenEvent(ScreenEvent.Opening event) {
+
+   public static final int STAGE_AFTER_CUTOUT_BLOCKS = 0;
+   public static final int STAGE_AFTER_PARTICLES = 1;
+
+   public enum Result {
+      DEFAULT,
+      ALLOW,
+      DENY;
+   }
+
+   public static class BreakCtx {
+      private final Player player;
+      private final BlockState state;
+      private boolean canceled;
+
+      public BreakCtx(Player player, BlockState state) {
+         this.player = player;
+         this.state = state;
+      }
+
+      public Player getPlayer() {
+         return this.player;
+      }
+
+      public BlockState getState() {
+         return this.state;
+      }
+
+      public void setCanceled(boolean canceled) {
+         this.canceled = canceled;
+      }
+   }
+
+   public static class InteractCtx {
+      private final Player player;
+      private final Level level;
+      private final BlockPos pos;
+      private final Direction face;
+      private final InteractionHand hand;
+      private boolean canceled;
+      private Result useBlock = Result.DEFAULT;
+      private Result useItem = Result.DEFAULT;
+
+      public InteractCtx(Player player, Level level, BlockPos pos, Direction face, InteractionHand hand) {
+         this.player = player;
+         this.level = level;
+         this.pos = pos;
+         this.face = face;
+         this.hand = hand;
+      }
+
+      public Player getEntity() {
+         return this.player;
+      }
+
+      public Level getLevel() {
+         return this.level;
+      }
+
+      public BlockPos getPos() {
+         return this.pos;
+      }
+
+      public Direction getFace() {
+         return this.face;
+      }
+
+      public InteractionHand getHand() {
+         return this.hand;
+      }
+
+      public void setCanceled(boolean canceled) {
+         this.canceled = canceled;
+      }
+
+      public void setUseBlock(Result result) {
+         this.useBlock = result;
+      }
+
+      public void setUseItem(Result result) {
+         this.useItem = result;
+      }
+   }
+
+   public static class MouseScrollCtx {
+      private final double scrollDelta;
+      private boolean canceled;
+
+      public MouseScrollCtx(double scrollDelta) {
+         this.scrollDelta = scrollDelta;
+      }
+
+      public double getScrollDelta() {
+         return this.scrollDelta;
+      }
+
+      public void setCanceled(boolean canceled) {
+         this.canceled = canceled;
+      }
+   }
+
+   public static class LivingTickCtx {
+      private final LivingEntity entity;
+
+      public LivingTickCtx(LivingEntity entity) {
+         this.entity = entity;
+      }
+
+      public LivingEntity getEntity() {
+         return this.entity;
+      }
+   }
+
+   public static class ScreenOpenCtx {
+      private final Screen screen;
+
+      public ScreenOpenCtx(Screen screen) {
+         this.screen = screen;
+      }
+
+      public Screen getScreen() {
+         return this.screen;
+      }
+   }
+
+   public static class RenderLevelCtx {
+      private final int stage;
+      private final Camera camera;
+      private final PoseStack poseStack;
+      private final float partialTick;
+      private final Frustum frustum;
+
+      public RenderLevelCtx(int stage, Camera camera, PoseStack poseStack, float partialTick, Frustum frustum) {
+         this.stage = stage;
+         this.camera = camera;
+         this.poseStack = poseStack;
+         this.partialTick = partialTick;
+         this.frustum = frustum;
+      }
+
+      public int getStage() {
+         return this.stage;
+      }
+
+      public Camera getCamera() {
+         return this.camera;
+      }
+
+      public PoseStack getPoseStack() {
+         return this.poseStack;
+      }
+
+      public float getPartialTick() {
+         return this.partialTick;
+      }
+
+      public Frustum getFrustum() {
+         return this.frustum;
+      }
+   }
+
+   public static class HighlightCtx {
+      private final BlockHitResult target;
+      private final PoseStack poseStack;
+      private final MultiBufferSource buffers;
+      private final Camera camera;
+      private boolean canceled;
+
+      public HighlightCtx(BlockHitResult target, PoseStack poseStack, MultiBufferSource buffers, Camera camera) {
+         this.target = target;
+         this.poseStack = poseStack;
+         this.buffers = buffers;
+         this.camera = camera;
+      }
+
+      public BlockHitResult getTarget() {
+         return this.target;
+      }
+
+      public PoseStack getPoseStack() {
+         return this.poseStack;
+      }
+
+      public MultiBufferSource getMultiBufferSource() {
+         return this.buffers;
+      }
+
+      public Camera getCamera() {
+         return this.camera;
+      }
+
+      public void setCanceled(boolean canceled) {
+         this.canceled = canceled;
+      }
+   }
+
+   public static void register() {
+      EventHandler handler = new EventHandler();
+      PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, blockEntity) -> {
+         BreakCtx ctx = new BreakCtx(player, state);
+         handler.onBlockBreakEvent(ctx);
+         return !ctx.canceled;
+      });
+      AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
+         InteractCtx ctx = new InteractCtx(player, world, pos, direction, hand);
+         handler.onLeftClickBlock(ctx);
+         return ctx.canceled ? InteractionResult.FAIL : InteractionResult.PASS;
+      });
+      UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+         InteractCtx ctx = new InteractCtx(player, world, hit.getBlockPos(), hit.getDirection(), hand);
+         handler.onRightClickBlock(ctx);
+         if (ctx.canceled) {
+            return InteractionResult.FAIL;
+         }
+         if (ctx.useBlock == Result.ALLOW) {
+            return InteractionResult.PASS;
+         }
+         if (ctx.useBlock == Result.DENY) {
+            return InteractionResult.PASS;
+         }
+         return InteractionResult.PASS;
+      });
+      ServerTickEvents.END_WORLD_TICK.register((world) -> {
+         for(Player player : world.players()) {
+            handler.onLivingUpdateEvent(new LivingTickCtx(player));
+         }
+      });
+      if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+         registerClient(handler);
+      }
+   }
+
+   @Environment(EnvType.CLIENT)
+   private static void registerClient(EventHandler handler) {
+      ClientTickEvents.END_CLIENT_TICK.register((client) -> {
+         handler.onGuiOpenEvent(new ScreenOpenCtx(client.screen));
+         if (client.level != null) {
+            for(net.minecraft.world.entity.Entity entity : client.level.entitiesForRendering()) {
+               if (entity instanceof LivingEntity) {
+                  handler.onLivingUpdateEvent(new LivingTickCtx((LivingEntity)entity));
+               }
+            }
+         }
+         if (client.mouseHandler != null) {
+            try {
+               java.lang.reflect.Field field = client.mouseHandler.getClass().getDeclaredField("accumulatedScroll");
+               field.setAccessible(true);
+               double delta = field.getDouble(client.mouseHandler);
+               if (delta != 0.0D) {
+                  MouseScrollCtx ctx = new MouseScrollCtx(delta);
+                  handler.onMouseEvent(ctx);
+                  if (ctx.canceled) {
+                     field.setDouble(client.mouseHandler, 0.0D);
+                  }
+               }
+            } catch (Exception var6) {
+            }
+         }
+      });
+      WorldRenderEvents.AFTER_ENTITIES.register((context) -> {
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_CUTOUT_BLOCKS, context.camera(), context.matrixStack(), context.tickDelta(), context.frustum()));
+      });
+      WorldRenderEvents.AFTER_TRANSLUCENT.register((context) -> {
+         handler.onRenderLevelStage(new RenderLevelCtx(STAGE_AFTER_PARTICLES, context.camera(), context.matrixStack(), context.tickDelta(), context.frustum()));
+      });
+      WorldRenderEvents.BLOCK_OUTLINE.register((context, outlineContext) -> {
+         if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit) {
+            HighlightCtx ctx = new HighlightCtx(hit, context.matrixStack(), context.consumers(), context.camera());
+            handler.onRenderBlockHighlight(ctx);
+            return !ctx.canceled;
+         }
+         return true;
+      });
+   }
+
+
+   @Environment(EnvType.CLIENT)
+   public void onGuiOpenEvent(ScreenOpenCtx event) {
       if (event.getScreen() == null && ShadersHandler.enableShadersModCoreIntegration) {
          ShadersHandler.update();
       }
 
    }
 
-   @SubscribeEvent
-   public void onBlockBreakEvent(BlockEvent.BreakEvent event) {
+   public void onBlockBreakEvent(BreakCtx event) {
       Player entityPlayer = event.getPlayer();
       if (entityPlayer != null) {
          ItemStack itemStack = entityPlayer.getMainHandItem();
@@ -73,8 +351,7 @@ public class EventHandler {
       }
    }
 
-   @SubscribeEvent
-   public void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+   public void onLeftClickBlock(InteractCtx event) {
       if (event.getHand() == InteractionHand.MAIN_HAND) {
          Player entityPlayer = event.getEntity();
          Level world = event.getLevel();
@@ -97,11 +374,13 @@ public class EventHandler {
                ItemStack itemStack = entityPlayer.getMainHandItem();
                boolean toolEquipped = !itemStack.isEmpty() && (itemStack.getItem() instanceof ICarpentersHammer || itemStack.getItem() instanceof ICarpentersChisel);
                if (toolEquipped) {
-                  if (!world.isClientSide) {
-                     event.setCanceled(true);
-                     event.setUseBlock(Result.DENY);
-                     event.setUseItem(Result.DENY);
-                     state.getBlock().attack(state, world, pos, entityPlayer);
+                  event.setCanceled(true);
+                  event.setUseBlock(Result.DENY);
+                  event.setUseItem(Result.DENY);
+                  if (world.isClientSide) {
+                     PacketHandler.sendToServer(new PacketActivateBlock(pos, event.getFace() != null ? event.getFace() : Direction.UP));
+                  } else {
+                     ((BlockCoverable)state.getBlock()).attack(state, world, pos, entityPlayer);
                   }
                }
             }
@@ -141,7 +420,7 @@ public class EventHandler {
       return hitTile;
    }
 
-   private boolean redirectLeftClickToTile(PlayerInteractEvent.LeftClickBlock event, Player entityPlayer, Level world) {
+   private boolean redirectLeftClickToTile(InteractCtx event, Player entityPlayer, Level world) {
       com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile hitTile = this.findLookedAtTile(entityPlayer, world);
       if (hitTile != null) {
          event.setCanceled(true);
@@ -157,7 +436,7 @@ public class EventHandler {
       }
    }
 
-   private boolean redirectRightClickToTile(PlayerInteractEvent.RightClickBlock event, Player entityPlayer, Level world) {
+   private boolean redirectRightClickToTile(InteractCtx event, Player entityPlayer, Level world) {
       com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile hitTile = this.findLookedAtTile(entityPlayer, world);
       if (hitTile != null) {
          event.setCanceled(true);
@@ -173,8 +452,7 @@ public class EventHandler {
       }
    }
 
-   @SubscribeEvent
-   public void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+   public void onRightClickBlock(InteractCtx event) {
       if (event.getHand() == InteractionHand.MAIN_HAND) {
          Player entityPlayer = event.getEntity();
          Level world = event.getLevel();
@@ -224,9 +502,8 @@ public class EventHandler {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
-   public void onMouseEvent(InputEvent.MouseScrollingEvent event) {
+   @Environment(EnvType.CLIENT)
+   public void onMouseEvent(MouseScrollCtx event) {
       if (event.getScrollDelta() != 0) {
          Player entityPlayer = Minecraft.getInstance().player;
          if (entityPlayer != null && entityPlayer.isShiftKeyDown()) {
@@ -240,8 +517,7 @@ public class EventHandler {
 
    }
 
-   @SubscribeEvent
-   public void onLivingUpdateEvent(LivingEvent.LivingTickEvent event) {
+   public void onLivingUpdateEvent(LivingTickCtx event) {
       LivingEntity entity = event.getEntity();
       if (entity instanceof Player) {
          Player player = (Player)entity;
@@ -263,16 +539,14 @@ public class EventHandler {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
-   public void onPlaySoundEvent(PlaySoundEvent event) {
+   @Environment(EnvType.CLIENT)
+   public void onPlaySoundEvent(Object event) {
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
-   public void onRenderLevelStage(RenderLevelStageEvent event) {
-      RenderLevelStageEvent.Stage stage = event.getStage();
-      if (stage != RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS && stage != RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+   @Environment(EnvType.CLIENT)
+   public void onRenderLevelStage(RenderLevelCtx event) {
+      int stage = event.getStage();
+      if (stage != STAGE_AFTER_CUTOUT_BLOCKS && stage != STAGE_AFTER_PARTICLES) {
          return;
       }
 
@@ -303,10 +577,10 @@ public class EventHandler {
                         BlockPos pos = te.getBlockPos();
                         if (event.getFrustum() == null || event.getFrustum().isVisible(new AABB(pos))) {
                            boolean translucent = TESRBase.isTranslucentCover(te);
-                           if (stage == RenderLevelStageEvent.Stage.AFTER_CUTOUT_BLOCKS && translucent) {
+                           if (stage == STAGE_AFTER_CUTOUT_BLOCKS && translucent) {
                               continue;
                            }
-                           if (stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES && !translucent) {
+                           if (stage == STAGE_AFTER_PARTICLES && !translucent) {
                               continue;
                            }
 
@@ -323,9 +597,8 @@ public class EventHandler {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
-   public void onRenderBlockHighlight(RenderHighlightEvent.Block event) {
+   @Environment(EnvType.CLIENT)
+   public void onRenderBlockHighlight(HighlightCtx event) {
       Level world = Minecraft.getInstance().level;
       if (world == null) {
          return;
@@ -377,7 +650,7 @@ public class EventHandler {
       event.setCanceled(true);
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    private static Direction outlineYaw(Slope slope) {
       for(Direction facing : Direction.Plane.HORIZONTAL) {
          if (slope.isFaceFull(facing) && slope.isFaceFull(facing.getCounterClockWise())) {
@@ -400,7 +673,7 @@ public class EventHandler {
       return Direction.NORTH;
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    private static void outlineLine(VertexConsumer builder, PoseStack pose, double x1, double y1, double z1, double x2, double y2, double z2) {
       PoseStack.Pose last = pose.last();
       float nx = (float)(x2 - x1);
@@ -417,7 +690,7 @@ public class EventHandler {
       builder.vertex(last.pose(), (float)x2, (float)y2, (float)z2).color(0.0F, 0.0F, 0.0F, 0.4F).normal(last.normal(), nx, ny, nz).endVertex();
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    private static void drawWedgeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D, 1.0D);
       outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
@@ -430,7 +703,7 @@ public class EventHandler {
       outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    private static void drawHorizontalSlopeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
@@ -443,7 +716,7 @@ public class EventHandler {
       outlineLine(builder, pose, 1.0D, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    private static void drawInnerSlopeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
@@ -459,7 +732,7 @@ public class EventHandler {
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    private static void drawOuterSlopeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D);
@@ -471,7 +744,7 @@ public class EventHandler {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    private static void drawPrismOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D);
       outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D);
@@ -483,3 +756,4 @@ public class EventHandler {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.5D, 0.5D, 0.5D);
    }
 }
+

@@ -57,8 +57,8 @@ public class OverlayHandler {
    public static Overlay getOverlayType(ItemStack itemStack) {
       if (itemStack != null && !itemStack.isEmpty()) {
          Overlay overlay = (Overlay)overlayMap.get(itemStack.getDisplayName());
-         if (overlay == null && itemStack.getItem() != null && net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(itemStack.getItem()) != null) {
-            overlay = (Overlay)overlayMap.get(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(itemStack.getItem()).getPath());
+         if (overlay == null && itemStack.getItem() != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(itemStack.getItem()) != null) {
+            overlay = (Overlay)overlayMap.get(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getPath());
          }
 
          return overlay != null ? overlay : OverlayHandler.Overlay.NONE;
@@ -69,7 +69,7 @@ public class OverlayHandler {
 
    public static boolean isOverlay(ItemStack itemStack) {
       if (itemStack != null && !itemStack.isEmpty()) {
-         return overlayMap.containsKey(itemStack.getDisplayName()) || itemStack.getItem() != null && net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(itemStack.getItem()) != null && overlayMap.containsKey(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(itemStack.getItem()).getPath());
+         return overlayMap.containsKey(itemStack.getDisplayName()) || itemStack.getItem() != null && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(itemStack.getItem()) != null && overlayMap.containsKey(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(itemStack.getItem()).getPath());
       } else {
          return false;
       }
@@ -95,3 +95,4 @@ public class OverlayHandler {
       }
    }
 }
+

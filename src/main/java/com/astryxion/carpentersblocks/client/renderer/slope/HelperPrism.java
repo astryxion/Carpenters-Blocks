@@ -2,10 +2,10 @@ package com.astryxion.carpentersblocks.client.renderer.slope;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class HelperPrism extends SlopeRenderHelper {
    public static void renderSlopeYNegZNeg(TextureAtlasSprite icon) {
       prepareRender(Direction.NORTH, icon);
@@ -167,3 +167,4 @@ public class HelperPrism extends SlopeRenderHelper {
       HelperOblWedge.renderSlopeXPos(11, icon);
    }
 }
+

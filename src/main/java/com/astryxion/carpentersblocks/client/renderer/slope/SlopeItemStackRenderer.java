@@ -15,10 +15,10 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
    public static final SlopeItemStackRenderer INSTANCE = new SlopeItemStackRenderer();
 
@@ -113,3 +113,4 @@ public class SlopeItemStackRenderer extends BlockEntityWithoutLevelRenderer {
       }
    }
 }
+

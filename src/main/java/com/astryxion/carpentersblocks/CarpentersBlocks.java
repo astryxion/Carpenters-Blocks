@@ -12,7 +12,8 @@ import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
 import com.astryxion.carpentersblocks.util.registry.ItemRegistry;
 import java.io.InputStream;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -21,23 +22,14 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.config.ModConfigEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegisterEvent;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-@Mod("carpentersblocks")
-public class CarpentersBlocks {
+public class CarpentersBlocks implements ModInitializer, ClientModInitializer {
    public static final String MOD_ID = "carpentersblocks";
    public static final String MODID = "carpentersblocks";
    public static final String MOD_NAME = "Carpenter's Blocks (Reforged)";
@@ -48,51 +40,57 @@ public class CarpentersBlocks {
    public static EntityType<EntityCarpentersTile> ENTITY_TILE;
    public static CommonProxy proxy;
 
-   public CarpentersBlocks() {
+   public void onInitialize() {
       INSTANCE = this;
       logger = LogManager.getLogger();
-      IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
-      proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
-      ForgeConfigSpec.Builder config = new ForgeConfigSpec.Builder();
+      if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+         proxy = new ClientProxy();
+      } else {
+         proxy = new CommonProxy();
+      }
+      FeatureRegistry.Builder config = new FeatureRegistry.Builder();
       FeatureRegistry.preInit(config);
       BlockRegistry.preInit(config);
       ItemRegistry.preInit(config);
       FeatureRegistry.SPEC = config.build();
-      ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, FeatureRegistry.SPEC);
-      this.preInit();
-      modBus.addListener(this::onCommonSetup);
-      modBus.addListener(this::onRegister);
-      modBus.addListener(this::onConfigLoad);
-      MinecraftForge.EVENT_BUS.register(this);
-      MinecraftForge.EVENT_BUS.register(new com.astryxion.carpentersblocks.util.handler.EventHandler());
-   }
+      FeatureRegistry.apply();
+      BlockRegistry.apply();
+      ItemRegistry.apply();
+      BlockRegistry.register();
+      ItemRegistry.register();
+      this.registerEntities();
+      tabCarpentersBlocks = net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup.builder().title(Component.translatable("itemGroup.carpentersBlocks")).icon(() -> {
+         return ItemRegistry.itemCarpentersHammer != null ? new ItemStack(ItemRegistry.itemCarpentersHammer) : new ItemStack(Blocks.CRAFTING_TABLE);
+      }).displayItems((params, output) -> {
+         NonNullList<ItemStack> list = NonNullList.create();
+         this.fillItemList(list);
 
-   private void onConfigLoad(ModConfigEvent event) {
-      if (event.getConfig().getSpec() == FeatureRegistry.SPEC) {
-         FeatureRegistry.apply();
-         BlockRegistry.apply();
-         ItemRegistry.apply();
+         for(ItemStack stack : list) {
+            output.accept(stack);
+         }
+
+      }).build();
+      Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, new ResourceLocation("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
+      this.preInit();
+      com.astryxion.carpentersblocks.util.handler.EventHandler.register();
+      com.astryxion.carpentersblocks.util.registry.RecipeRegistry.register();
+      logger.info("[Carpenter's block (Port)] Ð˜Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
+      if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT) {
+         proxy.init();
+         logger.info("[Carpenter's block (Port)] ÐŸÐ¾ÑÑ‚-Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
+         proxy.postInit();
       }
    }
 
-   private void onRegister(RegisterEvent event) {
-      event.register(ForgeRegistries.ENTITY_TYPES.getRegistryKey(), (helper) -> {
-         this.registerEntities(helper);
-      });
-      event.register(Registries.CREATIVE_MODE_TAB, (helper) -> {
-         tabCarpentersBlocks = CreativeModeTab.builder().title(Component.translatable("itemGroup.carpentersBlocks")).icon(() -> {
-            return ItemRegistry.itemCarpentersHammer != null ? new ItemStack(ItemRegistry.itemCarpentersHammer) : new ItemStack(Blocks.CRAFTING_TABLE);
-         }).displayItems((params, output) -> {
-            NonNullList<ItemStack> list = NonNullList.create();
-            this.fillItemList(list);
-
-            for(ItemStack stack : list) {
-               output.accept(stack);
-            }
-
-         }).build();
-         helper.register(new ResourceLocation("carpentersblocks", "carpenters_blocks"), tabCarpentersBlocks);
-      });
+   public void onInitializeClient() {
+      if (proxy == null) {
+         proxy = new ClientProxy();
+      }
+      com.astryxion.carpentersblocks.util.registry.IconRegistry.register();
+      com.astryxion.carpentersblocks.util.registry.ModelRegistry.register();
+      proxy.init();
+      logger.info("[Carpenter's block (Port)] ÐŸÐ¾ÑÑ‚-Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
+      proxy.postInit();
    }
 
    public void fillItemList(NonNullList<ItemStack> list) {
@@ -188,7 +186,7 @@ public class CarpentersBlocks {
    }
 
    public void preInit() {
-      logger.info("[Carpenter's block (Port)] Pre-инициализация...");
+      logger.info("[Carpenter's block (Port)] Pre-Ð¸Ð½Ð¸Ñ†Ð¸Ð°Ð»Ð¸Ð·Ð°Ñ†Ð¸Ñ...");
 
       try {
          InputStream is = CarpentersBlocks.class.getResourceAsStream("/assets/carpentersblocks/lang/en_us.lang");
@@ -207,22 +205,13 @@ public class CarpentersBlocks {
       proxy.preInit();
    }
 
-   private void onCommonSetup(FMLCommonSetupEvent event) {
-      logger.info("[Carpenter's block (Port)] Инициализация...");
-      proxy.init();
-      event.enqueueWork(() -> {
-         logger.info("[Carpenter's block (Port)] Пост-инициализация...");
-         proxy.postInit();
-      });
-   }
-
-   private void registerEntities(RegisterEvent.RegisterHelper<EntityType<?>> helper) {
-      ENTITY_TILE = EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build("carpenters_tile");
-      helper.register(new ResourceLocation("carpentersblocks", "carpenters_tile"), ENTITY_TILE);
-      logger.info("[Carpenter's block (Port)] Сущности успешно зарегистрированы.");
+   private void registerEntities() {
+      ENTITY_TILE = Registry.register(BuiltInRegistries.ENTITY_TYPE, new ResourceLocation("carpentersblocks", "carpenters_tile"), EntityType.Builder.<EntityCarpentersTile>of(EntityCarpentersTile::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(64).updateInterval(20).build("carpenters_tile"));
+      logger.info("[Carpenter's block (Port)] Ð¡ÑƒÑ‰Ð½Ð¾ÑÑ‚Ð¸ ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹.");
    }
 
    private void registerTileEntities() {
-      logger.info("[Carpenter's block (Port)] BlockEntity успешно зарегистрированы.");
+      logger.info("[Carpenter's block (Port)] BlockEntity ÑƒÑÐ¿ÐµÑˆÐ½Ð¾ Ð·Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ñ‹.");
    }
 }
+

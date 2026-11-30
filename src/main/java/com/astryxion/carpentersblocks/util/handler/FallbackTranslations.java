@@ -163,3 +163,4 @@ public class FallbackTranslations {
       putIfAbsent("message.sensitivity_dynamic.name", "SENSITIVITY: Redstone output changes based on position of the sun.");
    }
 }
+

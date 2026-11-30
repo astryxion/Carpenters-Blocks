@@ -5,7 +5,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class Attribute {
    private static final String TAG_UNIQUE_ID = "cbUniqueId";
@@ -18,7 +17,7 @@ public class Attribute {
       if (itemStack != null && !itemStack.isEmpty() && itemStack.getItem() != null) {
          this.itemStack = itemStack.copy();
          this.itemStack.setCount(1);
-         ResourceLocation regName = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(itemStack.getItem());
+         ResourceLocation regName = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(itemStack.getItem());
          this.uniqueId = regName != null ? regName.toString() : "";
       }
 
@@ -50,7 +49,7 @@ public class Attribute {
       if (stack.isEmpty()) {
          String uuid = nbt.getString("cbUniqueId");
          if (uuid.contains(":")) {
-            Item item = (Item)ForgeRegistries.ITEMS.getValue(new ResourceLocation(uuid));
+            Item item = (Item)net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation(uuid));
             if (item != null) {
                stack = new ItemStack(item, 1);
                stack.setDamageValue(nbt.getShort("Damage"));
@@ -68,3 +67,4 @@ public class Attribute {
       return new Attribute(stack);
    }
 }
+

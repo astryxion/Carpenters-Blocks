@@ -5,7 +5,6 @@ import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.registry.ItemRegistry;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.material.MapColor;
@@ -60,7 +59,7 @@ public class BlockCarpentersBed extends BlockCoverable {
       return true;
    }
 
-   public boolean isBed(BlockState state, BlockGetter world, BlockPos pos, @Nullable LivingEntity sleeper) {
+   public boolean isBed(BlockState state, BlockGetter world, BlockPos pos, LivingEntity sleeper) {
       return true;
    }
 
@@ -204,11 +203,11 @@ public class BlockCarpentersBed extends BlockCoverable {
       this.setBedOccupied(world, pos, sleeper instanceof Player ? (Player)sleeper : null, occupied);
    }
 
-   public java.util.Optional<net.minecraft.world.phys.Vec3> getRespawnPosition(BlockState state, net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.LevelReader level, BlockPos pos, float orientation, @Nullable LivingEntity entity) {
+   public java.util.Optional<net.minecraft.world.phys.Vec3> getRespawnPosition(BlockState state, net.minecraft.world.entity.EntityType<?> type, net.minecraft.world.level.LevelReader level, BlockPos pos, float orientation, LivingEntity entity) {
       return java.util.Optional.of(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos));
    }
 
-   public BlockPos getBedSpawnPosition(BlockState state, BlockGetter world, BlockPos pos, @Nullable Player player) {
+   public BlockPos getBedSpawnPosition(BlockState state, BlockGetter world, BlockPos pos, Player player) {
       if (world instanceof Level) {
          Level w = (Level)world;
 
@@ -238,3 +237,4 @@ public class BlockCarpentersBed extends BlockCoverable {
       return result;
    }
 }
+

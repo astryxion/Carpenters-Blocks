@@ -15,3 +15,4 @@ public class Wedge implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
+

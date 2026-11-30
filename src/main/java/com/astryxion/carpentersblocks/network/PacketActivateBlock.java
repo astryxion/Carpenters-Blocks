@@ -1,8 +1,11 @@
 package com.astryxion.carpentersblocks.network;
 
+import com.astryxion.carpentersblocks.api.ICarpentersChisel;
+import com.astryxion.carpentersblocks.api.ICarpentersHammer;
+import com.astryxion.carpentersblocks.block.BlockCoverable;
 import com.astryxion.carpentersblocks.util.EntityLivingUtil;
+import com.astryxion.carpentersblocks.util.handler.EventHandler;
 import io.netty.buffer.ByteBuf;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -16,7 +19,6 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.network.NetworkEvent;
 
 public class PacketActivateBlock {
    private BlockPos pos;
@@ -57,15 +59,18 @@ public class PacketActivateBlock {
    }
 
    public static class Handler {
-      public static void handle(PacketActivateBlock message, Supplier<NetworkEvent.Context> ctx) {
-         NetworkEvent.Context context = ctx.get();
-         ServerPlayer player = context.getSender();
-         context.enqueueWork(() -> {
+      public static void handle(PacketActivateBlock message, ServerPlayer player) {
+         {
             ServerLevel world = (ServerLevel)player.level();
             BlockPos pos = message.pos;
             Direction facing = Direction.from3DDataValue(message.side);
             ItemStack held = player.getMainHandItem();
             BlockState state = world.getBlockState(pos);
+            if (state.getBlock() instanceof BlockCoverable && !held.isEmpty() && (held.getItem() instanceof ICarpentersHammer || held.getItem() instanceof ICarpentersChisel)) {
+               EventHandler.eventFace = message.side;
+               ((BlockCoverable)state.getBlock()).attack(state, world, pos, player);
+               return;
+            }
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), facing, pos, false);
             InteractionResult result = state.use(world, player, InteractionHand.MAIN_HAND, hit);
             if (result != InteractionResult.SUCCESS && !held.isEmpty() && held.getItem() instanceof BlockItem) {
@@ -75,8 +80,8 @@ public class PacketActivateBlock {
                }
             }
 
-         });
-         context.setPacketHandled(true);
+         }
       }
    }
 }
+

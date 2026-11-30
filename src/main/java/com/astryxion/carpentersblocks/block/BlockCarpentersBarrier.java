@@ -6,7 +6,6 @@ import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.registry.BlockRegistry;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -83,7 +82,7 @@ public class BlockCarpentersBarrier extends BlockCoverable {
       return block != this && block != BlockRegistry.blockCarpentersGate ? state.isFaceSturdy(world, pos, facing) : true;
    }
 
-   public void addCollisionBoxToList(BlockState state, Level world, BlockPos pos, AABB entityBox, List<AABB> collidingBoxes, @Nullable Entity entity, boolean isActualState) {
+   public void addCollisionBoxToList(BlockState state, Level world, BlockPos pos, AABB entityBox, List<AABB> collidingBoxes, Entity entity, boolean isActualState) {
       boolean connect_N = this.canConnectBarrierTo(world, pos.north(), Direction.SOUTH);
       boolean connect_S = this.canConnectBarrierTo(world, pos.south(), Direction.NORTH);
       boolean connect_W = this.canConnectBarrierTo(world, pos.west(), Direction.EAST);
@@ -143,3 +142,4 @@ public class BlockCarpentersBarrier extends BlockCoverable {
       return face == Direction.UP;
    }
 }
+

@@ -10,14 +10,6 @@ public class ItemBlockCarpentersSlope extends ItemBlockCarpenters {
       super(block);
    }
 
-   public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
-      consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
-         public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
-            return com.astryxion.carpentersblocks.client.renderer.slope.SlopeItemStackRenderer.INSTANCE;
-         }
-      });
-   }
-
    public int getDamageValue(int damageValue) {
       return damageValue;
    }
@@ -42,3 +34,4 @@ public class ItemBlockCarpentersSlope extends ItemBlockCarpenters {
       return damage >= 0 && damage < BlockCarpentersSlope.slopeType.length ? super.getDescriptionId(itemStack) + "." + BlockCarpentersSlope.slopeType[damage] : super.getDescriptionId(itemStack);
    }
 }
+

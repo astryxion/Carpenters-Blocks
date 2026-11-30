@@ -46,3 +46,4 @@ public class Slab implements ISided {
       return TE.getData() == 0;
    }
 }
+

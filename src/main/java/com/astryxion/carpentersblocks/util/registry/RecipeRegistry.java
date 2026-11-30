@@ -16,15 +16,12 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-
-@EventBusSubscriber(
-   modid = "carpentersblocks"
-)
 public class RecipeRegistry {
+   public static void register() {
+      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register((server) -> {
+         registerRecipes(server.getRecipeManager());
+      });
+   }
    private static void addRecipe(List<Recipe<?>> recipes, String name, ItemStack result, Object... params) {
       ResourceLocation regName = new ResourceLocation("carpentersblocks", name);
       List<String> pattern = new ArrayList();
@@ -72,19 +69,19 @@ public class RecipeRegistry {
       } else if (value instanceof String) {
          String ore = (String)value;
          if ("stickWood".equals(ore)) {
-            return Ingredient.of(Tags.Items.RODS_WOODEN);
+            return Ingredient.of(Items.STICK);
          } else if ("plankWood".equals(ore)) {
             return Ingredient.of(ItemTags.PLANKS);
          } else if ("blockGlass".equals(ore)) {
-            return Ingredient.of(Tags.Items.GLASS);
+            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GLASS_BLOCKS);
          } else if ("dustRedstone".equals(ore)) {
-            return Ingredient.of(Tags.Items.DUSTS_REDSTONE);
+            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.REDSTONE_DUSTS);
          } else if ("gemLapis".equals(ore)) {
-            return Ingredient.of(Tags.Items.GEMS_LAPIS);
+            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.LAPIS);
          } else if ("blockIron".equals(ore)) {
-            return Ingredient.of(Tags.Items.STORAGE_BLOCKS_IRON);
+            return Ingredient.of(Blocks.IRON_BLOCK);
          } else if ("ingotIron".equals(ore)) {
-            return Ingredient.of(Tags.Items.INGOTS_IRON);
+            return Ingredient.of(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.IRON_INGOTS);
          } else {
             return Ingredient.EMPTY;
          }
@@ -95,8 +92,7 @@ public class RecipeRegistry {
       }
    }
 
-   @SubscribeEvent
-   public static void registerRecipes(ServerAboutToStartEvent event) {
+   public static void registerRecipes(net.minecraft.world.item.crafting.RecipeManager unused) {
       List<Recipe<?>> added = new ArrayList();
       addRecipe(added, "carpenters_block", new ItemStack(BlockRegistry.blockCarpentersBlock, 5), "XXX", "XYX", "XXX", 'X', "stickWood", 'Y', "plankWood");
       if (BlockRegistry.enableBarrier) {
@@ -179,7 +175,7 @@ public class RecipeRegistry {
          addRecipe(added, "carpenters_bed", new ItemStack(ItemRegistry.itemCarpentersBed, 1), "XXX", "YYY", 'X', new ItemStack(Blocks.WHITE_WOOL, 1), 'Y', BlockRegistry.blockCarpentersBlock);
       }
 
-      net.minecraft.world.item.crafting.RecipeManager manager = event.getServer().getRecipeManager();
+      net.minecraft.world.item.crafting.RecipeManager manager = unused;
 
       try {
          Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> recipes = null;
@@ -241,3 +237,4 @@ public class RecipeRegistry {
 
    }
 }
+

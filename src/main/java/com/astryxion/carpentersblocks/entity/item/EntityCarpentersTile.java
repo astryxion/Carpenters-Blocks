@@ -7,7 +7,6 @@ import com.astryxion.carpentersblocks.util.handler.DyeHandler;
 import com.astryxion.carpentersblocks.util.protection.PlayerPermissions;
 import com.astryxion.carpentersblocks.util.registry.ItemRegistry;
 import io.netty.buffer.ByteBuf;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.MoverType;
@@ -28,9 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraftforge.entity.IEntityAdditionalSpawnData;
-
-public class EntityCarpentersTile extends EntityBase implements IEntityAdditionalSpawnData {
+public class EntityCarpentersTile extends EntityBase {
    private int ticks;
    private boolean boundsSet = false;
    private static final EntityDataAccessor<Integer> DIRECTION;
@@ -387,7 +384,6 @@ public class EntityCarpentersTile extends EntityBase implements IEntityAdditiona
       return true;
    }
 
-   @Nullable
    public AABB getBoundingBoxForCulling() {
       return this.makeBoundingBox();
    }
@@ -412,3 +408,4 @@ public class EntityCarpentersTile extends EntityBase implements IEntityAdditiona
       bounds = new double[][]{{(double)0.0F, (double)0.9375F, (double)0.0F, (double)1.0F, (double)1.0F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.0F, (double)1.0F, (double)0.0625F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.9375F, (double)1.0F, (double)1.0F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.0F, (double)1.0F, (double)1.0F, (double)0.0625F}, {(double)0.9375F, (double)0.0F, (double)0.0F, (double)1.0F, (double)1.0F, (double)1.0F}, {(double)0.0F, (double)0.0F, (double)0.0F, (double)0.0625F, (double)1.0F, (double)1.0F}};
    }
 }
+

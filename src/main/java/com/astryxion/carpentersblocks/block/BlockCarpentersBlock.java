@@ -97,3 +97,4 @@ public class BlockCarpentersBlock extends BlockCoverable {
       }
    }
 }
+

@@ -15,3 +15,4 @@ public class ObliqueInt implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
+

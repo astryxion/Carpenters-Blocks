@@ -60,8 +60,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.minecraftforge.common.IPlantable;
-import net.minecraftforge.common.PlantType;
 
 public class BlockCoverable extends Block implements EntityBlock {
    public static final int EVENT_ID_DROP_ATTR = 0;
@@ -155,8 +153,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public static void applyVanillaFireInfo(Block block, int encouragement, int flammability) {
-      block.getFlammability(block.defaultBlockState(), (BlockGetter)null, BlockPos.ZERO, Direction.UP);
-      block.getFireSpreadSpeed(block.defaultBlockState(), (BlockGetter)null, BlockPos.ZERO, Direction.UP);
+      net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().add(block, flammability, encouragement);
    }
 
    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -688,7 +685,7 @@ public class BlockCoverable extends Block implements EntityBlock {
       return base_state.isFaceSturdy(world, pos, side);
    }
 
-   public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction side, IPlantable plantable) {
+   public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction side, Block plantable) {
       TEBase te = this.getBlockEntity(world, pos);
       if (te != null) {
          if (!this.isSideSolid(state, world, pos, side)) {
@@ -717,20 +714,20 @@ public class BlockCoverable extends Block implements EntityBlock {
             blocks.add(Blocks.SAND);
          }
 
-         PlantType type = plantable.getPlantType(world, pos.relative(side));
-         if (type == PlantType.DESERT) {
+         if (plantable == Blocks.CACTUS || plantable == Blocks.DEAD_BUSH) {
             return blocks.contains(Blocks.SAND);
-         } else if (type == PlantType.NETHER) {
+         } else if (plantable == Blocks.NETHER_WART) {
             return blocks.contains(Blocks.SOUL_SAND);
-         } else if (type == PlantType.PLAINS) {
-            return blocks.contains(Blocks.GRASS_BLOCK) || blocks.contains(Blocks.DIRT);
-         } else if (type == PlantType.BEACH) {
+         } else if (plantable == Blocks.SUGAR_CANE) {
             boolean isBeach = blocks.contains(Blocks.GRASS_BLOCK) || blocks.contains(Blocks.DIRT) || blocks.contains(Blocks.SAND);
             boolean hasWater = world.getFluidState(pos.west()).is(FluidTags.WATER) || world.getFluidState(pos.east()).is(FluidTags.WATER) || world.getFluidState(pos.north()).is(FluidTags.WATER) || world.getFluidState(pos.south()).is(FluidTags.WATER);
             return isBeach && hasWater;
+         } else {
+            return blocks.contains(Blocks.GRASS_BLOCK) || blocks.contains(Blocks.DIRT);
          }
       }
 
-      return super.canSustainPlant(state, world, pos, side, plantable);
+      return false;
    }
 }
+

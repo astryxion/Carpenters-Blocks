@@ -5,7 +5,6 @@ import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.tileentity.TECarpentersTorch;
 import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -27,8 +26,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class BlockCarpentersTorch extends BlockCoverable {
    private static final Torch data = new Torch();
@@ -198,7 +197,6 @@ public class BlockCarpentersTorch extends BlockCoverable {
       }
    }
 
-   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter world, BlockPos pos) {
       TEBase te = this.getBlockEntity(world, pos);
       return te != null && data.getType(te) == 1 ? this.getShape(blockState, world, pos) : null;
@@ -271,7 +269,7 @@ public class BlockCarpentersTorch extends BlockCoverable {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
+   @Environment(EnvType.CLIENT)
    public void animateTick(BlockState stateIn, Level worldIn, BlockPos pos, RandomSource rand) {
       TEBase te = this.getBlockEntity(worldIn, pos);
       if (te != null) {
@@ -288,3 +286,4 @@ public class BlockCarpentersTorch extends BlockCoverable {
       super.animateTick(stateIn, worldIn, pos, rand);
    }
 }
+

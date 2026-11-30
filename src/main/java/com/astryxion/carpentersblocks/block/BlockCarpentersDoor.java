@@ -106,3 +106,4 @@ public class BlockCarpentersDoor extends BlockHinged {
       }
    }
 }
+

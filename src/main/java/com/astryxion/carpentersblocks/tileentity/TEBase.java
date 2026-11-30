@@ -335,7 +335,7 @@ public class TEBase extends BlockEntity implements IProtected {
          if (name.startsWith(prefix)) {
             return name.substring(prefix.length()).toLowerCase();
          } else {
-            net.minecraft.resources.ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(this.getBlockState().getBlock());
+            net.minecraft.resources.ResourceLocation key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this.getBlockState().getBlock());
             String path = key != null ? key.getPath() : name;
             String lower = path.toLowerCase();
             String token = "blockcarpenters";
@@ -373,7 +373,7 @@ public class TEBase extends BlockEntity implements IProtected {
             Block block = BlockProperties.toBlock(itemStack);
             if (block != Blocks.AIR && this.getLevel() != null && this.getBlockPos() != null) {
                BlockState state = block.defaultBlockState();
-               int sensitiveLight = block.getLightEmission(state, this.getLevel(), this.getBlockPos());
+               int sensitiveLight = state.getLightEmission();
                if (sensitiveLight > 0) {
                   value = Math.max(value, sensitiveLight);
                } else {
@@ -413,3 +413,4 @@ public class TEBase extends BlockEntity implements IProtected {
 
    }
 }
+

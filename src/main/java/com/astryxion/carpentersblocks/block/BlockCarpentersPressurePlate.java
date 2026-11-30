@@ -5,7 +5,6 @@ import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.handler.ChatHandler;
 import java.util.List;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
@@ -153,7 +152,6 @@ public class BlockCarpentersPressurePlate extends BlockCoverable {
       return PRESSURE_PLATE_AABB;
    }
 
-   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter worldIn, BlockPos pos) {
       return null;
    }
@@ -167,3 +165,4 @@ public class BlockCarpentersPressurePlate extends BlockCoverable {
 
    }
 }
+

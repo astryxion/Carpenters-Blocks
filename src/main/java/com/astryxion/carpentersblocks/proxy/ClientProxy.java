@@ -25,7 +25,7 @@ public class ClientProxy extends CommonProxy {
       super.init();
       this.injectClientLocale();
       if (CarpentersBlocks.ENTITY_TILE != null) {
-         EntityRenderers.register(CarpentersBlocks.ENTITY_TILE, RenderCarpentersTile::new);
+         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(CarpentersBlocks.ENTITY_TILE, RenderCarpentersTile::new);
       }
 
       if (BlockRegistry.TE_BASE != null) {
@@ -50,6 +50,12 @@ public class ClientProxy extends CommonProxy {
 
       if (BlockRegistry.TE_TORCH != null) {
          BlockEntityRenderers.register(BlockRegistry.TE_TORCH, TESRBase::new);
+      }
+
+      if (BlockRegistry.blockCarpentersSlope != null) {
+         net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(BlockRegistry.blockCarpentersSlope.asItem(), (stack, mode, pose, buffers, light, overlay) -> {
+            com.astryxion.carpentersblocks.client.renderer.slope.SlopeItemStackRenderer.INSTANCE.renderByItem(stack, mode, pose, buffers, light, overlay);
+         });
       }
 
    }
@@ -132,3 +138,4 @@ public class ClientProxy extends CommonProxy {
 
    }
 }
+

@@ -39,10 +39,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class TESRBase implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer<net.minecraft.world.level.block.entity.BlockEntity> {
    public static final TESRBase STAGE = new TESRBase();
    private static final StairsUtil STAIRS_UTIL = new StairsUtil();
@@ -656,3 +656,4 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
       SlopeRenderHelper.renderBox(localBounds[0], localBounds[1], localBounds[2], localBounds[3], localBounds[4], localBounds[5], sprite);
    }
 }
+

@@ -15,3 +15,4 @@ public class ObliqueExt implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
+

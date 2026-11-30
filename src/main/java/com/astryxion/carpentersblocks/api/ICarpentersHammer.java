@@ -8,3 +8,4 @@ public interface ICarpentersHammer {
 
    boolean canUseHammer(Level var1, Player var2);
 }
+

@@ -4,7 +4,6 @@ import com.astryxion.carpentersblocks.data.Button;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.handler.EventHandler;
 import java.util.Random;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -159,7 +158,6 @@ public class BlockCarpentersButton extends BlockCoverable {
       return Shapes.create(this.getShape(state, world, pos));
    }
 
-   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter worldIn, BlockPos pos) {
       return null;
    }
@@ -215,3 +213,4 @@ public class BlockCarpentersButton extends BlockCoverable {
 
    }
 }
+

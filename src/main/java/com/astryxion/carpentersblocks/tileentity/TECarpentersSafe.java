@@ -211,3 +211,4 @@ public class TECarpentersSafe extends TEBase implements WorldlyContainer, net.mi
       return this.getContainerSize() > 27 ? net.minecraft.world.inventory.ChestMenu.sixRows(id, playerInventory, this) : net.minecraft.world.inventory.ChestMenu.threeRows(id, playerInventory, this);
    }
 }
+

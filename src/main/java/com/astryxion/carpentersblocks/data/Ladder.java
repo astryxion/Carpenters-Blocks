@@ -32,3 +32,4 @@ public class Ladder implements ISided {
       TE.setData(temp);
    }
 }
+

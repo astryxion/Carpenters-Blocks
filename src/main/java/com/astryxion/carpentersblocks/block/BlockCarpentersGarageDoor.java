@@ -6,7 +6,6 @@ import com.astryxion.carpentersblocks.tileentity.TECarpentersGarageDoor;
 import com.astryxion.carpentersblocks.util.handler.ChatHandler;
 import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
 import java.util.Set;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -178,7 +177,16 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
          this.destroy(world, pos, !player.getAbilities().instabuild);
          return false;
       } else {
-         return this.onDestroyedByPlayer(state, world, pos, player, willHarvest, world.getFluidState(pos));
+         super.playerWillDestroy(world, pos, state, player);
+         return world.setBlock(pos, world.getFluidState(pos).createLegacyBlock(), world.isClientSide ? 11 : 3);
+      }
+   }
+
+   public void playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
+      if (!this.suppressDestroyBlock(player)) {
+         this.destroy(world, pos, !player.getAbilities().instabuild);
+      } else {
+         super.playerWillDestroy(world, pos, state, player);
       }
    }
 
@@ -287,18 +295,16 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
 
    }
 
-   public float getExplosionResistance(Level world, BlockPos pos, @Nullable Entity exploder, Explosion explosion) {
+   public float getExplosionResistance(Level world, BlockPos pos, Entity exploder, Explosion explosion) {
       TEBase te = this.getBlockEntity(world, pos);
       return te != null && data.isOpen(te) && !data.isHost(te) ? Blocks.BEDROCK.getExplosionResistance() : super.getExplosionResistance();
    }
 
-   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter worldIn, BlockPos pos) {
       TEBase te = this.getBlockEntity(worldIn, pos);
       return te != null && !data.isVisible(te) ? null : this.getShape(blockState, worldIn, pos);
    }
 
-   @Nullable
    public HitResult clip(BlockState blockState, Level worldIn, BlockPos pos, Vec3 start, Vec3 end) {
       TEBase te = this.getBlockEntity(worldIn, pos);
       return te != null && !data.isVisible(te) ? null : super.clip(blockState, worldIn, pos, start, end);
@@ -353,3 +359,4 @@ public class BlockCarpentersGarageDoor extends BlockCoverable {
       data = GarageDoor.INSTANCE;
    }
 }
+

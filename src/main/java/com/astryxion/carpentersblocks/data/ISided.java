@@ -8,3 +8,4 @@ public interface ISided {
 
    Direction getDirection(TEBase var1);
 }
+

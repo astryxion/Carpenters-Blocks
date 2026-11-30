@@ -159,3 +159,4 @@ public class BlockCarpentersDaylightSensor extends BlockCoverable {
 
    }
 }
+

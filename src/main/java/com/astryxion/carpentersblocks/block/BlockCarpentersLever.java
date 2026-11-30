@@ -3,7 +3,6 @@ package com.astryxion.carpentersblocks.block;
 import com.astryxion.carpentersblocks.data.Lever;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.handler.EventHandler;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.LivingEntity;
@@ -104,7 +103,6 @@ public class BlockCarpentersLever extends BlockCoverable {
       return LEVER_UP_AABB_Z;
    }
 
-   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter worldIn, BlockPos pos) {
       return null;
    }
@@ -130,3 +128,4 @@ public class BlockCarpentersLever extends BlockCoverable {
 
    }
 }
+

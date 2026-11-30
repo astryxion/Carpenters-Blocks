@@ -34,11 +34,11 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class CompoundShapeRenderer {
    private static final Ladder LADDER = new Ladder();
    private static final Lever LEVER = new Lever();
@@ -1701,11 +1701,11 @@ public class CompoundShapeRenderer {
          if (te.hasAttribute((byte)25)) {
             ItemStack up = te.getAttribute((byte)25);
             if (!up.isEmpty()) {
-               if (up.is(net.minecraftforge.common.Tags.Items.INGOTS_GOLD)) {
+               if (up.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GOLD_INGOTS)) {
                   panelSprite = stateSprite(Blocks.GOLD_BLOCK.defaultBlockState());
-               } else if (up.is(net.minecraftforge.common.Tags.Items.GEMS_DIAMOND)) {
+               } else if (up.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.DIAMONDS)) {
                   panelSprite = stateSprite(Blocks.DIAMOND_BLOCK.defaultBlockState());
-               } else if (up.is(net.minecraftforge.common.Tags.Items.GEMS_EMERALD)) {
+               } else if (up.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.EMERALDS)) {
                   panelSprite = stateSprite(Blocks.EMERALD_BLOCK.defaultBlockState());
                }
             }
@@ -1914,3 +1914,4 @@ public class CompoundShapeRenderer {
       popColor(old);
    }
 }
+

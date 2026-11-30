@@ -6,7 +6,6 @@ import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.collapsible.CollapsibleUtil;
 import com.astryxion.carpentersblocks.util.handler.EventHandler;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
@@ -286,7 +285,7 @@ public class BlockCarpentersCollapsibleBlock extends BlockCoverable {
       }
    }
 
-   public void addCollisionBoxToList(BlockState state, Level worldIn, BlockPos pos, AABB entityBox, List<AABB> collidingBoxes, @Nullable Entity entityIn, boolean isActualState) {
+   public void addCollisionBoxToList(BlockState state, Level worldIn, BlockPos pos, AABB entityBox, List<AABB> collidingBoxes, Entity entityIn, boolean isActualState) {
       TEBase te = this.getBlockEntity(worldIn, pos);
       if (te != null) {
          for(int quad = 0; quad < 4; ++quad) {
@@ -329,3 +328,4 @@ public class BlockCarpentersCollapsibleBlock extends BlockCoverable {
       return super.clip(blockState, worldIn, pos, start, end);
    }
 }
+

@@ -3,7 +3,6 @@ package com.astryxion.carpentersblocks.network;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.EntityLivingUtil;
 import io.netty.buffer.ByteBuf;
-import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.network.NetworkEvent;
 
 public class PacketEnrichPlant {
    private BlockPos pos;
@@ -52,10 +50,8 @@ public class PacketEnrichPlant {
    }
 
    public static class Handler {
-      public static void handle(PacketEnrichPlant message, Supplier<NetworkEvent.Context> ctx) {
-         NetworkEvent.Context context = ctx.get();
-         ServerPlayer player = context.getSender();
-         context.enqueueWork(() -> {
+      public static void handle(PacketEnrichPlant message, ServerPlayer player) {
+         {
             ServerLevel world = (ServerLevel)player.level();
             BlockEntity te = world.getBlockEntity(message.pos);
             if (te instanceof TEBase) {
@@ -66,8 +62,8 @@ public class PacketEnrichPlant {
                }
             }
 
-         });
-         context.setPacketHandled(true);
+         }
       }
    }
 }
+

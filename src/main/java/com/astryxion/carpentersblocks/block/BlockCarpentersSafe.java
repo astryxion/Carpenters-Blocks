@@ -18,7 +18,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.Tags;
 
 public class BlockCarpentersSafe extends BlockCoverable {
    public BlockCarpentersSafe(MapColor material) {
@@ -80,7 +79,7 @@ public class BlockCarpentersSafe extends BlockCoverable {
       if (stack.isEmpty()) {
          return false;
       } else {
-         return stack.is(Tags.Items.INGOTS_GOLD) || stack.is(Tags.Items.GEMS_DIAMOND) || stack.is(Tags.Items.GEMS_EMERALD);
+         return stack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GOLD_INGOTS) || stack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.DIAMONDS) || stack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.EMERALDS);
       }
    }
 
@@ -133,3 +132,4 @@ public class BlockCarpentersSafe extends BlockCoverable {
 
    }
 }
+

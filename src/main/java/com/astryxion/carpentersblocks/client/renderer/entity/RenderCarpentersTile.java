@@ -16,12 +16,12 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile> {
    public RenderCarpentersTile(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
       super(ctx);
@@ -98,3 +98,4 @@ public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile> {
       buffer.vertex(pose, (float)x, (float)y, (float)z).color(cr, cg, cb, 1.0F).uv((float)u, (float)v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(normal, nx, ny, nz).endVertex();
    }
 }
+

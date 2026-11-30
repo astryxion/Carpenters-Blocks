@@ -37,3 +37,4 @@ public abstract class AbstractMultiBlock {
 
    public abstract Direction[] getLocateDirs(TEBase var1);
 }
+

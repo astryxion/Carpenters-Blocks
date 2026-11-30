@@ -23,7 +23,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.Tags;
 
 public class BlockProperties {
    public static final int MASK_DEFAULT_ICON = 16;
@@ -142,7 +141,7 @@ public class BlockProperties {
 
    public static boolean isIlluminator(ItemStack itemStack) {
       if (itemStack != null && !itemStack.isEmpty()) {
-         if (itemStack.is(Tags.Items.DUSTS_GLOWSTONE)) {
+         if (itemStack.is(net.minecraft.world.item.Items.GLOWSTONE_DUST)) {
             return true;
          }
       }
@@ -161,25 +160,25 @@ public class BlockProperties {
    public static String getOreDictMatch(ItemStack itemStack, String... names) {
       if (itemStack != null && !itemStack.isEmpty()) {
          for(String oreName : names) {
-            if ("dustGlowstone".equals(oreName) && itemStack.is(Tags.Items.DUSTS_GLOWSTONE)) {
+            if ("dustGlowstone".equals(oreName) && itemStack.is(net.minecraft.world.item.Items.GLOWSTONE_DUST)) {
                return oreName;
             }
-            if ("ingotGold".equals(oreName) && itemStack.is(Tags.Items.INGOTS_GOLD)) {
+            if ("ingotGold".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.GOLD_INGOTS)) {
                return oreName;
             }
-            if ("ingotIron".equals(oreName) && itemStack.is(Tags.Items.INGOTS_IRON)) {
+            if ("ingotIron".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.IRON_INGOTS)) {
                return oreName;
             }
-            if ("gemDiamond".equals(oreName) && itemStack.is(Tags.Items.GEMS_DIAMOND)) {
+            if ("gemDiamond".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.DIAMONDS)) {
                return oreName;
             }
-            if ("gemEmerald".equals(oreName) && itemStack.is(Tags.Items.GEMS_EMERALD)) {
+            if ("gemEmerald".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v1.ConventionalItemTags.EMERALDS)) {
                return oreName;
             }
             if ("plankWood".equals(oreName) && itemStack.is(net.minecraft.tags.ItemTags.PLANKS)) {
                return oreName;
             }
-            if ("stickWood".equals(oreName) && itemStack.is(Tags.Items.RODS_WOODEN)) {
+            if ("stickWood".equals(oreName) && itemStack.is(net.minecraft.world.item.Items.STICK)) {
                return oreName;
             }
          }
@@ -209,3 +208,4 @@ public class BlockProperties {
       }
    }
 }
+

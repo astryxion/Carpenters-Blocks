@@ -8,7 +8,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.jar.JarFile;
 import java.util.zip.ZipEntry;
-import net.minecraftforge.fml.ModList;
+import net.fabricmc.loader.api.FabricLoader;
 import org.apache.commons.io.FileUtils;
 
 public class DesignHandler {
@@ -31,7 +31,10 @@ public class DesignHandler {
       File file = null;
 
       try {
-         file = ModList.get().getModFileById("carpentersblocks").getFile().getFilePath().toFile();
+         file = FabricLoader.getInstance().getModContainer("carpentersblocks").map((c) -> {
+            java.util.List<java.nio.file.Path> paths = c.getOrigin().getPaths();
+            return paths.isEmpty() ? null : paths.get(0).toFile();
+         }).orElse(null);
       } catch (Exception var6) {
       }
       if (file != null) {
@@ -56,7 +59,7 @@ public class DesignHandler {
             }
          }
 
-         CarpentersBlocks.logger.info("[Carpenter's block (Port)] Найдено дизайнов: Bed(" + listBed.size() + "), Chisel(" + listChisel.size() + "), FlowerPot(" + listFlowerPot.size() + "), Tile(" + listTile.size() + ")");
+         CarpentersBlocks.logger.info("[Carpenter's block (Port)] ÐÐ°Ð¹Ð´ÐµÐ½Ð¾ Ð´Ð¸Ð·Ð°Ð¹Ð½Ð¾Ð²: Bed(" + listBed.size() + "), Chisel(" + listChisel.size() + "), FlowerPot(" + listFlowerPot.size() + "), Tile(" + listTile.size() + ")");
       }
    }
 
@@ -126,3 +129,4 @@ public class DesignHandler {
       listTile.addAll(Arrays.asList("stock_chain", "stock_chainlink", "stock_dandelion", "stock_decorative", "stock_decorative2", "stock_diagonal_striped", "stock_dots", "stock_grid", "stock_leaves", "stock_offset_squares", "stock_quilt", "stock_shifted", "stock_striped"));
    }
 }
+

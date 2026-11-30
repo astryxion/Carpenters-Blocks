@@ -27,10 +27,10 @@ import net.minecraft.world.level.GrassColor;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class SlopeRenderHelper {
    public static final int TOP_LEFT = 0;
    public static final int BOTTOM_LEFT = 1;
@@ -822,3 +822,4 @@ public class SlopeRenderHelper {
       renderBox(icon);
    }
 }
+

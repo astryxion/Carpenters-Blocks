@@ -6,18 +6,14 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.client.event.TextureStitchEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.resources.ResourceManager;
 
-@OnlyIn(Dist.CLIENT)
-@EventBusSubscriber(
-   modid = "carpentersblocks",
-   bus = EventBusSubscriber.Bus.MOD,
-   value = {Dist.CLIENT}
-)
+@Environment(EnvType.CLIENT)
 public class IconRegistry {
    public static TextureAtlasSprite icon_uncovered_quartered;
    public static TextureAtlasSprite icon_uncovered_full;
@@ -57,12 +53,20 @@ public class IconRegistry {
    public static final Map<String, TextureAtlasSprite> icon_design_tile = new HashMap();
    public static final Map<String, TextureAtlasSprite> icon_design_flower_pot = new HashMap();
 
-   @SubscribeEvent
-   public static void onTextureStitchPost(TextureStitchEvent.Post event) {
-      if (!event.getAtlas().location().equals(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS)) {
-         return;
-      }
-      net.minecraft.client.renderer.texture.TextureAtlas map = event.getAtlas();
+   public static void register() {
+      ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+         public ResourceLocation getFabricId() {
+            return new ResourceLocation("carpentersblocks", "icons");
+         }
+
+         public void onResourceManagerReload(ResourceManager resourceManager) {
+            onTextureStitchPost();
+         }
+      });
+   }
+
+   public static void onTextureStitchPost() {
+      net.minecraft.client.renderer.texture.TextureAtlas map = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS);
       icon_uncovered_quartered = map.getSprite(new ResourceLocation("carpentersblocks", "blocks/general/quartered_frame"));
       icon_uncovered_full = map.getSprite(new ResourceLocation("carpentersblocks", "blocks/general/full_frame"));
       icon_uncovered_oblique_pos = map.getSprite(new ResourceLocation("carpentersblocks", "blocks/slope/oblique_pos"));
@@ -198,3 +202,4 @@ public class IconRegistry {
       }
    }
 }
+

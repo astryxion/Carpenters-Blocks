@@ -9,3 +9,4 @@ public class PrismWedge implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
+

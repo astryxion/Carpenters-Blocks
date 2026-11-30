@@ -9,3 +9,4 @@ public class Prism1P implements SlopeType {
       return Slope.getSlopeById(slopeID);
    }
 }
+

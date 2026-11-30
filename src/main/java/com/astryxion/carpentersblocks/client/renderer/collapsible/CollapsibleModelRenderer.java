@@ -7,10 +7,10 @@ import com.astryxion.carpentersblocks.util.collapsible.CollapsibleUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
-@OnlyIn(Dist.CLIENT)
+@Environment(EnvType.CLIENT)
 public class CollapsibleModelRenderer {
    public static void renderCollapsible(TEBase te, TextureAtlasSprite sprite) {
       if (te != null) {
@@ -363,3 +363,4 @@ public class CollapsibleModelRenderer {
 
    }
 }
+

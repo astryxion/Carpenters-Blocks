@@ -4,11 +4,9 @@ import com.astryxion.carpentersblocks.block.BlockCarpentersSlope;
 import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.registry.BlockRegistry;
 import io.netty.buffer.ByteBuf;
-import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.network.NetworkEvent;
 
 public class PacketSlopeSelect {
    private int slot;
@@ -39,10 +37,8 @@ public class PacketSlopeSelect {
    }
 
    public static class Handler {
-      public static void handle(PacketSlopeSelect message, Supplier<NetworkEvent.Context> ctx) {
-         NetworkEvent.Context context = ctx.get();
-         ServerPlayer player = context.getSender();
-         context.enqueueWork(() -> {
+      public static void handle(PacketSlopeSelect message, ServerPlayer player) {
+         {
             ItemStack itemStack = player.getInventory().getItem(message.slot);
             if (!itemStack.isEmpty() && BlockProperties.toBlock(itemStack).equals(BlockRegistry.blockCarpentersSlope)) {
                int maxDmg = BlockCarpentersSlope.slopeType.length - 1;
@@ -61,8 +57,8 @@ public class PacketSlopeSelect {
                itemStack.getOrCreateTag().putInt("cbSlope", itemDmg);
             }
 
-         });
-         context.setPacketHandled(true);
+         }
       }
    }
 }
+

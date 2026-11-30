@@ -1,12 +1,21 @@
 package com.astryxion.carpentersblocks.util.registry;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
-import net.minecraftforge.common.ForgeConfigSpec;
+import java.util.Map;
+import java.util.function.Predicate;
+import net.fabricmc.loader.api.FabricLoader;
 
 public class FeatureRegistry {
-   public static ForgeConfigSpec SPEC;
+   public static Spec SPEC;
    public static boolean enableCovers = true;
    public static boolean enableOverlays = true;
    public static boolean enableSideCovers = true;
@@ -24,25 +33,25 @@ public class FeatureRegistry {
    public static List<String> coverExceptions = new ArrayList();
    public static int slopeSmoothness = 2;
    public static int multiBlockSizeLimit = 500;
-   public static ForgeConfigSpec.BooleanValue ENABLE_COVERS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_OVERLAYS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_SIDE_COVERS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_DYE_COLORS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_CHISEL_DESIGNS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_FREE_STANDING_LADDERS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_ROUTABLE_FLUIDS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_ILLUMINATION;
-   public static ForgeConfigSpec.BooleanValue ENABLE_OWNERSHIP;
-   public static ForgeConfigSpec.IntValue SLOPE_SMOOTHNESS;
-   public static ForgeConfigSpec.IntValue MULTI_BLOCK_SIZE_LIMIT;
-   public static ForgeConfigSpec.BooleanValue ENABLE_TORCH_WEATHER_EFFECTS;
-   public static ForgeConfigSpec.BooleanValue ENABLE_ALPHA_PANES;
-   public static ForgeConfigSpec.BooleanValue ENABLE_RAIL_SLOPES;
-   public static ForgeConfigSpec.BooleanValue ENABLE_GARAGE_DOOR_VOID_FILL;
-   public static ForgeConfigSpec.ConfigValue<List<? extends String>> OVERLAY_ITEMS;
-   public static ForgeConfigSpec.ConfigValue<List<? extends String>> COVER_EXCEPTIONS;
+   public static BooleanValue ENABLE_COVERS;
+   public static BooleanValue ENABLE_OVERLAYS;
+   public static BooleanValue ENABLE_SIDE_COVERS;
+   public static BooleanValue ENABLE_DYE_COLORS;
+   public static BooleanValue ENABLE_CHISEL_DESIGNS;
+   public static BooleanValue ENABLE_FREE_STANDING_LADDERS;
+   public static BooleanValue ENABLE_ROUTABLE_FLUIDS;
+   public static BooleanValue ENABLE_ILLUMINATION;
+   public static BooleanValue ENABLE_OWNERSHIP;
+   public static IntValue SLOPE_SMOOTHNESS;
+   public static IntValue MULTI_BLOCK_SIZE_LIMIT;
+   public static BooleanValue ENABLE_TORCH_WEATHER_EFFECTS;
+   public static BooleanValue ENABLE_ALPHA_PANES;
+   public static BooleanValue ENABLE_RAIL_SLOPES;
+   public static BooleanValue ENABLE_GARAGE_DOOR_VOID_FILL;
+   public static ConfigValue<List<? extends String>> OVERLAY_ITEMS;
+   public static ConfigValue<List<? extends String>> COVER_EXCEPTIONS;
 
-   public static void preInit(ForgeConfigSpec.Builder config) {
+   public static void preInit(Builder config) {
       config.push("features");
       ENABLE_COVERS = config.define("Enable Covers", enableCovers);
       ENABLE_OVERLAYS = config.define("Enable Overlays", enableOverlays);
@@ -93,4 +102,145 @@ public class FeatureRegistry {
       }
 
    }
+
+   public static final class BooleanValue {
+      boolean value;
+      BooleanValue(boolean value) {
+         this.value = value;
+      }
+      public boolean get() {
+         return this.value;
+      }
+   }
+
+   public static final class IntValue {
+      int value;
+      IntValue(int value) {
+         this.value = value;
+      }
+      public int get() {
+         return this.value;
+      }
+   }
+
+   public static final class DoubleValue {
+      double value;
+      DoubleValue(double value) {
+         this.value = value;
+      }
+      public double get() {
+         return this.value;
+      }
+   }
+
+   public static final class ConfigValue<T> {
+      T value;
+      ConfigValue(T value) {
+         this.value = value;
+      }
+      public T get() {
+         return this.value;
+      }
+   }
+
+   public static final class Spec {
+   }
+
+   public static final class Builder {
+      private final Map<String, Object> values = new LinkedHashMap<>();
+      private final Map<String, Object> defaults = new LinkedHashMap<>();
+
+      public Builder push(String name) {
+         return this;
+      }
+
+      public Builder pop() {
+         return this;
+      }
+
+      public Builder comment(String comment) {
+         return this;
+      }
+
+      public BooleanValue define(String name, boolean def) {
+         this.defaults.put(name, def);
+         BooleanValue value = new BooleanValue(def);
+         this.values.put(name, value);
+         return value;
+      }
+
+      public IntValue defineInRange(String name, int def, int min, int max) {
+         this.defaults.put(name, def);
+         IntValue value = new IntValue(def);
+         this.values.put(name, value);
+         return value;
+      }
+
+      public DoubleValue defineInRange(String name, double def, double min, double max) {
+         this.defaults.put(name, def);
+         DoubleValue value = new DoubleValue(def);
+         this.values.put(name, value);
+         return value;
+      }
+
+      public ConfigValue<List<? extends String>> defineList(String name, List<String> def, Predicate<Object> validator) {
+         this.defaults.put(name, new ArrayList<>(def));
+         ConfigValue<List<? extends String>> value = new ConfigValue<>(new ArrayList<>(def));
+         this.values.put(name, value);
+         return value;
+      }
+
+      public Spec build() {
+         Path path = FabricLoader.getInstance().getConfigDir().resolve("carpentersblocks-common.json");
+         try {
+            if (Files.exists(path)) {
+               JsonObject json = new Gson().fromJson(Files.readString(path), JsonObject.class);
+               if (json != null) {
+                  for(Map.Entry<String, Object> entry : this.values.entrySet()) {
+                     if (!json.has(entry.getKey())) {
+                        continue;
+                     }
+                     Object holder = entry.getValue();
+                     if (holder instanceof BooleanValue) {
+                        ((BooleanValue)holder).value = json.get(entry.getKey()).getAsBoolean();
+                     } else if (holder instanceof IntValue) {
+                        ((IntValue)holder).value = json.get(entry.getKey()).getAsInt();
+                     } else if (holder instanceof DoubleValue) {
+                        ((DoubleValue)holder).value = json.get(entry.getKey()).getAsDouble();
+                     } else if (holder instanceof ConfigValue) {
+                        JsonArray arr = json.getAsJsonArray(entry.getKey());
+                        List<String> list = new ArrayList<>();
+                        arr.forEach((el) -> list.add(el.getAsString()));
+                        ((ConfigValue<List<? extends String>>)holder).value = list;
+                     }
+                  }
+               }
+            } else {
+               JsonObject json = new JsonObject();
+               for(Map.Entry<String, Object> entry : this.defaults.entrySet()) {
+                  Object def = entry.getValue();
+                  if (def instanceof Boolean) {
+                     json.addProperty(entry.getKey(), (Boolean)def);
+                  } else if (def instanceof Integer) {
+                     json.addProperty(entry.getKey(), (Integer)def);
+                  } else if (def instanceof Double) {
+                     json.addProperty(entry.getKey(), (Double)def);
+                  } else if (def instanceof List) {
+                     JsonArray arr = new JsonArray();
+                     for(Object o : (List<?>)def) {
+                        arr.add(String.valueOf(o));
+                     }
+                     json.add(entry.getKey(), arr);
+                  }
+               }
+               Files.createDirectories(path.getParent());
+               Files.writeString(path, new GsonBuilder().setPrettyPrinting().create().toJson(json));
+            }
+         } catch (Exception e) {
+            // keep defaults
+         }
+         return new Spec();
+      }
+   }
 }
+

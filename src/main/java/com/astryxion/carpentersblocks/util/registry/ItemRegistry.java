@@ -14,16 +14,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegisterEvent;
+import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
-@EventBusSubscriber(
-   modid = "carpentersblocks",
-   bus = EventBusSubscriber.Bus.MOD
-)
 public class ItemRegistry {
    public static Item itemCarpentersHammer;
    public static Item itemCarpentersChisel;
@@ -39,16 +33,16 @@ public class ItemRegistry {
    public static double itemHammerDamageChanceFromStairs = (double)1.0F;
    public static double itemHammerDamageChanceFromCollapsible = 0.2;
    public static final List<Item> ITEMS = new ArrayList();
-   public static ForgeConfigSpec.BooleanValue ENABLE_HAMMER;
-   public static ForgeConfigSpec.BooleanValue ENABLE_CHISEL;
-   public static ForgeConfigSpec.BooleanValue ENABLE_TILE;
-   public static ForgeConfigSpec.IntValue ITEM_CARPENTERS_TOOLS_USES;
-   public static ForgeConfigSpec.BooleanValue ITEM_CARPENTERS_TOOLS_DAMAGEABLE;
-   public static ForgeConfigSpec.DoubleValue ITEM_HAMMER_DAMAGE_CHANCE_FROM_SLOPES;
-   public static ForgeConfigSpec.DoubleValue ITEM_HAMMER_DAMAGE_CHANCE_FROM_STAIRS;
-   public static ForgeConfigSpec.DoubleValue ITEM_HAMMER_DAMAGE_CHANCE_FROM_COLLAPSIBLE;
+   public static FeatureRegistry.BooleanValue ENABLE_HAMMER;
+   public static FeatureRegistry.BooleanValue ENABLE_CHISEL;
+   public static FeatureRegistry.BooleanValue ENABLE_TILE;
+   public static FeatureRegistry.IntValue ITEM_CARPENTERS_TOOLS_USES;
+   public static FeatureRegistry.BooleanValue ITEM_CARPENTERS_TOOLS_DAMAGEABLE;
+   public static FeatureRegistry.DoubleValue ITEM_HAMMER_DAMAGE_CHANCE_FROM_SLOPES;
+   public static FeatureRegistry.DoubleValue ITEM_HAMMER_DAMAGE_CHANCE_FROM_STAIRS;
+   public static FeatureRegistry.DoubleValue ITEM_HAMMER_DAMAGE_CHANCE_FROM_COLLAPSIBLE;
 
-   public static void preInit(ForgeConfigSpec.Builder config) {
+   public static void preInit(FeatureRegistry.Builder config) {
       config.push("items");
       ENABLE_HAMMER = config.define("Enable Hammer", enableHammer);
       ENABLE_CHISEL = config.define("Enable Chisel", enableChisel);
@@ -72,55 +66,50 @@ public class ItemRegistry {
       itemHammerDamageChanceFromCollapsible = ITEM_HAMMER_DAMAGE_CHANCE_FROM_COLLAPSIBLE.get();
    }
 
-   private static Item registerItem(RegisterEvent.RegisterHelper<Item> helper, Item item, String name) {
-      helper.register(new ResourceLocation("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), item);
+   private static Item registerItem(Item item, String name) {
+      Registry.register(BuiltInRegistries.ITEM, new ResourceLocation("carpentersblocks", name.toLowerCase(java.util.Locale.ROOT)), item);
       ITEMS.add(item);
       return item;
    }
 
-   @SubscribeEvent
-   public static void registerItems(RegisterEvent event) {
-      if (!event.getRegistryKey().equals(ForgeRegistries.ITEMS.getRegistryKey())) {
-         return;
-      }
-      event.register(ForgeRegistries.ITEMS.getRegistryKey(), (helper) -> {
-         ITEMS.clear();
+   public static void register() {
+      ITEMS.clear();
 
-         for(Block block : BlockRegistry.BLOCKS) {
-            if (block != BlockRegistry.blockCarpentersDoor && block != BlockRegistry.blockCarpentersBed) {
-               BlockItem itemBlock;
-               if (block == BlockRegistry.blockCarpentersSlope) {
-                  itemBlock = new ItemBlockCarpentersSlope(block);
-               } else {
-                  itemBlock = new ItemBlockCarpenters(block);
-               }
-
-               helper.register(ForgeRegistries.BLOCKS.getKey(block), itemBlock);
-               ITEMS.add(itemBlock);
+      for(Block block : BlockRegistry.BLOCKS) {
+         if (block != BlockRegistry.blockCarpentersDoor && block != BlockRegistry.blockCarpentersBed) {
+            BlockItem itemBlock;
+            if (block == BlockRegistry.blockCarpentersSlope) {
+               itemBlock = new ItemBlockCarpentersSlope(block);
+            } else {
+               itemBlock = new ItemBlockCarpenters(block);
             }
-         }
 
-         if (enableHammer) {
-            itemCarpentersHammer = registerItem(helper, new ItemCarpentersHammer(), "itemCarpentersHammer");
+            Registry.register(BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK.getKey(block), itemBlock);
+            ITEMS.add(itemBlock);
          }
+      }
 
-         if (enableChisel) {
-            itemCarpentersChisel = registerItem(helper, new ItemCarpentersChisel(), "itemCarpentersChisel");
-         }
+      if (enableHammer) {
+         itemCarpentersHammer = registerItem(new ItemCarpentersHammer(), "itemCarpentersHammer");
+      }
 
-         if (enableTile) {
-            itemCarpentersTile = registerItem(helper, new ItemCarpentersTile(), "itemCarpentersTile");
-         }
+      if (enableChisel) {
+         itemCarpentersChisel = registerItem(new ItemCarpentersChisel(), "itemCarpentersChisel");
+      }
 
-         if (BlockRegistry.enableDoor && BlockRegistry.blockCarpentersDoor != null) {
-            itemCarpentersDoor = registerItem(helper, new ItemCarpentersDoor(), "itemCarpentersDoor");
-         }
+      if (enableTile) {
+         itemCarpentersTile = registerItem(new ItemCarpentersTile(), "itemCarpentersTile");
+      }
 
-         if (BlockRegistry.enableBed) {
-            itemCarpentersBed = registerItem(helper, new ItemCarpentersBed(), "itemCarpentersBed");
-         }
+      if (BlockRegistry.enableDoor && BlockRegistry.blockCarpentersDoor != null) {
+         itemCarpentersDoor = registerItem(new ItemCarpentersDoor(), "itemCarpentersDoor");
+      }
 
-         CarpentersBlocks.logger.info("[Carpenter's block (Port)] Зарегистрировано предметов: " + ITEMS.size());
-      });
+      if (BlockRegistry.enableBed) {
+         itemCarpentersBed = registerItem(new ItemCarpentersBed(), "itemCarpentersBed");
+      }
+
+      CarpentersBlocks.logger.info("[Carpenter's block (Port)] Ð—Ð°Ñ€ÐµÐ³Ð¸ÑÑ‚Ñ€Ð¸Ñ€Ð¾Ð²Ð°Ð½Ð¾ Ð¿Ñ€ÐµÐ´Ð¼ÐµÑ‚Ð¾Ð²: " + ITEMS.size());
    }
 }
+

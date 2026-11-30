@@ -61,3 +61,4 @@ public class Lever implements ISided {
       Z;
    }
 }
+

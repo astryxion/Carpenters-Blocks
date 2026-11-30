@@ -33,3 +33,4 @@ public class EntityLivingUtil {
       ROTATION_FACING = new Direction[]{Direction.SOUTH, Direction.WEST, Direction.NORTH, Direction.EAST};
    }
 }
+
