@@ -124,7 +124,7 @@ public class BlockCarpentersBed extends BlockCoverable {
             }
 
             if (actuallyOccupied) {
-               entityPlayer.sendSystemMessage(Component.translatable("tile.bed.occupied"));
+               entityPlayer.sendOverlayMessage(Component.translatable("tile.bed.occupied"));
                return true;
             }
 
@@ -138,7 +138,7 @@ public class BlockCarpentersBed extends BlockCoverable {
          } else {
             Player.BedSleepingProblem problem = result.left().orElse(null);
             if (problem != null && problem.message() != null) {
-               entityPlayer.sendSystemMessage(problem.message());
+               entityPlayer.sendOverlayMessage(problem.message());
             }
 
             return true;

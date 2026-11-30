@@ -15,8 +15,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class GarageDoor extends AbstractMultiBlock implements ISided {
    public static final GarageDoor INSTANCE = new GarageDoor();
@@ -80,8 +78,7 @@ public class GarageDoor extends AbstractMultiBlock implements ISided {
       return (TE.getData() & 512) > 0;
    }
 
-   @OnlyIn(Dist.CLIENT)
-   public void playStateChangeSound(TEBase TE) {
+      public void playStateChangeSound(TEBase TE) {
       Set<TEBase> set = this.getBlocks(TE, BlockRegistry.blockCarpentersGarageDoor);
       List<TEBase> list = new ArrayList(set);
       if (!list.isEmpty()) {
@@ -178,8 +175,7 @@ public class GarageDoor extends AbstractMultiBlock implements ISided {
       return dirs;
    }
 
-   @OnlyIn(Dist.CLIENT)
-   class DoorPieceDistanceComparator implements Comparator<TEBase> {
+      class DoorPieceDistanceComparator implements Comparator<TEBase> {
       public int compare(TEBase tileEntity1, TEBase tileEntity2) {
          double dist1 = Minecraft.getInstance().player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tileEntity1.getBlockPos()));
          double dist2 = Minecraft.getInstance().player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(tileEntity2.getBlockPos()));

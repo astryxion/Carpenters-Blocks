@@ -112,8 +112,14 @@ configurations {
 
 dependencies {
     def jeiNf = new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/bgfdbgfdb/mods/jei-26.1.2-neoforge-29.47.0.110.jar")
+    def jeiFab = new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/nhgdbgfd/mods/jei-26.1.2-fabric-29.47.0.110.jar")
+    def jeiFab263 = new File(System.getProperty("user.home"), "curseforge/minecraft/Instances/dewqdewq/mods/jei-26.3-fabric-31.14.0.72.jar")
     if (jeiNf.exists()) {
         compileOnly files(jeiNf)
+    } else if (jeiFab.exists()) {
+        compileOnly files(jeiFab)
+    } else if (jeiFab263.exists()) {
+        compileOnly files(jeiFab263)
     }
 
     // Example mod dependency using a mod jar from ./libs with a flat dir repository

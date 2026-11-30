@@ -10,9 +10,7 @@ import net.neoforged.neoforge.client.event.TextureAtlasStitchedEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(
    modid = "carpentersblocks",
    value = {Dist.CLIENT}
@@ -134,7 +132,7 @@ public class IconRegistry {
       if (design != null && !design.isEmpty()) {
          TextureAtlasSprite sprite = (TextureAtlasSprite)icon_design_flower_pot.get(design);
          if (sprite == null) {
-            sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/flowerpot/" + design));
+            sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/flowerpot/" + design));
             if (sprite != null) {
                icon_design_flower_pot.put(design, sprite);
             }
@@ -150,7 +148,7 @@ public class IconRegistry {
       if (design != null && !design.isEmpty()) {
          TextureAtlasSprite sprite = (TextureAtlasSprite)icon_chisel.get(design);
          if (sprite == null) {
-            sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/chisel/" + design));
+            sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/chisel/" + design));
             if (sprite != null) {
                icon_chisel.put(design, sprite);
             }
@@ -166,7 +164,7 @@ public class IconRegistry {
       if (design != null && !design.isEmpty()) {
          TextureAtlasSprite sprite = (TextureAtlasSprite)icon_design_tile.get(design);
          if (sprite == null) {
-            sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/tile/" + design));
+            sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/tile/" + design));
             if (sprite != null) {
                icon_design_tile.put(design, sprite);
             }
@@ -185,7 +183,7 @@ public class IconRegistry {
             sprites = new TextureAtlasSprite[8];
 
             for(int i = 0; i < 8; ++i) {
-               sprites[i] = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/bed/cache/" + design + "_" + i));
+               sprites[i] = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(Identifier.fromNamespaceAndPath("carpentersblocks", "blocks/designs/bed/cache/" + design + "_" + i));
             }
 
             icon_design_bed.put(design, sprites);

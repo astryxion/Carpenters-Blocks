@@ -2,7 +2,6 @@ package com.astryxion.carpentersblocks.util.protection;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.api.distmarker.Dist;
 
 public class ProtectedObject {
    public Player entityPlayer;

@@ -28,10 +28,7 @@ import net.minecraft.world.level.GrassColor;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class SlopeRenderHelper {
    public static final int TOP_LEFT = 0;
    public static final int BOTTOM_LEFT = 1;
@@ -205,7 +202,7 @@ public class SlopeRenderHelper {
             return quads.get(0).materialInfo().sprite();
          } else {
             TextureAtlasSprite particle = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite();
-            return particle != null ? particle : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(MissingTextureAtlasSprite.getLocation());
+            return particle != null ? particle : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(MissingTextureAtlasSprite.getLocation());
          }
       }
    }
@@ -255,13 +252,13 @@ public class SlopeRenderHelper {
             if (quads != null && quads.size() > 1) {
                return quads.get(1).materialInfo().sprite();
             } else {
-               return mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("minecraft:block/grass_block_side_overlay"));
+               return mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("minecraft:block/grass_block_side_overlay"));
             }
          }
       } else if (turf == 2) {
-         return IconRegistry.icon_overlay_mycelium_side != null ? IconRegistry.icon_overlay_mycelium_side : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/overlay/overlay_mycelium_side"));
+         return IconRegistry.icon_overlay_mycelium_side != null ? IconRegistry.icon_overlay_mycelium_side : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/overlay/overlay_mycelium_side"));
       } else if (turf == 3) {
-         return IconRegistry.icon_overlay_podzol_side != null ? IconRegistry.icon_overlay_podzol_side : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/overlay/overlay_podzol_side"));
+         return IconRegistry.icon_overlay_podzol_side != null ? IconRegistry.icon_overlay_podzol_side : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/overlay/overlay_podzol_side"));
       } else {
          return null;
       }
@@ -358,7 +355,7 @@ public class SlopeRenderHelper {
       }
 
       if (icon == null) {
-         icon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+         icon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
 
       double bMinX = renderMinX - Math.floor(renderMinX);
@@ -501,7 +498,7 @@ public class SlopeRenderHelper {
       }
 
       if (icon == null) {
-         icon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+         icon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
 
       return icon;
@@ -545,9 +542,9 @@ public class SlopeRenderHelper {
          samplePos = pos;
       }
 
-      int combined = net.minecraft.client.renderer.LevelRenderer.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, samplePos);
+      int combined = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, samplePos);
       if (combined == 0) {
-         combined = net.minecraft.client.renderer.LevelRenderer.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos);
+         combined = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos);
       }
       if (combined == 0 && packedLightFallback != 0) {
          combined = packedLightFallback;
@@ -591,7 +588,7 @@ public class SlopeRenderHelper {
       sample(center[0], center[1], center[2]);
       int lightC = sampledLight;
       if (sampledOccluder || lightC == 0) {
-         lightC = net.minecraft.client.renderer.LevelRenderer.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos.offset(cell[0], cell[1], cell[2]));
+         lightC = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos.offset(cell[0], cell[1], cell[2]));
       }
 
       sample(cell[0] + dirN[0], cell[1] + dirN[1], cell[2] + dirN[2]);
@@ -639,9 +636,9 @@ public class SlopeRenderHelper {
 
       sampledAO = ao;
       sampledOccluder = ao < 1.0F;
-      sampledLight = LevelRenderer.getLightCoords((BlockAndLightGetter)world, aoSamplePos);
+      sampledLight = net.minecraft.util.LightCoordsUtil.getLightCoords((BlockAndLightGetter)world, aoSamplePos);
       if (sampledLight == 0) {
-         sampledLight = LevelRenderer.getLightCoords((BlockAndLightGetter)world, pos);
+         sampledLight = net.minecraft.util.LightCoordsUtil.getLightCoords((BlockAndLightGetter)world, pos);
       }
       if (sampledLight == 0 && packedLightFallback != 0) {
          sampledLight = packedLightFallback;

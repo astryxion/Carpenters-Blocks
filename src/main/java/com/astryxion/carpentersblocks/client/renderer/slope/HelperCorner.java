@@ -2,10 +2,7 @@ package com.astryxion.carpentersblocks.client.renderer.slope;
 
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class HelperCorner extends SlopeRenderHelper {
    public static void renderSlopeZNeg(int slopeID, TextureAtlasSprite icon) {
       prepareRender(Direction.NORTH, icon);

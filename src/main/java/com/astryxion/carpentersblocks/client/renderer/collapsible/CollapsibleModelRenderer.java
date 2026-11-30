@@ -7,10 +7,7 @@ import com.astryxion.carpentersblocks.util.collapsible.CollapsibleUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class CollapsibleModelRenderer {
    public static void renderCollapsible(TEBase te, TextureAtlasSprite sprite) {
       if (te != null) {

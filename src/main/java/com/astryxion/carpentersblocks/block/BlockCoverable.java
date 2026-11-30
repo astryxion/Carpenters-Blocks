@@ -151,7 +151,7 @@ public class BlockCoverable extends Block implements EntityBlock {
       return bb == null ? Shapes.empty() : Shapes.create(bb);
    }
 
-   protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier) {
+   protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean firstAndLast) {
       this.entityInside(world, pos, state, entity);
    }
 

@@ -27,8 +27,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class BlockCarpentersTorch extends BlockCoverable {
    private static final Torch data = new Torch();
@@ -271,8 +269,7 @@ public class BlockCarpentersTorch extends BlockCoverable {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
-   public void animateTick(BlockState stateIn, Level worldIn, BlockPos pos, RandomSource rand) {
+      public void animateTick(BlockState stateIn, Level worldIn, BlockPos pos, RandomSource rand) {
       TEBase te = this.getBlockEntity(worldIn, pos);
       if (te != null) {
          Torch.State torchState = data.getState(te);

@@ -27,10 +27,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.platform.DestFactor;
-import com.mojang.blaze3d.platform.SourceFactor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -42,10 +39,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(Dist.CLIENT)
 public class TESRBase implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer<net.minecraft.world.level.block.entity.BlockEntity, TESRBase.RenderState> {
    public static final TESRBase STAGE = new TESRBase();
    private static final StairsUtil STAIRS_UTIL = new StairsUtil();
@@ -59,6 +53,24 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
    }
 
    public TESRBase() {
+   }
+
+   private static void drawCutoutMesh(BufferBuilder buffer) {
+      com.mojang.blaze3d.vertex.MeshData mesh;
+      try {
+         mesh = buffer.buildOrThrow();
+      } catch (IllegalStateException empty) {
+         return;
+      }
+      try (mesh) {
+         RenderType type = RenderTypes.cutoutMovingBlock();
+         net.minecraft.client.renderer.rendertype.PreparedRenderType prepared = type.prepare();
+         var device = RenderSystem.getDevice();
+         com.mojang.blaze3d.buffers.GpuBuffer vertex = device.createBuffer(() -> "carpentersblocks-mesh", com.mojang.blaze3d.buffers.GpuBuffer.USAGE_VERTEX | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST, mesh.vertexBuffer());
+         com.mojang.blaze3d.buffers.GpuBuffer index = RenderSystem.getSequentialBuffer(type.primitiveTopology()).getBuffer(mesh.drawState().indexCount());
+         prepared.drawFromBuffer(vertex, index, mesh.drawState().indexType(), 0, 0, mesh.drawState().indexCount());
+         vertex.close();
+      }
    }
 
    public RenderState createRenderState() {
@@ -145,13 +157,12 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
          SlopeRenderHelper.pos = pos;
          SlopeRenderHelper.minLight = te.getLightEmission();
          boolean externalBuffer = SlopeRenderHelper.buffer != null;
-         Tesselator tessellator = Tesselator.getInstance();
          BufferBuilder tessBuffer = null;
          if (!externalBuffer) {
             RenderSystem.getModelViewStack().pushMatrix();
             RenderSystem.getModelViewStack().translate((float)x, (float)y, (float)z);
             this.bindTexture(TextureAtlas.LOCATION_BLOCKS);
-            tessBuffer = tessellator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+            tessBuffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), com.mojang.blaze3d.PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
             SlopeRenderHelper.buffer = tessBuffer;
          }
 
@@ -178,28 +189,28 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
                if (block instanceof BlockCarpentersTorch) {
                   defaultFrame = IconRegistry.icon_uncovered_solid;
                   if (defaultFrame == null) {
-                     defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/solid"));
+                     defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/solid"));
                   }
                } else {
                   defaultFrame = IconRegistry.icon_uncovered_solid;
                   if (defaultFrame == null) {
-                     defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/solid"));
+                     defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/solid"));
                   }
                }
             } else {
                defaultFrame = IconRegistry.icon_uncovered_full;
                if (defaultFrame == null) {
-                  defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/full_frame"));
+                  defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/full_frame"));
                }
             }
          } else {
             defaultFrame = IconRegistry.icon_uncovered_quartered;
             if (defaultFrame == null) {
-               defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/quartered_frame"));
+               defaultFrame = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/general/quartered_frame"));
             }
          }
 
-         int combined = net.minecraft.client.renderer.LevelRenderer.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos);
+         int combined = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos);
          if (combined == 0 && SlopeRenderHelper.packedLightFallback != 0) {
             combined = SlopeRenderHelper.packedLightFallback;
          }
@@ -276,12 +287,12 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
          if (te.getBlockState().getBlock() instanceof BlockCarpentersSlope) {
             TextureAtlasSprite oblPos = IconRegistry.icon_uncovered_oblique_pos;
             if (oblPos == null) {
-               oblPos = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/slope/oblique_pos"));
+               oblPos = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/slope/oblique_pos"));
             }
 
             TextureAtlasSprite oblNeg = IconRegistry.icon_uncovered_oblique_neg;
             if (oblNeg == null) {
-               oblNeg = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/slope/oblique_neg"));
+               oblNeg = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/slope/oblique_neg"));
             }
 
             SlopeModelRenderer.renderSlope(te, buffer, sky, blk, r, g, b, defaultFrame, coverSprite, oblPos, oblNeg);
@@ -299,11 +310,7 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
 
          this.renderSideCovers(te, buffer, mc, world, pos, sky, blk);
          if (!externalBuffer) {
-            try {
-               net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock().draw(tessBuffer.buildOrThrow());
-            } catch (IllegalStateException empty) {
-            }
-
+            drawCutoutMesh(tessBuffer);
             RenderSystem.getModelViewStack().popMatrix();
          }
 
@@ -357,8 +364,7 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
             this.bindTexture(TextureAtlas.LOCATION_BLOCKS);
          }
 
-         Tesselator tessellator = Tesselator.getInstance();
-         BufferBuilder buffer = tessellator.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
+         BufferBuilder buffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), com.mojang.blaze3d.PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
          boolean savedEntityFormat = SlopeRenderHelper.entityFormat;
          SlopeRenderHelper.entityFormat = false;
          SlopeRenderHelper.buffer = buffer;
@@ -401,11 +407,7 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
          SlopeRenderHelper.offsetZ = (double)0.0F;
          GlStateManager._enablePolygonOffset();
          GlStateManager._polygonOffset(-1.0F, -10.0F);
-         try {
-            net.minecraft.client.renderer.rendertype.RenderTypes.cutoutMovingBlock().draw(buffer.buildOrThrow());
-         } catch (IllegalStateException empty) {
-         }
-
+         drawCutoutMesh(buffer);
          GlStateManager._disablePolygonOffset();
          if (!usePose) {
             RenderSystem.getModelViewStack().popMatrix();

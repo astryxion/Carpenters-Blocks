@@ -17,12 +17,9 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-@OnlyIn(Dist.CLIENT)
 public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile, RenderCarpentersTile.State> {
    public static class State extends EntityRenderState {
       public String design = "";
@@ -54,7 +51,7 @@ public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile, R
       }
 
       if (sprite == null) {
-         sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+         sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
 
       int color = DyeHandler.getColor(state.dye);

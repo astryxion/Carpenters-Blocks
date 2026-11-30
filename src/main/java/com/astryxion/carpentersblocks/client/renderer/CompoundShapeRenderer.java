@@ -34,11 +34,8 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 
-@OnlyIn(Dist.CLIENT)
 public class CompoundShapeRenderer {
    private static final Ladder LADDER = new Ladder();
    private static final Lever LEVER = new Lever();
@@ -134,11 +131,11 @@ public class CompoundShapeRenderer {
       return stateSprite(Blocks.IRON_BLOCK.defaultBlockState());
    }
 
-   private static final Block[] WOOL_BY_META = new Block[]{Blocks.WHITE_WOOL, Blocks.ORANGE_WOOL, Blocks.MAGENTA_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.PINK_WOOL, Blocks.GRAY_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.CYAN_WOOL, Blocks.PURPLE_WOOL, Blocks.BLUE_WOOL, Blocks.BROWN_WOOL, Blocks.GREEN_WOOL, Blocks.RED_WOOL, Blocks.BLACK_WOOL};
+   private static final net.minecraft.world.item.DyeColor[] WOOL_COLORS = new net.minecraft.world.item.DyeColor[]{net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.item.DyeColor.ORANGE, net.minecraft.world.item.DyeColor.MAGENTA, net.minecraft.world.item.DyeColor.LIGHT_BLUE, net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.LIME, net.minecraft.world.item.DyeColor.PINK, net.minecraft.world.item.DyeColor.GRAY, net.minecraft.world.item.DyeColor.LIGHT_GRAY, net.minecraft.world.item.DyeColor.CYAN, net.minecraft.world.item.DyeColor.PURPLE, net.minecraft.world.item.DyeColor.BLUE, net.minecraft.world.item.DyeColor.BROWN, net.minecraft.world.item.DyeColor.GREEN, net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.BLACK};
 
    private static TextureAtlasSprite woolSprite(int meta) {
-      int idx = meta < 0 || meta >= WOOL_BY_META.length ? 0 : meta;
-      return stateSprite(WOOL_BY_META[idx].defaultBlockState());
+      int idx = meta < 0 || meta >= WOOL_COLORS.length ? 0 : meta;
+      return stateSprite(Blocks.WOOL.pick(WOOL_COLORS[idx]).defaultBlockState());
    }
 
    private static TextureAtlasSprite orFallback(TextureAtlasSprite sprite, TextureAtlasSprite fallback) {
@@ -346,7 +343,7 @@ public class CompoundShapeRenderer {
          if (te != null && te.hasAttribute(TEBase.ATTR_COVER[6])) {
             ItemStack cover = te.getAttribute(TEBase.ATTR_COVER[6]);
             Block coverBlock = BlockProperties.toBlock(cover);
-            if ((coverBlock == Blocks.GLASS || coverBlock == Blocks.WHITE_STAINED_GLASS) && IconRegistry.icon_flower_pot_glass != null) {
+            if ((coverBlock == Blocks.GLASS || coverBlock == Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.WHITE)) && IconRegistry.icon_flower_pot_glass != null) {
                potIcon = IconRegistry.icon_flower_pot_glass;
             }
          } else if (IconRegistry.icon_uncovered_solid != null) {
@@ -1617,7 +1614,7 @@ public class CompoundShapeRenderer {
       if (!isOverlayPass()) {
          TextureAtlasSprite glassSprite = IconRegistry.icon_daylight_sensor_glass_top;
          if (glassSprite == null) {
-            glassSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/daylightsensor/daylight_sensor_glass_top"));
+            glassSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/daylightsensor/daylight_sensor_glass_top"));
          }
 
          if (glassSprite != null) {
@@ -1720,7 +1717,7 @@ public class CompoundShapeRenderer {
          box(panelSprite, isOpen ? (double)0.4375F : (double)0.8125F, (double)0.375F, (double)0.9375F, isOpen ? (double)0.5F : (double)0.875F, (double)0.625F, (double)1.0F, dir);
          TextureAtlasSprite lightIcon = IconRegistry.icon_safe_light;
          if (lightIcon == null) {
-            lightIcon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/safe/safe_light"));
+            lightIcon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/safe/safe_light"));
          }
 
          if (lightIcon == null) {
@@ -1808,7 +1805,7 @@ public class CompoundShapeRenderer {
          case UNLIT:
             return IconRegistry.icon_torch_head_unlit != null ? IconRegistry.icon_torch_head_unlit : IconRegistry.icon_torch_head_lit;
          default:
-            return IconRegistry.icon_torch_head_lit != null ? IconRegistry.icon_torch_head_lit : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+            return IconRegistry.icon_torch_head_lit != null ? IconRegistry.icon_torch_head_lit : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
    }
 

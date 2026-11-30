@@ -37,13 +37,13 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
+import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.minecraft.util.TriState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public class EventHandler {
    public static int eventFace = 1;
@@ -52,8 +52,7 @@ public class EventHandler {
    public static float hitZ = 0.5F;
 
    @SubscribeEvent
-   @OnlyIn(Dist.CLIENT)
-   public void onGuiOpenEvent(ScreenEvent.Opening event) {
+      public void onGuiOpenEvent(ScreenEvent.Opening event) {
       if (event.getScreen() == null && ShadersHandler.enableShadersModCoreIntegration) {
          ShadersHandler.update();
       }
@@ -230,8 +229,7 @@ public class EventHandler {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
+      @SubscribeEvent
    public void onMouseEvent(InputEvent.MouseScrollingEvent event) {
       if (event.getScrollDeltaY() != 0) {
          Player entityPlayer = Minecraft.getInstance().player;
@@ -244,6 +242,15 @@ public class EventHandler {
          }
       }
 
+   }
+
+   @SubscribeEvent
+   public void onCanContinueSleeping(CanContinueSleepingEvent event) {
+      event.getEntity().getSleepingPos().ifPresent((pos) -> {
+         if (event.getEntity().level().getBlockState(pos).getBlock() instanceof com.astryxion.carpentersblocks.block.BlockCarpentersBed) {
+            event.setContinueSleeping(true);
+         }
+      });
    }
 
    @SubscribeEvent
@@ -271,25 +278,21 @@ public class EventHandler {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
+      @SubscribeEvent
    public void onPlaySoundEvent(PlaySoundEvent event) {
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
+      @SubscribeEvent
    public void onRenderLevelAfterOpaqueBlocks(RenderLevelStageEvent.AfterOpaqueBlocks event) {
       this.renderCarpenterTesrs(event, false);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
+      @SubscribeEvent
    public void onRenderLevelAfterTranslucentParticles(RenderLevelStageEvent.AfterTranslucentParticles event) {
       this.renderCarpenterTesrs(event, true);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private void renderCarpenterTesrs(RenderLevelStageEvent event, boolean translucentPass) {
+      private void renderCarpenterTesrs(RenderLevelStageEvent event, boolean translucentPass) {
       Minecraft mc = Minecraft.getInstance();
       Level world = mc.level;
       if (world == null || mc.gameRenderer == null) {
@@ -335,8 +338,7 @@ public class EventHandler {
       }
    }
 
-   @OnlyIn(Dist.CLIENT)
-   @SubscribeEvent
+      @SubscribeEvent
    public void onRenderBlockHighlight(ExtractBlockOutlineRenderStateEvent event) {
       Level world = event.getLevel();
       if (world == null) {
@@ -356,8 +358,8 @@ public class EventHandler {
 
       Slope slope = Slope.getSlope(te);
       net.minecraft.world.phys.Vec3 cam = event.getCamera().position();
-      event.addCustomRenderer((renderState, buffer, pose, translucentPass, levelRenderState) -> {
-         VertexConsumer builder = buffer.getBuffer(RenderTypes.lines());
+      event.addCustomRenderer((renderState, collector, pose, levelRenderState) -> {
+         collector.submitCustomGeometry(pose, RenderTypes.lines(), (entry, builder) -> {
          pose.pushPose();
          pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
          pose.translate(0.5D, 0.5D, 0.5D);
@@ -386,12 +388,12 @@ public class EventHandler {
          }
 
          pose.popPose();
+         });
          return true;
       });
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private static Direction outlineYaw(Slope slope) {
+      private static Direction outlineYaw(Slope slope) {
       for(Direction facing : Direction.Plane.HORIZONTAL) {
          if (slope.isFaceFull(facing) && slope.isFaceFull(facing.getCounterClockWise())) {
             return facing;
@@ -413,8 +415,7 @@ public class EventHandler {
       return Direction.NORTH;
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private static void outlineLine(VertexConsumer builder, PoseStack pose, double x1, double y1, double z1, double x2, double y2, double z2) {
+      private static void outlineLine(VertexConsumer builder, PoseStack pose, double x1, double y1, double z1, double x2, double y2, double z2) {
       PoseStack.Pose last = pose.last();
       float nx = (float)(x2 - x1);
       float ny = (float)(y2 - y1);
@@ -430,8 +431,7 @@ public class EventHandler {
       builder.addVertex(last.pose(), (float)x2, (float)y2, (float)z2).setColor(0.0F, 0.0F, 0.0F, 0.4F).setNormal(last, nx, ny, nz).setLineWidth(2.0F);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private static void drawWedgeOutline(VertexConsumer builder, PoseStack pose) {
+      private static void drawWedgeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D, 1.0D);
       outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D);
@@ -443,8 +443,7 @@ public class EventHandler {
       outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private static void drawHorizontalSlopeOutline(VertexConsumer builder, PoseStack pose) {
+      private static void drawHorizontalSlopeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D, 1.0D);
@@ -456,8 +455,7 @@ public class EventHandler {
       outlineLine(builder, pose, 1.0D, 1.0D, 0.0D, 0.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private static void drawInnerSlopeOutline(VertexConsumer builder, PoseStack pose) {
+      private static void drawInnerSlopeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 0.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D, 1.0D);
@@ -472,8 +470,7 @@ public class EventHandler {
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private static void drawOuterSlopeOutline(VertexConsumer builder, PoseStack pose) {
+      private static void drawOuterSlopeOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 1.0D);
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D);
@@ -484,8 +481,7 @@ public class EventHandler {
       outlineLine(builder, pose, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D, 1.0D);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   private static void drawPrismOutline(VertexConsumer builder, PoseStack pose) {
+      private static void drawPrismOutline(VertexConsumer builder, PoseStack pose) {
       outlineLine(builder, pose, 0.0D, 0.0D, 0.0D, 1.0D, 0.0D, 0.0D);
       outlineLine(builder, pose, 1.0D, 0.0D, 0.0D, 1.0D, 0.0D, 1.0D);
       outlineLine(builder, pose, 1.0D, 0.0D, 1.0D, 0.0D, 0.0D, 1.0D);

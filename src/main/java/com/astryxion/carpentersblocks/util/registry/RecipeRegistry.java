@@ -68,7 +68,7 @@ public class RecipeRegistry {
          ItemStack stack = (ItemStack)value;
          if (stack.getItem() == Items.COAL) {
             return Ingredient.of(Items.COAL, Items.CHARCOAL);
-         } else if (stack.getItem() == Blocks.WHITE_WOOL.asItem()) {
+         } else if (stack.getItem() == Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE).asItem()) {
             return ofTag(ItemTags.WOOL);
          } else {
             return Ingredient.of(stack.getItem());
@@ -180,7 +180,7 @@ public class RecipeRegistry {
       }
 
       if (BlockRegistry.enableBed) {
-         addRecipe(added, "carpenters_bed", new ItemStack(ItemRegistry.itemCarpentersBed, 1), "XXX", "YYY", 'X', new ItemStack(Blocks.WHITE_WOOL, 1), 'Y', BlockRegistry.blockCarpentersBlock);
+         addRecipe(added, "carpenters_bed", new ItemStack(ItemRegistry.itemCarpentersBed, 1), "XXX", "YYY", 'X', new ItemStack(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 1), 'Y', BlockRegistry.blockCarpentersBlock);
       }
 
       injectIntoRecipeManager(event.getServer().getRecipeManager(), added);
