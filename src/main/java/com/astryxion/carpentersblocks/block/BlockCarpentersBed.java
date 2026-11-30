@@ -7,6 +7,7 @@ import com.astryxion.carpentersblocks.util.registry.ItemRegistry;
 import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -112,7 +113,8 @@ public class BlockCarpentersBed extends BlockCoverable {
          }
       }
 
-      if (!world.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE).explodes()) {
+      net.minecraft.world.attribute.BedRule bedRule = world.environmentAttributes().getDimensionValue(net.minecraft.world.attribute.EnvironmentAttributes.BED_RULE);
+      if (!bedRule.destroyOnUse()) {
          if (Bed.isOccupied(TE)) {
             boolean actuallyOccupied = false;
 
@@ -131,7 +133,7 @@ public class BlockCarpentersBed extends BlockCoverable {
             this.setBedOccupied(world, pos, entityPlayer, false);
          }
 
-         Either<Player.BedSleepingProblem, Unit> result = entityPlayer.startSleepInBed(pos);
+         Either<Player.BedSleepingProblem, Unit> result = entityPlayer.startSleepInBed((net.minecraft.world.level.block.AbstractBedBlock)Blocks.BED.pick(net.minecraft.world.item.DyeColor.WHITE), world.getBlockState(pos), bedRule, pos);
          if (result.right().isPresent()) {
             this.setBedOccupied(world, pos, entityPlayer, true);
             return true;

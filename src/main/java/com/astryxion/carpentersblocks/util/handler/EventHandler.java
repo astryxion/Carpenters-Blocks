@@ -364,13 +364,13 @@ public class EventHandler {
          pose.translate((double)pos.getX() - cam.x, (double)pos.getY() - cam.y, (double)pos.getZ() - cam.z);
          pose.translate(0.5D, 0.5D, 0.5D);
          if (slope.getPrimaryType() != Slope.Type.PRISM) {
-            pose.mulPose(Axis.YN.rotationDegrees(outlineYaw(slope).toYRot()));
+            pose.rotate(Axis.YN.rotationDegrees(outlineYaw(slope).toYRot()));
          }
 
          if (!slope.isPositive && slope.type != Slope.Type.WEDGE_SIDE) {
-            pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            pose.rotate(Axis.ZP.rotationDegrees(180.0F));
             if (slope.type == Slope.Type.WEDGE_INT || slope.type == Slope.Type.WEDGE_EXT || slope.type == Slope.Type.OBLIQUE_INT || slope.type == Slope.Type.OBLIQUE_EXT) {
-               pose.mulPose(Axis.YN.rotationDegrees(90.0F));
+               pose.rotate(Axis.YN.rotationDegrees(90.0F));
             }
          }
 

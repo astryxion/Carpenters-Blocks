@@ -65,7 +65,7 @@ public class CarpentersBlocks {
       BlockRegistry.preInit(config);
       ItemRegistry.preInit(config);
       FeatureRegistry.SPEC = config.build();
-      modContainer.registerConfig(ModConfig.Type.COMMON, FeatureRegistry.SPEC);
+      modContainer.registerConfig(ModConfig.Type.STARTUP, FeatureRegistry.SPEC);
       this.preInit();
       PacketHandler.init(modBus);
       modBus.addListener(this::onCommonSetup);

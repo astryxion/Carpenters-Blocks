@@ -118,7 +118,7 @@ public class SlopeItemStackRenderer implements SpecialModelRenderer<ItemStack> {
             if (SlopeRenderHelper.buffer != null) {
                SlopeModelRenderer.renderSlopeDirect(slope, SlopeRenderHelper.buffer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
             } else {
-            BufferBuilder buffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), com.mojang.blaze3d.PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
+            BufferBuilder buffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
             SlopeModelRenderer.renderSlopeDirect(slope, buffer, skyLight, blockLight, 1.0F, 1.0F, 1.0F, frameSprite, (TextureAtlasSprite)null, oblPos, oblNeg, (TextureAtlasSprite[])null);
             com.mojang.blaze3d.vertex.MeshData mesh;
       try {
@@ -130,9 +130,13 @@ public class SlopeItemStackRenderer implements SpecialModelRenderer<ItemStack> {
                net.minecraft.client.renderer.rendertype.RenderType type = RenderTypes.cutoutMovingBlock();
                net.minecraft.client.renderer.rendertype.PreparedRenderType prepared = type.prepare();
                var device = RenderSystem.getDevice();
-               com.mojang.blaze3d.buffers.GpuBuffer vertex = device.createBuffer(() -> "carpentersblocks-slope-item", com.mojang.blaze3d.buffers.GpuBuffer.USAGE_VERTEX | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST, mesh.vertexBuffer());
-               com.mojang.blaze3d.buffers.GpuBuffer index = RenderSystem.getSequentialBuffer(type.primitiveTopology()).getBuffer(mesh.drawState().indexCount());
-               prepared.drawFromBuffer(vertex, index, mesh.drawState().indexType(), 0, 0, mesh.drawState().indexCount());
+               com.mojang.renderpearl.api.buffers.GpuBuffer vertex = device.createBuffer(() -> "carpentersblocks-slope-item", com.mojang.renderpearl.api.buffers.GpuBuffer.USAGE_VERTEX | com.mojang.renderpearl.api.buffers.GpuBuffer.USAGE_COPY_DST, mesh.vertexBuffer());
+               RenderSystem.getSequentialBuffer(type.primitiveTopology()).getBuffer(mesh.drawState().indexCount());
+               net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo info = new net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo(vertex, null, mesh.drawState().indexType(), 0, 0, mesh.drawState().indexCount(), type.primitiveTopology());
+               var rt = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+               try (com.mojang.renderpearl.api.commands.RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "carpentersblocks-slope-item", rt.getColorTextureView(), java.util.Optional.empty(), rt.getDepthTextureView(), java.util.OptionalDouble.empty())) {
+                  prepared.drawFromBuffer(info, pass);
+               }
                vertex.close();
             }
             }

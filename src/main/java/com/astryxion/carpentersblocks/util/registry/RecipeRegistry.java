@@ -60,7 +60,7 @@ public class RecipeRegistry {
    }
 
    private static Ingredient ofTag(TagKey<Item> tag) {
-      return BuiltInRegistries.ITEM.get(tag).map((holders) -> Ingredient.of((HolderSet<Item>)holders)).orElseGet(() -> Ingredient.of(Items.STICK));
+      return Ingredient.of(BuiltInRegistries.ITEM.get(tag).map((holders) -> (HolderSet<Item>)holders).orElseGet(() -> HolderSet.direct(Items.STICK.builtInRegistryHolder())));
    }
 
    private static Ingredient toIngredient(Object value) {

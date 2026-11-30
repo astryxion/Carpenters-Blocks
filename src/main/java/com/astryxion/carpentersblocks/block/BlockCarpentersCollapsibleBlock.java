@@ -241,7 +241,7 @@ public class BlockCarpentersCollapsibleBlock extends BlockCoverable {
       if (te != null) {
          return true;
       } else {
-         return world.getBlockState(targetPos).blocksMotion() || !world.getBlockState(targetPos.below()).blocksMotion();
+         return world.getBlockState(targetPos).is(net.minecraft.tags.BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP) || !world.getBlockState(targetPos.below()).is(net.minecraft.tags.BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP);
       }
    }
 
@@ -267,7 +267,7 @@ public class BlockCarpentersCollapsibleBlock extends BlockCoverable {
 
    private static int getBlockHeight(Level world, BlockPos pos) {
       BlockState state = world.getBlockState(pos);
-      if (!state.blocksMotion()) {
+      if (!state.is(net.minecraft.tags.BlockTags.BLOCKS_MOTION_IN_HEIGHTMAP)) {
          return 0;
       } else {
          net.minecraft.world.phys.shapes.VoxelShape shape = state.getCollisionShape(world, pos);
