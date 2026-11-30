@@ -29,7 +29,12 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import java.util.Optional;
+import java.util.OptionalDouble;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -69,9 +74,13 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
          RenderType type = RenderTypes.cutoutMovingBlock();
          net.minecraft.client.renderer.rendertype.PreparedRenderType prepared = type.prepare();
          var device = RenderSystem.getDevice();
-         com.mojang.blaze3d.buffers.GpuBuffer vertex = device.createBuffer(() -> "carpentersblocks-mesh", com.mojang.blaze3d.buffers.GpuBuffer.USAGE_VERTEX | com.mojang.blaze3d.buffers.GpuBuffer.USAGE_COPY_DST, mesh.vertexBuffer());
-         com.mojang.blaze3d.buffers.GpuBuffer index = RenderSystem.getSequentialBuffer(type.primitiveTopology()).getBuffer(mesh.drawState().indexCount());
-         prepared.drawFromBuffer(vertex, index, mesh.drawState().indexType(), 0, 0, mesh.drawState().indexCount());
+         GpuBuffer vertex = device.createBuffer(() -> "carpentersblocks-mesh", GpuBuffer.USAGE_VERTEX | GpuBuffer.USAGE_COPY_DST, mesh.vertexBuffer());
+         RenderSystem.getSequentialBuffer(type.primitiveTopology()).getBuffer(mesh.drawState().indexCount());
+         net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo info = new net.minecraft.client.renderer.StagedVertexBuffer.ExecuteInfo(vertex, null, mesh.drawState().indexType(), 0, 0, mesh.drawState().indexCount(), type.primitiveTopology());
+         var rt = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+         try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "carpentersblocks-mesh", rt.getColorTextureView(), Optional.empty(), rt.getDepthTextureView(), OptionalDouble.empty())) {
+            prepared.drawFromBuffer(info, pass);
+         }
          vertex.close();
       }
    }
@@ -165,7 +174,7 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
             RenderSystem.getModelViewStack().pushMatrix();
             RenderSystem.getModelViewStack().translate((float)x, (float)y, (float)z);
             this.bindTexture(TextureAtlas.LOCATION_BLOCKS);
-            tessBuffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), com.mojang.blaze3d.PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
+            tessBuffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
             SlopeRenderHelper.buffer = tessBuffer;
          }
 
@@ -367,7 +376,7 @@ public class TESRBase implements net.minecraft.client.renderer.blockentity.Block
             this.bindTexture(TextureAtlas.LOCATION_BLOCKS);
          }
 
-         BufferBuilder buffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), com.mojang.blaze3d.PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
+         BufferBuilder buffer = new BufferBuilder(new com.mojang.blaze3d.vertex.ByteBufferBuilder(786432), PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
          boolean savedEntityFormat = SlopeRenderHelper.entityFormat;
          SlopeRenderHelper.entityFormat = false;
          SlopeRenderHelper.buffer = buffer;
