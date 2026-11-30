@@ -60,6 +60,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.CactusBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DeadBushBlock;
+import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.neoforged.neoforge.common.util.TriState;
 
 public class BlockCoverable extends Block implements EntityBlock {
    public static final int EVENT_ID_DROP_ATTR = 0;
@@ -69,7 +78,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public BlockCoverable(MapColor material, float hardness, SoundType sound, int light) {
-      super(BlockBehaviour.Properties.of().setId(BlockRegistry.pendingBlockKey).mapColor(material).strength(hardness).sound(sound).noOcclusion().dynamicShape().lightLevel((state) -> light));
+      super(BlockBehaviour.Properties.of().mapColor(material).strength(hardness).sound(sound).noOcclusion().dynamicShape().lightLevel((state) -> light));
    }
 
    public boolean hasTileEntity(BlockState state) {
@@ -77,7 +86,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public RenderShape getRenderShape(BlockState state) {
-      return RenderShape.INVISIBLE;
+      return RenderShape.ENTITYBLOCK_ANIMATED;
    }
 
    public boolean useShapeForLightOcclusion(BlockState state) {
@@ -137,15 +146,6 @@ public class BlockCoverable extends Block implements EntityBlock {
 
    public void entityInside(Level world, BlockPos pos, BlockState state, Entity entity) {
    }
-   protected VoxelShape getEntityInsideCollisionShape(BlockState state, BlockGetter world, BlockPos pos, Entity entity) {
-      AABB bb = this.getShape(state, world, pos);
-      return bb == null ? Shapes.empty() : Shapes.create(bb);
-   }
-
-   protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity, net.minecraft.world.entity.InsideBlockEffectApplier applier, boolean firstAndLast) {
-      this.entityInside(world, pos, state, entity);
-   }
-
    public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity) {
       this.entityInside(world, pos, state, entity);
    }
@@ -172,16 +172,17 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public static void applyVanillaFireInfo(Block block, int encouragement, int flammability) {
-      net.fabricmc.fabric.api.registry.FlammableBlockRegistry.getDefaultInstance().add(block, flammability, encouragement);
+      block.getFlammability(block.defaultBlockState(), (BlockGetter)null, BlockPos.ZERO, Direction.UP);
+      block.getFireSpreadSpeed(block.defaultBlockState(), (BlockGetter)null, BlockPos.ZERO, Direction.UP);
    }
 
    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
       return new TEBase(pos, state);
    }
 
-   public InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+   public net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
       InteractionResult result = this.use(state, world, pos, player, hand, hit);
-      return result == InteractionResult.SUCCESS ? InteractionResult.SUCCESS : InteractionResult.PASS;
+      return result == InteractionResult.SUCCESS ? net.minecraft.world.ItemInteractionResult.SUCCESS : net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
    }
 
    public InteractionResult useWithoutItem(BlockState state, Level world, BlockPos pos, Player player, BlockHitResult hit) {
@@ -202,7 +203,7 @@ public class BlockCoverable extends Block implements EntityBlock {
          EventHandler.hitY = hitY;
          EventHandler.hitZ = hitZ;
          EventHandler.eventFace = facing != null ? facing.get3DDataValue() : 1;
-         if (world.isClientSide()) {
+         if (world.isClientSide) {
             ItemStack clientHeld = player.getItemInHand(hand);
             boolean carpenterTool = !clientHeld.isEmpty() && (clientHeld.getItem() instanceof ICarpentersHammer || clientHeld.getItem() instanceof ICarpentersChisel);
             if (player.isShiftKeyDown() && !carpenterTool && (clientHeld.isEmpty() || !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld) && !BlockProperties.isCover(clientHeld))) {
@@ -220,7 +221,7 @@ public class BlockCoverable extends Block implements EntityBlock {
                   }
                }
 
-               if (!carpenterPlaceItem && !carpenterTool && !this.allowsActivationWhileHoldingCarpenterItem() && !BlockProperties.isCover(clientHeld) && !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld)) {
+               if (!carpenterPlaceItem && !carpenterTool && !BlockProperties.isCover(clientHeld) && !BlockProperties.isDye(clientHeld, false) && !BlockProperties.isOverlay(clientHeld) && !BlockProperties.isIlluminator(clientHeld)) {
                   return false;
                }
             }
@@ -335,7 +336,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public void attack(Level world, BlockPos pos, Player player) {
-      if (!world.isClientSide()) {
+      if (!world.isClientSide) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null) {
             te = this.getTileEntityForBlockActivation(te);
@@ -421,7 +422,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    }
 
    public boolean triggerEvent(BlockState state, Level world, BlockPos pos, int id, int param) {
-      if (!world.isClientSide() && id == 0) {
+      if (!world.isClientSide && id == 0) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null && te.hasAttribute((byte)param)) {
             ItemStack itemStack = te.getAttributeForDrop((byte)param);
@@ -459,8 +460,8 @@ public class BlockCoverable extends Block implements EntityBlock {
                return level.getHeight();
             }
 
-            public int getMinY() {
-               return level.getMinY();
+            public int getMinBuildHeight() {
+               return level.getMinBuildHeight();
             }
          };
       }
@@ -525,7 +526,7 @@ public class BlockCoverable extends Block implements EntityBlock {
 
    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
       super.setPlacedBy(world, pos, state, placer, stack);
-      if (!world.isClientSide() && placer instanceof Player) {
+      if (!world.isClientSide && placer instanceof Player) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null) {
             te.setOwner(new ProtectedObject((Player)placer));
@@ -693,12 +694,12 @@ public class BlockCoverable extends Block implements EntityBlock {
       return this.getStateForPlacement(ctx.getLevel(), ctx.getClickedPos(), ctx.getClickedFace(), (float)(loc.x - (double)against.getX()), (float)(loc.y - (double)against.getY()), (float)(loc.z - (double)against.getZ()), 0, ctx.getPlayer(), ctx.getHand());
    }
 
-   public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, net.minecraft.world.level.redstone.Orientation orientation, boolean movedByPiston) {
-      this.neighborChanged(state, world, pos, block, pos);
+   public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos, boolean movedByPiston) {
+      this.neighborChanged(state, world, pos, block, fromPos);
    }
 
    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block block, BlockPos fromPos) {
-      super.neighborChanged(state, world, pos, block, null, false);
+      super.neighborChanged(state, world, pos, block, fromPos, false);
    }
 
    public TEBase getBlockEntity(BlockGetter world, BlockPos pos) {
@@ -709,7 +710,7 @@ public class BlockCoverable extends Block implements EntityBlock {
    protected boolean isBlockSolid(BlockGetter world, BlockPos pos) {
       TEBase te = this.getBlockEntity(world, pos);
       if (te != null) {
-         return !te.hasAttribute(TEBase.ATTR_COVER[6]) || BlockProperties.toBlock(BlockProperties.getCover(te, 6)).defaultBlockState().isSolidRender();
+         return !te.hasAttribute(TEBase.ATTR_COVER[6]) || BlockProperties.toBlock(BlockProperties.getCover(te, 6)).defaultBlockState().isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
       } else {
          return false;
       }
@@ -719,11 +720,11 @@ public class BlockCoverable extends Block implements EntityBlock {
       return base_state.isFaceSturdy(world, pos, side);
    }
 
-   public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction side, Block plantable) {
+   public TriState canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction side, BlockState plant) {
       TEBase te = this.getBlockEntity(world, pos);
       if (te != null) {
          if (!this.isSideSolid(state, world, pos, side)) {
-            return false;
+            return TriState.FALSE;
          }
 
          List<Block> blocks = new ArrayList<>();
@@ -748,19 +749,20 @@ public class BlockCoverable extends Block implements EntityBlock {
             blocks.add(Blocks.SAND);
          }
 
-         if (plantable == Blocks.CACTUS || plantable == Blocks.DEAD_BUSH) {
-            return blocks.contains(Blocks.SAND);
-         } else if (plantable == Blocks.NETHER_WART) {
-            return blocks.contains(Blocks.SOUL_SAND);
-         } else if (plantable == Blocks.SUGAR_CANE) {
+         Block plantBlock = plant.getBlock();
+         if (plantBlock instanceof CactusBlock || plantBlock instanceof DeadBushBlock) {
+            return blocks.contains(Blocks.SAND) ? TriState.TRUE : TriState.FALSE;
+         } else if (plantBlock instanceof NetherWartBlock) {
+            return blocks.contains(Blocks.SOUL_SAND) ? TriState.TRUE : TriState.FALSE;
+         } else if (plantBlock instanceof CropBlock || plantBlock instanceof SaplingBlock || plantBlock instanceof FlowerBlock || plantBlock instanceof BushBlock) {
+            return blocks.contains(Blocks.GRASS_BLOCK) || blocks.contains(Blocks.DIRT) ? TriState.TRUE : TriState.FALSE;
+         } else if (plantBlock instanceof SugarCaneBlock) {
             boolean isBeach = blocks.contains(Blocks.GRASS_BLOCK) || blocks.contains(Blocks.DIRT) || blocks.contains(Blocks.SAND);
             boolean hasWater = world.getFluidState(pos.west()).is(FluidTags.WATER) || world.getFluidState(pos.east()).is(FluidTags.WATER) || world.getFluidState(pos.north()).is(FluidTags.WATER) || world.getFluidState(pos.south()).is(FluidTags.WATER);
-            return isBeach && hasWater;
-         } else {
-            return blocks.contains(Blocks.GRASS_BLOCK) || blocks.contains(Blocks.DIRT);
+            return isBeach && hasWater ? TriState.TRUE : TriState.FALSE;
          }
       }
 
-      return false;
+      return super.canSustainPlant(state, world, pos, side, plant);
    }
 }

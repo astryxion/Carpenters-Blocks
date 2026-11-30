@@ -2,12 +2,10 @@ package com.astryxion.carpentersblocks.util;
 
 import com.astryxion.carpentersblocks.CarpentersBlocks;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Attribute {
@@ -21,7 +19,7 @@ public class Attribute {
       if (itemStack != null && !itemStack.isEmpty() && itemStack.getItem() != null) {
          this.itemStack = itemStack.copy();
          this.itemStack.setCount(1);
-         Identifier regName = BuiltInRegistries.ITEM.getKey(itemStack.getItem());
+         ResourceLocation regName = BuiltInRegistries.ITEM.getKey(itemStack.getItem());
          this.uniqueId = regName != null ? regName.toString() : "";
       }
 
@@ -41,26 +39,22 @@ public class Attribute {
 
    public CompoundTag writeToNBT(CompoundTag nbt, HolderLookup.Provider registries) {
       if (!this.itemStack.isEmpty()) {
-         nbt.store(ItemStack.MAP_CODEC, RegistryOps.create(NbtOps.INSTANCE, registries), this.itemStack);
+         this.itemStack.save(registries, nbt);
       }
 
       nbt.putString("cbUniqueId", this.uniqueId != null ? this.uniqueId : "");
       return nbt;
    }
 
-   public static ItemStack parseItemStack(CompoundTag nbt, HolderLookup.Provider registries) {
-      return nbt.read(ItemStack.MAP_CODEC, RegistryOps.create(NbtOps.INSTANCE, registries)).orElse(ItemStack.EMPTY);
-   }
-
    public static Attribute loadAttributeFromNBT(CompoundTag nbt, HolderLookup.Provider registries) {
-      ItemStack stack = parseItemStack(nbt, registries);
+      ItemStack stack = ItemStack.parseOptional(registries, nbt);
       if (stack.isEmpty()) {
-         String uuid = nbt.getStringOr("cbUniqueId", "");
+         String uuid = nbt.getString("cbUniqueId");
          if (uuid.contains(":")) {
-            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(uuid));
+            Item item = (Item)BuiltInRegistries.ITEM.get(ResourceLocation.parse(uuid));
             if (item != null) {
                stack = new ItemStack(item, 1);
-               stack.setDamageValue(nbt.getShortOr("Damage", (short)0));
+               stack.setDamageValue(nbt.getShort("Damage"));
                CarpentersBlocks.logger.warn("Invalid Id for attribute '{}' corrected.", uuid);
             } else {
                CarpentersBlocks.logger.warn("Block attribute '{}' was unable to be recovered. Was a mod removed?", uuid);

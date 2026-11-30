@@ -76,31 +76,22 @@ public class OverlayHandler {
    }
 
    public static enum Overlay {
-      NONE,
-      GRASS,
-      SNOW,
-      WEB,
-      VINE,
-      HAY,
-      MYCELIUM;
+      NONE(ItemStack.EMPTY),
+      GRASS(new ItemStack(Blocks.GRASS_BLOCK)),
+      SNOW(new ItemStack(Blocks.SNOW_BLOCK)),
+      WEB(new ItemStack(Blocks.COBWEB)),
+      VINE(new ItemStack(Blocks.VINE)),
+      HAY(new ItemStack(Blocks.HAY_BLOCK)),
+      MYCELIUM(new ItemStack(Blocks.MYCELIUM));
+
+      private final ItemStack itemStack;
+
+      private Overlay(ItemStack itemStack) {
+         this.itemStack = itemStack;
+      }
 
       public ItemStack getItemStack() {
-         switch (this) {
-            case GRASS:
-               return new ItemStack(Blocks.GRASS_BLOCK);
-            case SNOW:
-               return new ItemStack(Blocks.SNOW_BLOCK);
-            case WEB:
-               return new ItemStack(Blocks.COBWEB);
-            case VINE:
-               return new ItemStack(Blocks.VINE);
-            case HAY:
-               return new ItemStack(Blocks.HAY_BLOCK);
-            case MYCELIUM:
-               return new ItemStack(Blocks.MYCELIUM);
-            default:
-               return ItemStack.EMPTY;
-         }
+         return this.itemStack;
       }
    }
 }

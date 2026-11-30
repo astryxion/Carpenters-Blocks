@@ -13,7 +13,7 @@ public class TECarpentersTorch extends TEBase {
    }
    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, net.minecraft.core.HolderLookup.Provider registries) {
       Level world = this.getWorldObj();
-      if (world != null && world.isClientSide()) {
+      if (world != null && world.isClientSide) {
          Torch data = new Torch();
          Torch.State existing_state = data.getState(this);
          super.onDataPacket(net, pkt, registries);

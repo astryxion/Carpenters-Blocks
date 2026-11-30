@@ -2,9 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "X": "carpentersblocks:blockcarpentersblock",
-    "Y": "minecraft:iron_block",
-    "Z": "minecraft:redstone"
+    "X": {
+      "item": "carpentersblocks:blockcarpentersblock"
+    },
+    "Y": {
+      "item": "minecraft:iron_block"
+    },
+    "Z": {
+      "item": "minecraft:redstone"
+    }
   },
   "pattern": [
     "XXX",

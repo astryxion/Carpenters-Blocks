@@ -4,6 +4,7 @@ import com.astryxion.carpentersblocks.data.Ladder;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.handler.EventHandler;
 import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
+import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.material.MapColor;
@@ -128,7 +129,7 @@ public class BlockCarpentersLadder extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level worldIn, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!worldIn.isClientSide()) {
+      if (!worldIn.isClientSide) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null && !data.isFreestanding(te) && !this.canFloat()) {
             Direction facing = data.getDirection(te);
@@ -165,6 +166,7 @@ public class BlockCarpentersLadder extends BlockCoverable {
       }
    }
 
+   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter world, BlockPos pos) {
       return null;
    }

@@ -1,7 +1,5 @@
 package com.astryxion.carpentersblocks.client.renderer.collapsible;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import com.astryxion.carpentersblocks.client.renderer.slope.SlopeRenderHelper;
 import com.astryxion.carpentersblocks.data.Collapsible;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
@@ -9,8 +7,10 @@ import com.astryxion.carpentersblocks.util.collapsible.CollapsibleUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class CollapsibleModelRenderer {
    public static void renderCollapsible(TEBase te, TextureAtlasSprite sprite) {
       if (te != null) {

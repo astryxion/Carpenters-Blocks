@@ -2,7 +2,7 @@ package com.astryxion.carpentersblocks.util.protection;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
-import net.fabricmc.api.EnvType;
+import net.neoforged.api.distmarker.Dist;
 
 public class ProtectedObject {
    public Player entityPlayer;
@@ -15,9 +15,9 @@ public class ProtectedObject {
       if (this.entityPlayer == null) {
          return "";
       } else {
-         if (!this.entityPlayer.level().isClientSide() && this.entityPlayer instanceof ServerPlayer) {
+         if (!this.entityPlayer.level().isClientSide && this.entityPlayer instanceof ServerPlayer) {
             ServerPlayer playerMP = (ServerPlayer)this.entityPlayer;
-            if (playerMP.level().getServer() != null && playerMP.level().getServer().usesAuthentication()) {
+            if (playerMP.server != null && playerMP.server.usesAuthentication()) {
                return this.entityPlayer.getUUID().toString();
             }
          }

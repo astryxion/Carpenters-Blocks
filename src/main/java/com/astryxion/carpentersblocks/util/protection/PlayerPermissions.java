@@ -2,17 +2,14 @@ package com.astryxion.carpentersblocks.util.protection;
 
 import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
 import java.util.UUID;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.server.level.ServerPlayer;
 
 public class PlayerPermissions {
    public static boolean isOp(Player entityPlayer) {
-      if (!entityPlayer.level().isClientSide() && entityPlayer instanceof ServerPlayer) {
+      if (!entityPlayer.level().isClientSide && entityPlayer instanceof ServerPlayer) {
          ServerPlayer mp = (ServerPlayer)entityPlayer;
-         MinecraftServer server = mp.level().getServer();
-         return server != null && server.getPlayerList().isOp(new NameAndId(entityPlayer.getGameProfile()));
+         return mp.server != null && mp.server.getPlayerList().isOp(entityPlayer.getGameProfile());
       } else {
          return false;
       }
@@ -22,10 +19,9 @@ public class PlayerPermissions {
       if (!enforceOwnership && !FeatureRegistry.enableOwnership) {
          return true;
       } else {
-         if (!entityPlayer.level().isClientSide() && entityPlayer instanceof ServerPlayer) {
+         if (!entityPlayer.level().isClientSide && entityPlayer instanceof ServerPlayer) {
             ServerPlayer mp = (ServerPlayer)entityPlayer;
-            MinecraftServer server = mp.level().getServer();
-            if (server != null && server.isSingleplayer()) {
+            if (mp.server != null && mp.server.isSingleplayer()) {
                return true;
             }
          }

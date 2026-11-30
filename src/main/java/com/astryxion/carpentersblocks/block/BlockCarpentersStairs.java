@@ -8,6 +8,7 @@ import com.astryxion.carpentersblocks.util.registry.FeatureRegistry;
 import com.astryxion.carpentersblocks.util.stairs.StairsTransform;
 import com.astryxion.carpentersblocks.util.stairs.StairsUtil;
 import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.Entity;
@@ -171,7 +172,7 @@ public class BlockCarpentersStairs extends BlockCoverable {
 
    }
 
-   public void addCollisionBoxToList(BlockState state, Level world, BlockPos pos, AABB entityBox, List<AABB> collidingBoxes, Entity entity, boolean isActualState) {
+   public void addCollisionBoxToList(BlockState state, Level world, BlockPos pos, AABB entityBox, List<AABB> collidingBoxes, @Nullable Entity entity, boolean isActualState) {
       TEBase te = BlockProperties.getBlockEntity(this, world, pos);
       if (te != null) {
          int data = te.getData();

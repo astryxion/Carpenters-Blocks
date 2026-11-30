@@ -1,10 +1,10 @@
 package com.astryxion.carpentersblocks.util.handler;
 
 import com.astryxion.carpentersblocks.CarpentersBlocks;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class ShadersHandler {
    public static boolean enableShadersModCoreIntegration = false;
    public static boolean oldLighting = true;

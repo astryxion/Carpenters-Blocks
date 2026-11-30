@@ -5,6 +5,7 @@ import com.astryxion.carpentersblocks.data.Gate;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.BlockProperties;
 import com.astryxion.carpentersblocks.util.registry.BlockRegistry;
+import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -123,6 +124,7 @@ public class BlockCarpentersGate extends BlockCoverable {
 
    }
 
+   @Nullable
    public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState blockState, BlockGetter world, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext ctx) {
       TEBase te = this.getBlockEntity(world, pos);
       if (te != null) {
@@ -147,7 +149,7 @@ public class BlockCarpentersGate extends BlockCoverable {
    }
 
    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block blockIn, BlockPos fromPos) {
-      if (!world.isClientSide()) {
+      if (!world.isClientSide) {
          TEBase te = BlockProperties.getBlockEntity(this, world, pos);
          if (te != null) {
             boolean hasPower = world.hasNeighborSignal(pos);

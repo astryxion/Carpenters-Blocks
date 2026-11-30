@@ -9,13 +9,14 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class PacketSlopeSelect implements CustomPacketPayload {
-   public static final Type<PacketSlopeSelect> TYPE = new Type<>(Identifier.fromNamespaceAndPath("carpentersblocks", "slope_select"));
+   public static final Type<PacketSlopeSelect> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "slope_select"));
    public static final StreamCodec<FriendlyByteBuf, PacketSlopeSelect> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketSlopeSelect::decode);
    private int slot;
    private boolean incDamage;
@@ -48,8 +49,16 @@ public class PacketSlopeSelect implements CustomPacketPayload {
       return TYPE;
    }
 
+   public static void handle(PacketSlopeSelect message, IPayloadContext ctx) {
+      Handler.handle(message, ctx);
+   }
+
    public static class Handler {
-      public static void handle(PacketSlopeSelect message, ServerPlayer player) {
+      public static void handle(PacketSlopeSelect message, IPayloadContext context) {
+         context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+               return;
+            }
             ItemStack itemStack = player.getInventory().getItem(message.slot);
             if (!itemStack.isEmpty() && BlockProperties.toBlock(itemStack).equals(BlockRegistry.blockCarpentersSlope)) {
                int maxDmg = BlockCarpentersSlope.slopeType.length - 1;
@@ -58,7 +67,7 @@ public class PacketSlopeSelect implements CustomPacketPayload {
                if (customData != null) {
                   CompoundTag tag = customData.copyTag();
                   if (tag.contains("cbSlope")) {
-                     itemDmg = tag.getIntOr("cbSlope", 0);
+                     itemDmg = tag.getInt("cbSlope");
                   }
                }
                itemDmg += message.incDamage ? 1 : -1;
@@ -74,6 +83,8 @@ public class PacketSlopeSelect implements CustomPacketPayload {
                   tag.putInt("cbSlope", slopeMeta);
                });
             }
+
+         });
       }
    }
 }

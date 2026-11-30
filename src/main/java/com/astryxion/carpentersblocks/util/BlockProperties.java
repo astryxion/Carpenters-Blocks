@@ -18,12 +18,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.Tags;
 
 public class BlockProperties {
    public static final int MASK_DEFAULT_ICON = 16;
@@ -120,7 +120,7 @@ public class BlockProperties {
          }
 
          String hoverName = itemStack.getHoverName().getString();
-         String descName = itemStack.getItem().getName(itemStack).getString();
+         String descName = itemStack.getItem().getDescription().getString();
          if (FeatureRegistry.coverExceptions.contains(hoverName) || FeatureRegistry.coverExceptions.contains(descName)) {
             return true;
          }
@@ -142,7 +142,7 @@ public class BlockProperties {
 
    public static boolean isIlluminator(ItemStack itemStack) {
       if (itemStack != null && !itemStack.isEmpty()) {
-         if (itemStack.is(Items.GLOWSTONE_DUST)) {
+         if (itemStack.is(Tags.Items.DUSTS_GLOWSTONE)) {
             return true;
          }
       }
@@ -161,25 +161,25 @@ public class BlockProperties {
    public static String getOreDictMatch(ItemStack itemStack, String... names) {
       if (itemStack != null && !itemStack.isEmpty()) {
          for(String oreName : names) {
-            if ("dustGlowstone".equals(oreName) && itemStack.is(Items.GLOWSTONE_DUST)) {
+            if ("dustGlowstone".equals(oreName) && itemStack.is(Tags.Items.DUSTS_GLOWSTONE)) {
                return oreName;
             }
-            if ("ingotGold".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GOLD_INGOTS)) {
+            if ("ingotGold".equals(oreName) && itemStack.is(Tags.Items.INGOTS_GOLD)) {
                return oreName;
             }
-            if ("ingotIron".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.IRON_INGOTS)) {
+            if ("ingotIron".equals(oreName) && itemStack.is(Tags.Items.INGOTS_IRON)) {
                return oreName;
             }
-            if ("gemDiamond".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.DIAMOND_GEMS)) {
+            if ("gemDiamond".equals(oreName) && itemStack.is(Tags.Items.GEMS_DIAMOND)) {
                return oreName;
             }
-            if ("gemEmerald".equals(oreName) && itemStack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.EMERALD_GEMS)) {
+            if ("gemEmerald".equals(oreName) && itemStack.is(Tags.Items.GEMS_EMERALD)) {
                return oreName;
             }
             if ("plankWood".equals(oreName) && itemStack.is(net.minecraft.tags.ItemTags.PLANKS)) {
                return oreName;
             }
-            if ("stickWood".equals(oreName) && itemStack.is(Items.STICK)) {
+            if ("stickWood".equals(oreName) && itemStack.is(Tags.Items.RODS_WOODEN)) {
                return oreName;
             }
          }

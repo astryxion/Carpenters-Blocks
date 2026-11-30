@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "X": "#minecraft:wool",
-    "Y": "carpentersblocks:blockcarpentersblock"
+    "X": {
+      "tag": "minecraft:wool"
+    },
+    "Y": {
+      "item": "carpentersblocks:blockcarpentersblock"
+    }
   },
   "pattern": [
     "XXX",

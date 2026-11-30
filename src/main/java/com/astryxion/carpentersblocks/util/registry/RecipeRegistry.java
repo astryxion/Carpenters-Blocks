@@ -5,39 +5,30 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.NonNullList;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
-import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+
+@EventBusSubscriber(
+   modid = "carpentersblocks"
+)
 public class RecipeRegistry {
-   public static void register() {
-      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register((server) -> {
-         registerRecipes(server.getRecipeManager());
-      });
-      net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resourceManager, success) -> {
-         if (success) {
-            registerRecipes(server.getRecipeManager());
-         }
-      });
-   }
    private static void addRecipe(List<RecipeHolder<?>> recipes, String name, ItemStack result, Object... params) {
-      Identifier regName = Identifier.fromNamespaceAndPath("carpentersblocks", name);
+      ResourceLocation regName = ResourceLocation.fromNamespaceAndPath("carpentersblocks", name);
       List<String> pattern = new ArrayList();
       Map<Character, Ingredient> keys = new HashMap();
       int i = 0;
@@ -54,15 +45,20 @@ public class RecipeRegistry {
          i += 2;
       }
 
-      recipes.add(new RecipeHolder<>(ResourceKey.create(Registries.RECIPE, regName), new ShapedRecipe(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""), ShapedRecipePattern.of(keys, pattern), ItemStackTemplate.fromNonEmptyStack(result))));
-   }
+      int width = ((String)pattern.get(0)).length();
+      int height = pattern.size();
+      NonNullList<Ingredient> ingredients = NonNullList.withSize(width * height, Ingredient.EMPTY);
 
-   private static Ingredient emptyIngredient() {
-      return Ingredient.of(Items.STICK);
-   }
+      for(int y = 0; y < height; ++y) {
+         String row = (String)pattern.get(y);
 
-   private static Ingredient ofTag(TagKey<Item> tag) {
-      return Ingredient.of(BuiltInRegistries.ITEM.get(tag).map((holders) -> (HolderSet<Item>)holders).orElseGet(() -> HolderSet.direct(Items.STICK.builtInRegistryHolder())));
+         for(int x = 0; x < width; ++x) {
+            char c = row.charAt(x);
+            ingredients.set(x + y * width, c == ' ' ? Ingredient.EMPTY : (Ingredient)keys.getOrDefault(c, Ingredient.EMPTY));
+         }
+      }
+
+      recipes.add(new RecipeHolder<>(regName, new ShapedRecipe("", CraftingBookCategory.MISC, ShapedRecipePattern.of(keys, pattern), result)));
    }
 
    private static Ingredient toIngredient(Object value) {
@@ -70,38 +66,39 @@ public class RecipeRegistry {
          ItemStack stack = (ItemStack)value;
          if (stack.getItem() == Items.COAL) {
             return Ingredient.of(Items.COAL, Items.CHARCOAL);
-         } else if (stack.getItem() == Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE).asItem()) {
-            return ofTag(ItemTags.WOOL);
+         } else if (stack.getItem() == Blocks.WHITE_WOOL.asItem()) {
+            return Ingredient.of(ItemTags.WOOL);
          } else {
-            return Ingredient.of(stack.getItem());
+            return Ingredient.of(stack);
          }
       } else if (value instanceof String) {
          String ore = (String)value;
          if ("stickWood".equals(ore)) {
-            return Ingredient.of(Items.STICK);
+            return Ingredient.of(Tags.Items.RODS_WOODEN);
          } else if ("plankWood".equals(ore)) {
-            return ofTag(ItemTags.PLANKS);
+            return Ingredient.of(ItemTags.PLANKS);
          } else if ("blockGlass".equals(ore)) {
-            return ofTag(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GLASS_BLOCKS);
+            return Ingredient.of(Tags.Items.GLASS_BLOCKS);
          } else if ("dustRedstone".equals(ore)) {
-            return ofTag(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.REDSTONE_DUSTS);
+            return Ingredient.of(Tags.Items.DUSTS_REDSTONE);
          } else if ("gemLapis".equals(ore)) {
-            return ofTag(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.LAPIS_GEMS);
+            return Ingredient.of(Tags.Items.GEMS_LAPIS);
          } else if ("blockIron".equals(ore)) {
-            return Ingredient.of(Blocks.IRON_BLOCK);
+            return Ingredient.of(Tags.Items.STORAGE_BLOCKS_IRON);
          } else if ("ingotIron".equals(ore)) {
-            return ofTag(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.IRON_INGOTS);
+            return Ingredient.of(Tags.Items.INGOTS_IRON);
          } else {
-            return emptyIngredient();
+            return Ingredient.EMPTY;
          }
       } else if (value instanceof net.minecraft.world.level.block.Block) {
          return Ingredient.of((net.minecraft.world.level.block.Block)value);
       } else {
-         return emptyIngredient();
+         return Ingredient.EMPTY;
       }
    }
 
-   public static void registerRecipes(net.minecraft.world.item.crafting.RecipeManager unused) {
+   @SubscribeEvent
+   public static void registerRecipes(ServerAboutToStartEvent event) {
       List<RecipeHolder<?>> added = new ArrayList();
       addRecipe(added, "carpenters_block", new ItemStack(BlockRegistry.blockCarpentersBlock, 5), "XXX", "XYX", "XXX", 'X', "stickWood", 'Y', "plankWood");
       if (BlockRegistry.enableBarrier) {
@@ -181,10 +178,10 @@ public class RecipeRegistry {
       }
 
       if (BlockRegistry.enableBed) {
-         addRecipe(added, "carpenters_bed", new ItemStack(ItemRegistry.itemCarpentersBed, 1), "XXX", "YYY", 'X', new ItemStack(Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE), 1), 'Y', BlockRegistry.blockCarpentersBlock);
+         addRecipe(added, "carpenters_bed", new ItemStack(ItemRegistry.itemCarpentersBed, 1), "XXX", "YYY", 'X', new ItemStack(Blocks.WHITE_WOOL, 1), 'Y', BlockRegistry.blockCarpentersBlock);
       }
 
-      injectIntoRecipeManager(unused, added);
+      injectIntoRecipeManager(event.getServer().getRecipeManager(), added);
    }
 
    private static void injectIntoRecipeManager(net.minecraft.world.item.crafting.RecipeManager manager, List<RecipeHolder<?>> added) {

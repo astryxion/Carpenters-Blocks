@@ -1,17 +1,13 @@
 package com.astryxion.carpentersblocks.network;
 
-import com.astryxion.carpentersblocks.api.ICarpentersChisel;
-import com.astryxion.carpentersblocks.api.ICarpentersHammer;
-import com.astryxion.carpentersblocks.block.BlockCoverable;
 import com.astryxion.carpentersblocks.util.EntityLivingUtil;
-import com.astryxion.carpentersblocks.util.handler.EventHandler;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -22,9 +18,10 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public class PacketActivateBlock implements CustomPacketPayload {
-   public static final Type<PacketActivateBlock> TYPE = new Type<>(Identifier.fromNamespaceAndPath("carpentersblocks", "activate_block"));
+   public static final Type<PacketActivateBlock> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("carpentersblocks", "activate_block"));
    public static final StreamCodec<FriendlyByteBuf, PacketActivateBlock> STREAM_CODEC = StreamCodec.of((buf, pkt) -> pkt.toBytes(buf), PacketActivateBlock::decode);
    private BlockPos pos;
    private int side;
@@ -67,18 +64,21 @@ public class PacketActivateBlock implements CustomPacketPayload {
       return TYPE;
    }
 
+   public static void handle(PacketActivateBlock message, IPayloadContext ctx) {
+      Handler.handle(message, ctx);
+   }
+
    public static class Handler {
-      public static void handle(PacketActivateBlock message, ServerPlayer player) {
+      public static void handle(PacketActivateBlock message, IPayloadContext context) {
+         context.enqueueWork(() -> {
+            if (!(context.player() instanceof ServerPlayer player)) {
+               return;
+            }
             ServerLevel world = (ServerLevel)player.level();
             BlockPos pos = message.pos;
             Direction facing = Direction.from3DDataValue(message.side);
             ItemStack held = player.getMainHandItem();
             BlockState state = world.getBlockState(pos);
-            if (state.getBlock() instanceof BlockCoverable && !held.isEmpty() && (held.getItem() instanceof ICarpentersHammer || held.getItem() instanceof ICarpentersChisel)) {
-               EventHandler.eventFace = message.side;
-               ((BlockCoverable)state.getBlock()).attack(state, world, pos, player);
-               return;
-            }
             BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), facing, pos, false);
             InteractionResult result = state.useWithoutItem(world, player, hit);
             if (result != InteractionResult.SUCCESS && !held.isEmpty() && held.getItem() instanceof BlockItem) {
@@ -87,6 +87,8 @@ public class PacketActivateBlock implements CustomPacketPayload {
                   EntityLivingUtil.decrementCurrentSlot(player);
                }
             }
+
+         });
       }
    }
 }

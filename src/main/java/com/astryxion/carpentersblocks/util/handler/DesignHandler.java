@@ -8,7 +8,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.jar.JarFile;
 import java.util.zip.ZipEntry;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.ModList;
 import org.apache.commons.io.FileUtils;
 
 public class DesignHandler {
@@ -31,10 +31,7 @@ public class DesignHandler {
       File file = null;
 
       try {
-         file = FabricLoader.getInstance().getModContainer("carpentersblocks").map((c) -> {
-            java.util.List<java.nio.file.Path> paths = c.getOrigin().getPaths();
-            return paths.isEmpty() ? null : paths.get(0).toFile();
-         }).orElse(null);
+         file = ModList.get().getModFileById("carpentersblocks").getFile().getFilePath().toFile();
       } catch (Exception var6) {
       }
       if (file != null) {

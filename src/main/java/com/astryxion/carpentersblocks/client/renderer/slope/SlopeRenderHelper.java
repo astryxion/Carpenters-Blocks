@@ -1,7 +1,5 @@
 package com.astryxion.carpentersblocks.client.renderer.slope;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import com.astryxion.carpentersblocks.block.BlockCoverable;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.BlockProperties;
@@ -11,9 +9,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.BakedModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
@@ -27,10 +24,13 @@ import net.minecraft.core.Direction.AxisDirection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.GrassColor;
-import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class SlopeRenderHelper {
    public static final int TOP_LEFT = 0;
    public static final int BOTTOM_LEFT = 1;
@@ -175,36 +175,19 @@ public class SlopeRenderHelper {
       }
    }
 
-   private static List<BakedQuad> quadsFor(BlockState state, Direction face) {
-      BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
-      List<BlockStateModelPart> parts = new java.util.ArrayList();
-      model.collectParts(RandomSource.create(0L), parts);
-      List<BakedQuad> quads = new java.util.ArrayList();
-
-      for(BlockStateModelPart part : parts) {
-         quads.addAll(part.getQuads(face));
-      }
-
-      return quads;
-   }
-
-   public static int tintColor(BlockState state, BlockGetter world, BlockPos pos) {
-      net.minecraft.client.color.block.BlockTintSource src = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
-      return src == null ? -1 : src.colorInWorld(state, (net.minecraft.client.renderer.block.BlockAndTintGetter)world, pos);
-   }
-
    public static TextureAtlasSprite spriteForState(BlockState state, Direction face) {
       Minecraft mc = Minecraft.getInstance();
-      List<BakedQuad> quads = quadsFor(state, face);
+      BakedModel model = mc.getBlockRenderer().getBlockModel(state);
+      List<BakedQuad> quads = model.getQuads(state, face, RandomSource.create(0L));
       if (quads != null && !quads.isEmpty()) {
-         return quads.get(0).materialInfo().sprite();
+         return quads.get(0).getSprite();
       } else {
-         quads = quadsFor(state, (Direction)null);
+         quads = model.getQuads(state, (Direction)null, RandomSource.create(0L));
          if (quads != null && !quads.isEmpty()) {
-            return quads.get(0).materialInfo().sprite();
+            return quads.get(0).getSprite();
          } else {
-            TextureAtlasSprite particle = mc.getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite();
-            return particle != null ? particle : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(MissingTextureAtlasSprite.getLocation());
+            TextureAtlasSprite particle = mc.getBlockRenderer().getBlockModelShaper().getParticleIcon(state);
+            return particle != null ? particle : mc.getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(MissingTextureAtlasSprite.getLocation());
          }
       }
    }
@@ -247,20 +230,21 @@ public class SlopeRenderHelper {
    public static TextureAtlasSprite getTurfOverlaySprite(int turf) {
       Minecraft mc = Minecraft.getInstance();
       if (turf == 1) {
-         if (Minecraft.getInstance().options.graphicsPreset().get() == net.minecraft.client.GraphicsPreset.FAST && IconRegistry.icon_overlay_fast_grass_side != null) {
+         if (!Minecraft.useFancyGraphics() && IconRegistry.icon_overlay_fast_grass_side != null) {
             return IconRegistry.icon_overlay_fast_grass_side;
          } else {
-            List<BakedQuad> quads = quadsFor(Blocks.GRASS_BLOCK.defaultBlockState(), Direction.NORTH);
+            BakedModel model = mc.getBlockRenderer().getBlockModel(Blocks.GRASS_BLOCK.defaultBlockState());
+            List<BakedQuad> quads = model.getQuads(Blocks.GRASS_BLOCK.defaultBlockState(), Direction.NORTH, RandomSource.create(0L));
             if (quads != null && quads.size() > 1) {
-               return quads.get(1).materialInfo().sprite();
+               return quads.get(1).getSprite();
             } else {
-               return mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("minecraft:block/grass_block_side_overlay"));
+               return mc.getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.ResourceLocation.parse("minecraft:block/grass_block_side_overlay"));
             }
          }
       } else if (turf == 2) {
-         return IconRegistry.icon_overlay_mycelium_side != null ? IconRegistry.icon_overlay_mycelium_side : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/overlay/overlay_mycelium_side"));
+         return IconRegistry.icon_overlay_mycelium_side != null ? IconRegistry.icon_overlay_mycelium_side : mc.getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.ResourceLocation.parse("carpentersblocks:blocks/overlay/overlay_mycelium_side"));
       } else if (turf == 3) {
-         return IconRegistry.icon_overlay_podzol_side != null ? IconRegistry.icon_overlay_podzol_side : mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/overlay/overlay_podzol_side"));
+         return IconRegistry.icon_overlay_podzol_side != null ? IconRegistry.icon_overlay_podzol_side : mc.getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.ResourceLocation.parse("carpentersblocks:blocks/overlay/overlay_podzol_side"));
       } else {
          return null;
       }
@@ -273,7 +257,7 @@ public class SlopeRenderHelper {
          Minecraft mc = Minecraft.getInstance();
          int grassColor = -1;
          if (world != null && pos != null) {
-            grassColor = tintColor(Blocks.GRASS_BLOCK.defaultBlockState(), world, pos);
+            grassColor = mc.getBlockColors().getColor(Blocks.GRASS_BLOCK.defaultBlockState(), (BlockAndTintGetter)world, pos, 0);
          }
 
          if (grassColor == -1) {
@@ -357,7 +341,7 @@ public class SlopeRenderHelper {
       }
 
       if (icon == null) {
-         icon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+         icon = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
 
       double bMinX = renderMinX - Math.floor(renderMinX);
@@ -500,7 +484,7 @@ public class SlopeRenderHelper {
       }
 
       if (icon == null) {
-         icon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+         icon = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
 
       return icon;
@@ -544,9 +528,9 @@ public class SlopeRenderHelper {
          samplePos = pos;
       }
 
-      int combined = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, samplePos);
+      int combined = net.minecraft.client.renderer.LevelRenderer.getLightColor((net.minecraft.world.level.BlockAndTintGetter)world, samplePos);
       if (combined == 0) {
-         combined = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos);
+         combined = net.minecraft.client.renderer.LevelRenderer.getLightColor((net.minecraft.world.level.BlockAndTintGetter)world, pos);
       }
       if (combined == 0 && packedLightFallback != 0) {
          combined = packedLightFallback;
@@ -554,7 +538,7 @@ public class SlopeRenderHelper {
 
       skyLight = combined >> 16 & '\uffff';
       blockLight = combined & '\uffff';
-      smoothFace = Minecraft.getInstance().options.ambientOcclusion().get() && drawMode != 4;
+      smoothFace = Minecraft.useAmbientOcclusion() && drawMode != 4;
       if (smoothFace) {
          computeSmoothLighting(side);
       }
@@ -590,7 +574,7 @@ public class SlopeRenderHelper {
       sample(center[0], center[1], center[2]);
       int lightC = sampledLight;
       if (sampledOccluder || lightC == 0) {
-         lightC = net.minecraft.util.LightCoordsUtil.getLightCoords((net.minecraft.world.level.BlockAndLightGetter)world, pos.offset(cell[0], cell[1], cell[2]));
+         lightC = net.minecraft.client.renderer.LevelRenderer.getLightColor((net.minecraft.world.level.BlockAndTintGetter)world, pos.offset(cell[0], cell[1], cell[2]));
       }
 
       sample(cell[0] + dirN[0], cell[1] + dirN[1], cell[2] + dirN[2]);
@@ -630,7 +614,7 @@ public class SlopeRenderHelper {
       aoSamplePos.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
       BlockState state = world.getBlockState(aoSamplePos);
       float ao;
-      if (state.getBlock() instanceof BlockCoverable || !state.isSolidRender()) {
+      if (state.getBlock() instanceof BlockCoverable || !state.isSolidRender(world, aoSamplePos)) {
          ao = 1.0F;
       } else {
          ao = state.getShadeBrightness(world, aoSamplePos);
@@ -638,9 +622,9 @@ public class SlopeRenderHelper {
 
       sampledAO = ao;
       sampledOccluder = ao < 1.0F;
-      sampledLight = net.minecraft.util.LightCoordsUtil.getLightCoords((BlockAndLightGetter)world, aoSamplePos);
+      sampledLight = LevelRenderer.getLightColor((BlockAndTintGetter)world, aoSamplePos);
       if (sampledLight == 0) {
-         sampledLight = net.minecraft.util.LightCoordsUtil.getLightCoords((BlockAndLightGetter)world, pos);
+         sampledLight = LevelRenderer.getLightColor((BlockAndTintGetter)world, pos);
       }
       if (sampledLight == 0 && packedLightFallback != 0) {
          sampledLight = packedLightFallback;

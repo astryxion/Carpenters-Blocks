@@ -1,15 +1,15 @@
 package com.astryxion.carpentersblocks.client.renderer.slope;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import com.astryxion.carpentersblocks.data.Slope;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class SlopeModelRenderer extends SlopeRenderHelper {
    public static void renderSlope(TEBase te, VertexConsumer buf, int sky, int blk, float r, float g, float b, TextureAtlasSprite defaultFrame, TextureAtlasSprite coverSprite, TextureAtlasSprite oblPos, TextureAtlasSprite oblNeg) {
       int turf = SlopeRenderHelper.turfType;

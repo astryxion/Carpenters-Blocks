@@ -4,6 +4,7 @@ import com.astryxion.carpentersblocks.data.Button;
 import com.astryxion.carpentersblocks.tileentity.TEBase;
 import com.astryxion.carpentersblocks.util.handler.EventHandler;
 import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -28,7 +30,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 
 public class BlockCarpentersButton extends BlockCoverable {
-   public static final EnumProperty FACING = HorizontalDirectionalBlock.FACING;
+   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
    public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
    private static final Button data = new Button();
    protected static final AABB AABB_CEILING_X = new AABB((double)0.375F, (double)0.875F, (double)0.3125F, (double)0.625F, (double)1.0F, (double)0.6875F);
@@ -89,7 +91,7 @@ public class BlockCarpentersButton extends BlockCoverable {
    }
 
    public void tick(Level worldIn, BlockPos pos, BlockState state, Random rand) {
-      if (!worldIn.isClientSide()) {
+      if (!worldIn.isClientSide) {
          TEBase te = this.getBlockEntity(worldIn, pos);
          if (te != null && this.isPressed(te)) {
             data.setState(te, 0, true);
@@ -157,6 +159,7 @@ public class BlockCarpentersButton extends BlockCoverable {
       return Shapes.create(this.getShape(state, world, pos));
    }
 
+   @Nullable
    public AABB getCollisionShape(BlockState blockState, BlockGetter worldIn, BlockPos pos) {
       return null;
    }

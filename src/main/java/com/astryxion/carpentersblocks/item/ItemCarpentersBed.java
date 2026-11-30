@@ -45,7 +45,7 @@ public class ItemCarpentersBed extends ItemCarpenters {
          BlockPos headPos = footPos.relative(dir.getOpposite());
          ItemStack heldItem = player.getItemInHand(hand);
          if (footPos.getY() < 255 && player.mayUseItemAt(footPos, facing, heldItem) && player.mayUseItemAt(headPos, facing, heldItem) && world.isEmptyBlock(footPos) && world.isEmptyBlock(headPos) && world.getBlockState(pos).isFaceSturdy(world, pos, Direction.UP) && world.getBlockState(headPos.below()).isFaceSturdy(world, headPos.below(), Direction.UP)) {
-            if (world.isClientSide()) {
+            if (world.isClientSide) {
                return InteractionResult.SUCCESS;
             }
 

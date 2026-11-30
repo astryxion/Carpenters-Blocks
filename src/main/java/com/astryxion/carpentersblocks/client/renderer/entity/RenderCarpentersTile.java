@@ -1,7 +1,5 @@
 package com.astryxion.carpentersblocks.client.renderer.entity;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import com.astryxion.carpentersblocks.entity.item.EntityCarpentersTile;
 import com.astryxion.carpentersblocks.util.handler.DyeHandler;
 import com.astryxion.carpentersblocks.util.registry.IconRegistry;
@@ -9,66 +7,52 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
-@Environment(EnvType.CLIENT)
-public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile, RenderCarpentersTile.State> {
-   public static class State extends EntityRenderState {
-      public String design = "";
-      public String dye = "dyeWhite";
-      public int rotation;
-      public double[] bounds;
-   }
-
+@OnlyIn(Dist.CLIENT)
+public class RenderCarpentersTile extends EntityRenderer<EntityCarpentersTile> {
    public RenderCarpentersTile(net.minecraft.client.renderer.entity.EntityRendererProvider.Context ctx) {
       super(ctx);
    }
 
-   public State createRenderState() {
-      return new State();
-   }
-
-   public void extractRenderState(EntityCarpentersTile entity, State state, float partialTicks) {
-      super.extractRenderState(entity, state, partialTicks);
-      state.design = entity.getDesign();
-      state.dye = entity.getDye();
-      state.rotation = entity.getRotation() & 3;
-      state.bounds = entity.getBounds();
-   }
-
-   public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-      TextureAtlasSprite sprite = IconRegistry.getTileSprite(state.design);
+   public void render(EntityCarpentersTile entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+      TextureAtlasSprite sprite = IconRegistry.getTileSprite(entity.getDesign());
       if (sprite == null) {
          sprite = IconRegistry.icon_tile_blank;
       }
 
       if (sprite == null) {
-         sprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+         sprite = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
 
-      int color = DyeHandler.getColor(state.dye);
+      int color = DyeHandler.getColor(entity.getDye());
       float r = (float)(color >> 16 & 255) / 255.0F;
       float g = (float)(color >> 8 & 255) / 255.0F;
       float b = (float)(color & 255) / 255.0F;
-      int light = state.lightCoords;
-      double[] bounds = state.bounds;
-      int rot = state.rotation;
-      TextureAtlasSprite spriteFinal = sprite;
-      collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS), (pose, consumer) -> {
-         this.renderBox(consumer, pose, bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5], spriteFinal, r, g, b, light, rot);
-      });
-      super.submit(state, poseStack, collector, camera);
+      BlockPos blockpos = BlockPos.containing(entity.getX(), entity.getY(), entity.getZ());
+      int light = LevelRenderer.getLightColor(entity.level(), blockpos);
+      double[] bounds = entity.getBounds();
+      int rot = entity.getRotation() & 3;
+      VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
+      PoseStack.Pose pose = poseStack.last();
+      this.renderBox(consumer, pose, bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5], sprite, r, g, b, light, rot);
+      super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+   }
+
+   public ResourceLocation getTextureLocation(EntityCarpentersTile entity) {
+      return TextureAtlas.LOCATION_BLOCKS;
    }
 
    private void renderBox(VertexConsumer buffer, PoseStack.Pose pose, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, TextureAtlasSprite icon, float r, float g, float b, int light, int rot) {

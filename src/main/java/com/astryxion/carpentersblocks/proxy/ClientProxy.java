@@ -25,7 +25,7 @@ public class ClientProxy extends CommonProxy {
       super.init();
       this.injectClientLocale();
       if (CarpentersBlocks.ENTITY_TILE != null) {
-         net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(CarpentersBlocks.ENTITY_TILE, RenderCarpentersTile::new);
+         EntityRenderers.register(CarpentersBlocks.ENTITY_TILE, RenderCarpentersTile::new);
       }
 
       if (BlockRegistry.TE_BASE != null) {
@@ -50,26 +50,6 @@ public class ClientProxy extends CommonProxy {
 
       if (BlockRegistry.TE_TORCH != null) {
          BlockEntityRenderers.register(BlockRegistry.TE_TORCH, TESRBase::new);
-      }
-
-      if (BlockRegistry.blockCarpentersSlope != null) {
-         try {
-            java.lang.reflect.Field mapperField = net.minecraft.client.renderer.special.SpecialModelRenderers.class.getDeclaredField("ID_MAPPER");
-            mapperField.setAccessible(true);
-            Object mapper = mapperField.get((Object)null);
-            java.lang.reflect.Method put = null;
-            for(java.lang.reflect.Method method : mapper.getClass().getMethods()) {
-               if ("put".equals(method.getName()) && method.getParameterCount() == 2) {
-                  put = method;
-                  break;
-               }
-            }
-            if (put != null) {
-               put.invoke(mapper, net.minecraft.resources.Identifier.fromNamespaceAndPath("carpentersblocks", "slope"), com.astryxion.carpentersblocks.client.renderer.slope.SlopeItemStackRenderer.Unbaked.MAP_CODEC);
-            }
-         } catch (Exception e) {
-            throw new RuntimeException(e);
-         }
       }
 
    }

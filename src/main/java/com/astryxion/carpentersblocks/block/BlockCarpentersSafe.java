@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.Tags;
 
 public class BlockCarpentersSafe extends BlockCoverable {
    public BlockCarpentersSafe(MapColor material) {
@@ -79,7 +80,7 @@ public class BlockCarpentersSafe extends BlockCoverable {
       if (stack.isEmpty()) {
          return false;
       } else {
-         return stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GOLD_INGOTS) || stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.DIAMOND_GEMS) || stack.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.EMERALD_GEMS);
+         return stack.is(Tags.Items.INGOTS_GOLD) || stack.is(Tags.Items.GEMS_DIAMOND) || stack.is(Tags.Items.GEMS_EMERALD);
       }
    }
 
@@ -112,13 +113,15 @@ public class BlockCarpentersSafe extends BlockCoverable {
       }
    }
 
-   protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel worldIn, BlockPos pos, boolean isMoving) {
-      BlockEntity tile = worldIn.getBlockEntity(pos);
-      if (tile instanceof TECarpentersSafe) {
-         Containers.dropContents(worldIn, pos, (TECarpentersSafe)tile);
+   public void onRemove(BlockState state, Level worldIn, BlockPos pos, BlockState newState, boolean isMoving) {
+      if (!state.is(newState.getBlock())) {
+         BlockEntity tile = worldIn.getBlockEntity(pos);
+         if (tile instanceof TECarpentersSafe) {
+            Containers.dropContents(worldIn, pos, (TECarpentersSafe)tile);
+         }
       }
 
-      super.affectNeighborsAfterRemoval(state, worldIn, pos, isMoving);
+      super.onRemove(state, worldIn, pos, newState, isMoving);
    }
 
    public void setPlacedBy(Level worldIn, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {

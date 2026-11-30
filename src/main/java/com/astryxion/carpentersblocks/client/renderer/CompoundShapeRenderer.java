@@ -1,7 +1,5 @@
 package com.astryxion.carpentersblocks.client.renderer;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import com.astryxion.carpentersblocks.block.BlockCarpentersBarrier;
 import com.astryxion.carpentersblocks.block.BlockCoverable;
 import com.astryxion.carpentersblocks.client.renderer.slope.SlopeRenderHelper;
@@ -34,11 +32,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class CompoundShapeRenderer {
    private static final Ladder LADDER = new Ladder();
    private static final Lever LEVER = new Lever();
@@ -134,11 +134,11 @@ public class CompoundShapeRenderer {
       return stateSprite(Blocks.IRON_BLOCK.defaultBlockState());
    }
 
-   private static final net.minecraft.world.item.DyeColor[] WOOL_COLORS = new net.minecraft.world.item.DyeColor[]{net.minecraft.world.item.DyeColor.WHITE, net.minecraft.world.item.DyeColor.ORANGE, net.minecraft.world.item.DyeColor.MAGENTA, net.minecraft.world.item.DyeColor.LIGHT_BLUE, net.minecraft.world.item.DyeColor.YELLOW, net.minecraft.world.item.DyeColor.LIME, net.minecraft.world.item.DyeColor.PINK, net.minecraft.world.item.DyeColor.GRAY, net.minecraft.world.item.DyeColor.LIGHT_GRAY, net.minecraft.world.item.DyeColor.CYAN, net.minecraft.world.item.DyeColor.PURPLE, net.minecraft.world.item.DyeColor.BLUE, net.minecraft.world.item.DyeColor.BROWN, net.minecraft.world.item.DyeColor.GREEN, net.minecraft.world.item.DyeColor.RED, net.minecraft.world.item.DyeColor.BLACK};
+   private static final Block[] WOOL_BY_META = new Block[]{Blocks.WHITE_WOOL, Blocks.ORANGE_WOOL, Blocks.MAGENTA_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.PINK_WOOL, Blocks.GRAY_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.CYAN_WOOL, Blocks.PURPLE_WOOL, Blocks.BLUE_WOOL, Blocks.BROWN_WOOL, Blocks.GREEN_WOOL, Blocks.RED_WOOL, Blocks.BLACK_WOOL};
 
    private static TextureAtlasSprite woolSprite(int meta) {
-      int idx = meta < 0 || meta >= WOOL_COLORS.length ? 0 : meta;
-      return stateSprite(Blocks.WOOL.pick(WOOL_COLORS[idx]).defaultBlockState());
+      int idx = meta < 0 || meta >= WOOL_BY_META.length ? 0 : meta;
+      return stateSprite(WOOL_BY_META[idx].defaultBlockState());
    }
 
    private static TextureAtlasSprite orFallback(TextureAtlasSprite sprite, TextureAtlasSprite fallback) {
@@ -346,7 +346,7 @@ public class CompoundShapeRenderer {
          if (te != null && te.hasAttribute(TEBase.ATTR_COVER[6])) {
             ItemStack cover = te.getAttribute(TEBase.ATTR_COVER[6]);
             Block coverBlock = BlockProperties.toBlock(cover);
-            if ((coverBlock == Blocks.GLASS || coverBlock == Blocks.STAINED_GLASS.pick(net.minecraft.world.item.DyeColor.WHITE)) && IconRegistry.icon_flower_pot_glass != null) {
+            if ((coverBlock == Blocks.GLASS || coverBlock == Blocks.WHITE_STAINED_GLASS) && IconRegistry.icon_flower_pot_glass != null) {
                potIcon = IconRegistry.icon_flower_pot_glass;
             }
          } else if (IconRegistry.icon_uncovered_solid != null) {
@@ -385,7 +385,7 @@ public class CompoundShapeRenderer {
                   BlockState plantState = plantBlock.defaultBlockState();
                   int color = -1;
                   if (world != null && pos != null) {
-                     color = SlopeRenderHelper.tintColor(plantState, world, pos);
+                     color = Minecraft.getInstance().getBlockColors().getColor(plantState, (BlockAndTintGetter)world, pos, 0);
                   }
 
                   if (color != -1) {
@@ -1134,7 +1134,7 @@ public class CompoundShapeRenderer {
       Block b = state.getBlock();
       if (b == BlockRegistry.blockCarpentersTorch || b == BlockRegistry.blockCarpentersFlowerPot || b == BlockRegistry.blockCarpentersLever || b == BlockRegistry.blockCarpentersButton || b == BlockRegistry.blockCarpentersPressurePlate) {
          return true;
-      } else if (b instanceof net.minecraft.world.level.block.TorchBlock || b instanceof net.minecraft.world.level.block.RedstoneWireBlock || b instanceof net.minecraft.world.level.block.LeverBlock || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.BasePressurePlateBlock || b instanceof net.minecraft.world.level.block.DiodeBlock || b instanceof net.minecraft.world.level.block.BaseRailBlock || b instanceof net.minecraft.world.level.block.TripWireBlock || b instanceof net.minecraft.world.level.block.TripWireHookBlock || b instanceof net.minecraft.world.level.block.FlowerPotBlock || b instanceof net.minecraft.world.level.block.SkullBlock) {
+      } else if (b instanceof net.minecraft.world.level.block.TorchBlock || b instanceof net.minecraft.world.level.block.RedStoneWireBlock || b instanceof net.minecraft.world.level.block.LeverBlock || b instanceof net.minecraft.world.level.block.ButtonBlock || b instanceof net.minecraft.world.level.block.BasePressurePlateBlock || b instanceof net.minecraft.world.level.block.DiodeBlock || b instanceof net.minecraft.world.level.block.BaseRailBlock || b instanceof net.minecraft.world.level.block.TripWireBlock || b instanceof net.minecraft.world.level.block.TripWireHookBlock || b instanceof net.minecraft.world.level.block.FlowerPotBlock || b instanceof net.minecraft.world.level.block.SkullBlock) {
          return true;
       } else {
          return state.is(net.minecraft.tags.BlockTags.FLOWER_POTS) || state.is(net.minecraft.tags.BlockTags.BUTTONS) || state.is(net.minecraft.tags.BlockTags.PRESSURE_PLATES) || state.is(net.minecraft.tags.BlockTags.RAILS) || state.is(net.minecraft.tags.BlockTags.WALL_POST_OVERRIDE);
@@ -1369,7 +1369,7 @@ public class CompoundShapeRenderer {
                }
                break;
             case 3:
-               TextureAtlasSprite iron = Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(Blocks.IRON_BLOCK.defaultBlockState()).sprite();
+               TextureAtlasSprite iron = Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(Blocks.IRON_BLOCK.defaultBlockState());
                if (iron == null) {
                   iron = SlopeRenderHelper.spriteForState(Blocks.IRON_BLOCK.defaultBlockState(), Direction.NORTH);
                }
@@ -1617,7 +1617,7 @@ public class CompoundShapeRenderer {
       if (!isOverlayPass()) {
          TextureAtlasSprite glassSprite = IconRegistry.icon_daylight_sensor_glass_top;
          if (glassSprite == null) {
-            glassSprite = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/daylightsensor/daylight_sensor_glass_top"));
+            glassSprite = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.ResourceLocation.parse("carpentersblocks:blocks/daylightsensor/daylight_sensor_glass_top"));
          }
 
          if (glassSprite != null) {
@@ -1701,11 +1701,11 @@ public class CompoundShapeRenderer {
          if (te.hasAttribute((byte)25)) {
             ItemStack up = te.getAttribute((byte)25);
             if (!up.isEmpty()) {
-               if (up.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.GOLD_INGOTS)) {
+               if (up.is(net.neoforged.neoforge.common.Tags.Items.INGOTS_GOLD)) {
                   panelSprite = stateSprite(Blocks.GOLD_BLOCK.defaultBlockState());
-               } else if (up.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.DIAMOND_GEMS)) {
+               } else if (up.is(net.neoforged.neoforge.common.Tags.Items.GEMS_DIAMOND)) {
                   panelSprite = stateSprite(Blocks.DIAMOND_BLOCK.defaultBlockState());
-               } else if (up.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags.EMERALD_GEMS)) {
+               } else if (up.is(net.neoforged.neoforge.common.Tags.Items.GEMS_EMERALD)) {
                   panelSprite = stateSprite(Blocks.EMERALD_BLOCK.defaultBlockState());
                }
             }
@@ -1720,7 +1720,7 @@ public class CompoundShapeRenderer {
          box(panelSprite, isOpen ? (double)0.4375F : (double)0.8125F, (double)0.375F, (double)0.9375F, isOpen ? (double)0.5F : (double)0.875F, (double)0.625F, (double)1.0F, dir);
          TextureAtlasSprite lightIcon = IconRegistry.icon_safe_light;
          if (lightIcon == null) {
-            lightIcon = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.resources.Identifier.parse("carpentersblocks:blocks/safe/safe_light"));
+            lightIcon = Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.resources.ResourceLocation.parse("carpentersblocks:blocks/safe/safe_light"));
          }
 
          if (lightIcon == null) {
@@ -1808,7 +1808,7 @@ public class CompoundShapeRenderer {
          case UNLIT:
             return IconRegistry.icon_torch_head_unlit != null ? IconRegistry.icon_torch_head_unlit : IconRegistry.icon_torch_head_lit;
          default:
-            return IconRegistry.icon_torch_head_lit != null ? IconRegistry.icon_torch_head_lit : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
+            return IconRegistry.icon_torch_head_lit != null ? IconRegistry.icon_torch_head_lit : Minecraft.getInstance().getModelManager().getAtlas(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getSprite(net.minecraft.client.renderer.texture.MissingTextureAtlasSprite.getLocation());
       }
    }
 

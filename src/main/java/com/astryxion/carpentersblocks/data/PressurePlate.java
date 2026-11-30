@@ -35,7 +35,7 @@ public class PressurePlate implements ISided {
    public void setState(TEBase TE, int state, boolean playSound) {
       int temp = TE.getData() & -9 | state << 3;
       Level world = TE.getLevel();
-      if (world != null && !world.isClientSide() && BlockProperties.toBlock(BlockProperties.getCover(TE, 6)).defaultBlockState().getMapColor(null, null) != MapColor.WOOL && playSound && this.getState(TE) != state) {
+      if (world != null && !world.isClientSide && BlockProperties.toBlock(BlockProperties.getCover(TE, 6)).defaultBlockState().getMapColor(null, null) != MapColor.WOOL && playSound && this.getState(TE) != state) {
          world.playSound((Player)null, TE.getBlockPos(), SoundEvents.WOODEN_PRESSURE_PLATE_CLICK_ON, SoundSource.BLOCKS, 0.3F, this.getState(TE) == 1 ? 0.5F : 0.6F);
       }
 

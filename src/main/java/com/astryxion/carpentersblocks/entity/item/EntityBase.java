@@ -6,8 +6,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -46,11 +44,11 @@ public abstract class EntityBase extends Entity implements IProtected {
       builder.define(OWNER, "");
    }
 
-   protected void readAdditionalSaveData(ValueInput nbtTagCompound) {
-      this.entityData.set(OWNER, nbtTagCompound.getStringOr("owner", ""));
+   protected void readAdditionalSaveData(CompoundTag nbtTagCompound) {
+      this.entityData.set(OWNER, nbtTagCompound.getString("owner"));
    }
 
-   protected void addAdditionalSaveData(ValueOutput nbtTagCompound) {
+   protected void addAdditionalSaveData(CompoundTag nbtTagCompound) {
       nbtTagCompound.putString("owner", this.getOwner());
    }
 

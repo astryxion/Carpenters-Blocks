@@ -1,36 +1,36 @@
 package com.astryxion.carpentersblocks.network;
 
 import com.astryxion.carpentersblocks.CarpentersBlocks;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public class PacketHandler {
+   private static final String PROTOCOL = "1";
+
    public static void init() {
-      PayloadTypeRegistry.serverboundPlay().register(PacketActivateBlock.TYPE, PacketActivateBlock.STREAM_CODEC);
-      PayloadTypeRegistry.serverboundPlay().register(PacketSlopeSelect.TYPE, PacketSlopeSelect.STREAM_CODEC);
-      PayloadTypeRegistry.serverboundPlay().register(PacketEnrichPlant.TYPE, PacketEnrichPlant.STREAM_CODEC);
-      ServerPlayNetworking.registerGlobalReceiver(PacketActivateBlock.TYPE, (payload, context) -> {
-         context.server().execute(() -> PacketActivateBlock.Handler.handle(payload, context.player()));
-      });
-      ServerPlayNetworking.registerGlobalReceiver(PacketSlopeSelect.TYPE, (payload, context) -> {
-         context.server().execute(() -> PacketSlopeSelect.Handler.handle(payload, context.player()));
-      });
-      ServerPlayNetworking.registerGlobalReceiver(PacketEnrichPlant.TYPE, (payload, context) -> {
-         context.server().execute(() -> PacketEnrichPlant.Handler.handle(payload, context.player()));
-      });
+   }
+
+   public static void init(IEventBus modBus) {
+      modBus.addListener(PacketHandler::register);
+   }
+
+   public static void register(RegisterPayloadHandlersEvent event) {
+      PayloadRegistrar registrar = event.registrar(PROTOCOL);
+      registrar.playToServer(PacketActivateBlock.TYPE, PacketActivateBlock.STREAM_CODEC, PacketActivateBlock::handle);
+      registrar.playToServer(PacketSlopeSelect.TYPE, PacketSlopeSelect.STREAM_CODEC, PacketSlopeSelect::handle);
+      registrar.playToServer(PacketEnrichPlant.TYPE, PacketEnrichPlant.STREAM_CODEC, PacketEnrichPlant::handle);
       CarpentersBlocks.logger.info("[Carpenter's block (Port)] Сетевые пакеты успешно зарегистрированы (всего: 3).");
    }
 
-   public static void sendToServer(Object message) {
-      try {
-         Class.forName("net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking").getMethod("send", CustomPacketPayload.class).invoke((Object)null, (CustomPacketPayload)message);
-      } catch (Exception e) {
-         throw new RuntimeException(e);
-      }
+   public static void sendToServer(CustomPacketPayload message) {
+      PacketDistributor.sendToServer(message);
    }
 
-   public static void sendTo(Object message, ServerPlayer player) {
+   public static void sendTo(CustomPacketPayload message, ServerPlayer player) {
+      PacketDistributor.sendToPlayer(player, message);
    }
 }

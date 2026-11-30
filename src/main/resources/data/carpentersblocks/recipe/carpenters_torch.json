@@ -3,10 +3,16 @@
   "category": "misc",
   "key": {
     "X": [
-      "minecraft:coal",
-      "minecraft:charcoal"
+      {
+        "item": "minecraft:coal"
+      },
+      {
+        "item": "minecraft:charcoal"
+      }
     ],
-    "Y": "carpentersblocks:blockcarpentersblock"
+    "Y": {
+      "item": "carpentersblocks:blockcarpentersblock"
+    }
   },
   "pattern": [
     "X",

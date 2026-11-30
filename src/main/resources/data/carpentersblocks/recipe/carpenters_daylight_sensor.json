@@ -2,10 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "W": "minecraft:glass",
-    "X": "minecraft:redstone",
-    "Y": "minecraft:lapis_lazuli",
-    "Z": "carpentersblocks:blockcarpentersblock"
+    "W": {
+      "item": "minecraft:glass"
+    },
+    "X": {
+      "item": "minecraft:redstone"
+    },
+    "Y": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "Z": {
+      "item": "carpentersblocks:blockcarpentersblock"
+    }
   },
   "pattern": [
     "WWW",
